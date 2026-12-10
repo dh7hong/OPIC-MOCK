@@ -1,5 +1,11 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { defineConfig } from "prisma/config";
+
+// `vercel env pull` writes .env.local, so read that first. dotenv does not
+// overwrite variables that are already set, so a real environment variable
+// (as on Vercel itself) still wins over both files.
+dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env" });
 
 /**
  * Prisma 7 reads the migration/introspection connection URL from here rather
