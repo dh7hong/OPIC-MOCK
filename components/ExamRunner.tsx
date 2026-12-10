@@ -1,0 +1,903 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { SurveyForm } from "./SurveyForm";
+import { QuestionAudio, MAX_PLAYS } from "./QuestionAudio";
+import { Timer, formatClock } from "./Timer";
+import { useRecorder } from "./useRecorder";
+import {
+  buildExam,
+  EXAM_QUESTION_COUNT,
+  EXAM_TIME_LIMIT_SEC,
+  TYPE_LABEL,
+  type ExamQuestion,
+} from "@/lib/questions";
+import { EMPTY_SURVEY, type Survey } from "@/lib/survey";
+import type { AnswerSubmission, EvaluateResponse, TranscriptSource } from "@/lib/types";
+
+type Stage = "survey" | "briefing" | "exam" | "submitting";
+
+interface AnswerState {
+  playCount: number;
+  durationSec: number;
+  webSpeech: string;
+  recorded: boolean;
+  skipped: boolean;
+}
+
+const BLANK: AnswerState = {
+  playCount: 0,
+  durationSec: 0,
+  webSpeech: "",
+  recorded: false,
+  skipped: false,
+};
+
+export function ExamRunner() {
+  const router = useRouter();
+  const recorder = useRecorder();
+
+  const [stage, setStage] = useState<Stage>("survey");
+  const [survey, setSurvey] = useState<Survey>(EMPTY_SURVEY);
+  const [examinee, setExaminee] = useState("");
+  const [revealText, setRevealText] = useState(false);
+
+  const [questions, setQuestions] = useState<ExamQuestion[]>([]);
+  const [answers, setAnswers] = useState<AnswerState[]>([]);
+  const [idx, setIdx] = useState(0);
+  const [deadline, setDeadline] = useState(0);
+
+  const [submitNote, setSubmitNote] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const transcriptionsRef = useRef(
+    new Map<number, Promise<{ text: string; source: TranscriptSource }>>(),
+  );
+  const [pendingTranscriptions, setPendingTranscriptions] = useState(0);
+  const submittingRef = useRef(false);
+
+  const current = questions[idx];
+  const currentAnswer = answers[idx] ?? BLANK;
+
+  // ---- warn before leaving mid-exam ---------------------------------------
+  useEffect(() => {
+    if (stage !== "exam") return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [stage]);
+
+  // ---- transcription ------------------------------------------------------
+  const queueTranscription = useCallback(
+    (index: number, blob: Blob | null, fallback: string) => {
+      const fallbackResult = {
+        text: fallback,
+        source: (fallback ? "webspeech" : "none") as TranscriptSource,
+      };
+
+      // Under ~2 KB there is effectively no speech in the buffer.
+      if (!blob || blob.size < 2048) {
+        transcriptionsRef.current.set(index, Promise.resolve(fallbackResult));
+        return;
+      }
+
+      setPendingTranscriptions((n) => n + 1);
+      const promise = (async () => {
+        try {
+          const fd = new FormData();
+          const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+          fd.append("audio", blob, `answer-${index + 1}.${ext}`);
+          const res = await fetch("/api/transcribe", { method: "POST", body: fd });
+          if (!res.ok) throw new Error(`transcribe ${res.status}`);
+          const data = (await res.json()) as { text?: string; source?: string };
+          const text = (data.text ?? "").trim();
+          if (!text) throw new Error("empty transcript");
+          return { text, source: "whisper" as TranscriptSource };
+        } catch {
+          // Whisper unavailable or failed — the live transcript stands in.
+          return fallbackResult;
+        } finally {
+          setPendingTranscriptions((n) => Math.max(0, n - 1));
+        }
+      })();
+
+      transcriptionsRef.current.set(index, promise);
+    },
+    [],
+  );
+
+  // ---- submission ---------------------------------------------------------
+  const submit = useCallback(
+    async (reason: "finished" | "expired") => {
+      if (submittingRef.current) return;
+      submittingRef.current = true;
+      setStage("submitting");
+      setSubmitError(null);
+
+      let liveAnswers = answers;
+
+      // If the clock ran out mid-answer, capture what was said before leaving.
+      if (recorder.phase === "recording") {
+        setSubmitNote("Stopping the recording…");
+        try {
+          const result = await recorder.stop();
+          liveAnswers = answers.map((a, i) =>
+            i === idx
+              ? {
+                  ...a,
+                  recorded: true,
+                  durationSec: result.durationSec,
+                  webSpeech: result.transcript,
+                }
+              : a,
+          );
+          setAnswers(liveAnswers);
+          queueTranscription(idx, result.blob, result.transcript);
+        } catch {
+          /* fall through with whatever was already stored */
+        }
+      }
+
+      recorder.release();
+
+      setSubmitNote("Transcribing your answers…");
+      const submissions: AnswerSubmission[] = await Promise.all(
+        questions.map(async (q, i) => {
+          const state = liveAnswers[i] ?? BLANK;
+          const resolved = await (transcriptionsRef.current.get(i) ??
+            Promise.resolve({ text: "", source: "none" as TranscriptSource }));
+          return {
+            index: i,
+            questionId: q.id,
+            questionType: q.type,
+            questionText: q.text,
+            topic: q.topic,
+            topicLabel: q.topicLabel,
+            transcript: resolved.text,
+            transcriptSource: resolved.source,
+            playCount: state.playCount,
+            durationSec: Math.round(state.durationSec),
+            skipped: !state.recorded || resolved.text.trim().length === 0,
+          };
+        }),
+      );
+
+      setSubmitNote("Grading — a certified-rater pass over all 15 answers takes a minute…");
+
+      try {
+        const res = await fetch("/api/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            examinee: examinee.trim() || undefined,
+            survey,
+            timeUsedSec:
+              reason === "expired"
+                ? EXAM_TIME_LIMIT_SEC
+                : Math.min(
+                    EXAM_TIME_LIMIT_SEC,
+                    EXAM_TIME_LIMIT_SEC - Math.max(0, Math.round((deadline - Date.now()) / 1000)),
+                  ),
+            answers: submissions,
+          }),
+        });
+
+        if (!res.ok) {
+          const body = await res.text();
+          throw new Error(body || `Request failed with ${res.status}`);
+        }
+
+        const data = (await res.json()) as EvaluateResponse;
+        router.push(`/results/${data.sessionId}`);
+      } catch (e) {
+        submittingRef.current = false;
+        setSubmitError(
+          e instanceof Error ? e.message : "Something went wrong while saving your results.",
+        );
+      }
+    },
+    [answers, recorder, idx, questions, examinee, survey, deadline, router, queueTranscription],
+  );
+
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  const handleExpire = useCallback(() => {
+    void submitRef.current("expired");
+  }, []);
+
+  // ---- exam actions -------------------------------------------------------
+  const beginExam = useCallback(async () => {
+    try {
+      await recorder.ensureStream();
+    } catch {
+      return; // the hook surfaces the error
+    }
+    const built = buildExam(survey);
+    setQuestions(built);
+    setAnswers(built.map(() => ({ ...BLANK })));
+    setIdx(0);
+    transcriptionsRef.current = new Map();
+    setDeadline(Date.now() + EXAM_TIME_LIMIT_SEC * 1000);
+    setStage("exam");
+  }, [recorder, survey]);
+
+  const patchAnswer = (index: number, patch: Partial<AnswerState>) =>
+    setAnswers((prev) => prev.map((a, i) => (i === index ? { ...a, ...patch } : a)));
+
+  const handlePlay = useCallback(() => {
+    patchAnswer(idx, { playCount: Math.min(MAX_PLAYS, currentAnswer.playCount + 1) });
+  }, [idx, currentAnswer.playCount]);
+
+  const startAnswer = useCallback(async () => {
+    try {
+      await recorder.start();
+    } catch {
+      /* the hook surfaces the error */
+    }
+  }, [recorder]);
+
+  const stopAnswer = useCallback(async () => {
+    const result = await recorder.stop();
+    patchAnswer(idx, {
+      recorded: true,
+      durationSec: result.durationSec,
+      webSpeech: result.transcript,
+    });
+    queueTranscription(idx, result.blob, result.transcript);
+  }, [recorder, idx, queueTranscription]);
+
+  const retryAnswer = useCallback(() => {
+    transcriptionsRef.current.delete(idx);
+    patchAnswer(idx, { recorded: false, durationSec: 0, webSpeech: "" });
+  }, [idx]);
+
+  const advance = useCallback(() => {
+    if (idx + 1 >= questions.length) {
+      void submit("finished");
+      return;
+    }
+    setIdx(idx + 1);
+  }, [idx, questions.length, submit]);
+
+  const skipQuestion = useCallback(() => {
+    patchAnswer(idx, { skipped: true, recorded: false });
+    transcriptionsRef.current.set(idx, Promise.resolve({ text: "", source: "none" }));
+    advance();
+  }, [idx, advance]);
+
+  // =========================================================================
+  if (stage === "survey") {
+    return (
+      <Shell>
+        <SurveyForm value={survey} onChange={setSurvey} onContinue={() => setStage("briefing")} />
+      </Shell>
+    );
+  }
+
+  if (stage === "briefing") {
+    return (
+      <Shell>
+        <Briefing
+          examinee={examinee}
+          setExaminee={setExaminee}
+          revealText={revealText}
+          setRevealText={setRevealText}
+          onBack={() => setStage("survey")}
+          onStart={beginExam}
+          recorderPhase={recorder.phase}
+          recorderError={recorder.error}
+          speechSupported={recorder.speechSupported}
+        />
+      </Shell>
+    );
+  }
+
+  if (stage === "submitting") {
+    return (
+      <Shell>
+        <Submitting
+          note={submitNote}
+          error={submitError}
+          pending={pendingTranscriptions}
+          onRetry={() => {
+            submittingRef.current = false;
+            void submit("finished");
+          }}
+        />
+      </Shell>
+    );
+  }
+
+  // ---- exam ---------------------------------------------------------------
+  const recording = recorder.phase === "recording";
+  const answered = currentAnswer.recorded;
+  const canRecord = currentAnswer.playCount > 0 && !answered;
+  const liveText = [recorder.finalText, recorder.interim].filter(Boolean).join(" ");
+  const weakCapture =
+    answered && (currentAnswer.durationSec < 5 || currentAnswer.webSpeech.trim().length === 0);
+
+  return (
+    <Shell wide>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: "1.5rem",
+          marginBottom: "1.25rem",
+          flexWrap: "wrap",
+        }}
+      >
+        <div>
+          <div
+            style={{
+              fontSize: "0.6875rem",
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
+              color: "var(--text-muted)",
+            }}
+          >
+            Question {idx + 1} of {EXAM_QUESTION_COUNT} · Difficulty 6 of 6
+          </div>
+          <div style={{ fontSize: "1.0625rem", fontWeight: 600, marginTop: 2 }}>
+            {current?.topicLabel}
+          </div>
+          <div style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+            {current ? TYPE_LABEL[current.type] : ""} · aim for about{" "}
+            {current ? Math.round(current.targetSec) : 0} seconds
+          </div>
+        </div>
+
+        <Timer deadline={deadline} totalSec={EXAM_TIME_LIMIT_SEC} onExpire={handleExpire} />
+      </div>
+
+      <ProgressDots count={EXAM_QUESTION_COUNT} current={idx} answers={answers} />
+
+      <section className="card" style={{ padding: "1.5rem", marginTop: "1.25rem" }}>
+        <h2
+          style={{
+            fontSize: "0.6875rem",
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+            color: "var(--text-muted)",
+            margin: "0 0 0.875rem",
+            fontWeight: 600,
+          }}
+        >
+          Listen to the question
+        </h2>
+
+        {current && (
+          <QuestionAudio
+            questionId={current.id}
+            text={current.text}
+            playCount={currentAnswer.playCount}
+            onPlay={handlePlay}
+            disabled={recording}
+          />
+        )}
+
+        {revealText ? (
+          <p
+            style={{
+              marginTop: "1.125rem",
+              marginBottom: 0,
+              padding: "0.875rem 1rem",
+              background: "var(--surface-2)",
+              borderRadius: 8,
+              fontSize: "0.9375rem",
+              lineHeight: 1.6,
+            }}
+          >
+            {current?.text}
+          </p>
+        ) : (
+          <p
+            style={{
+              marginTop: "1.125rem",
+              marginBottom: 0,
+              fontSize: "0.8125rem",
+              color: "var(--text-muted)",
+            }}
+          >
+            The prompt text is hidden, as it is in the real exam. You get{" "}
+            {MAX_PLAYS} plays and no more.
+          </p>
+        )}
+      </section>
+
+      <section className="card" style={{ padding: "1.5rem", marginTop: "1rem" }}>
+        <h2
+          style={{
+            fontSize: "0.6875rem",
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+            color: "var(--text-muted)",
+            margin: "0 0 0.875rem",
+            fontWeight: 600,
+          }}
+        >
+          Your answer
+        </h2>
+
+        {recorder.error && (
+          <p
+            style={{
+              margin: "0 0 1rem",
+              padding: "0.75rem 0.875rem",
+              borderRadius: 8,
+              background: "color-mix(in srgb, var(--critical) 10%, transparent)",
+              color: "var(--critical)",
+              fontSize: "0.875rem",
+            }}
+          >
+            {recorder.error}
+          </p>
+        )}
+
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          {!recording && !answered && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={startAnswer}
+              disabled={!canRecord}
+            >
+              <MicIcon /> Start answering
+            </button>
+          )}
+
+          {recording && (
+            <>
+              <button type="button" className="btn btn-danger" onClick={stopAnswer}>
+                <StopIcon /> Done answering
+              </button>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+                <span className="rec-dot" aria-hidden />
+                <span className="mono" style={{ fontWeight: 600 }}>
+                  {formatClock(recorder.elapsedSec)}
+                </span>
+              </span>
+              <LevelMeter level={recorder.level} />
+            </>
+          )}
+
+          {answered && (
+            <>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.5rem",
+                  color: "var(--success-text)",
+                  fontWeight: 600,
+                  fontSize: "0.875rem",
+                }}
+              >
+                <CheckIcon /> Answer captured ·{" "}
+                <span className="mono">{formatClock(currentAnswer.durationSec)}</span>
+              </span>
+              {weakCapture && (
+                <button type="button" className="btn btn-secondary" onClick={retryAnswer}>
+                  Retry this answer
+                </button>
+              )}
+            </>
+          )}
+
+          {!canRecord && !recording && !answered && (
+            <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+              Play the question first.
+            </span>
+          )}
+        </div>
+
+        {(recording || answered) && (
+          <div
+            style={{
+              marginTop: "1.125rem",
+              padding: "0.875rem 1rem",
+              background: "var(--surface-2)",
+              borderRadius: 8,
+              minHeight: 76,
+              fontSize: "0.9375rem",
+              lineHeight: 1.6,
+              color: "var(--text-primary)",
+            }}
+            aria-live="polite"
+          >
+            {recording ? (
+              liveText ? (
+                <>
+                  {recorder.finalText}
+                  {recorder.interim && (
+                    <span style={{ color: "var(--text-muted)" }}> {recorder.interim}</span>
+                  )}
+                </>
+              ) : (
+                <span style={{ color: "var(--text-muted)" }}>
+                  {recorder.speechSupported
+                    ? "Listening — start speaking and your words will appear here."
+                    : "Recording. This browser has no live transcription, so your audio will be transcribed after the exam."}
+                </span>
+              )
+            ) : currentAnswer.webSpeech ? (
+              currentAnswer.webSpeech
+            ) : (
+              <span style={{ color: "var(--text-muted)" }}>
+                No live transcript was captured. Your recorded audio will still be transcribed and
+                graded.
+              </span>
+            )}
+          </div>
+        )}
+
+        {weakCapture && (
+          <p style={{ margin: "0.75rem 0 0", fontSize: "0.8125rem", color: "var(--warning)" }}>
+            That answer came out very short. If the microphone failed, retry it now — otherwise
+            carry on.
+          </p>
+        )}
+      </section>
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "1rem",
+          marginTop: "1.25rem",
+          flexWrap: "wrap",
+        }}
+      >
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={skipQuestion}
+          disabled={recording}
+        >
+          Skip this question
+        </button>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "0.875rem" }}>
+          {pendingTranscriptions > 0 && (
+            <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+              Transcribing {pendingTranscriptions} answer{pendingTranscriptions > 1 ? "s" : ""} in
+              the background
+            </span>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={advance}
+            disabled={recording || !answered}
+          >
+            {idx + 1 >= EXAM_QUESTION_COUNT ? "Finish and grade exam" : "Next question"}
+          </button>
+        </div>
+      </div>
+
+      <p
+        style={{
+          marginTop: "1rem",
+          fontSize: "0.75rem",
+          color: "var(--text-muted)",
+          textAlign: "center",
+        }}
+      >
+        Questions move forward only, as in the real exam. The sitting ends automatically when the
+        clock reaches zero.
+      </p>
+    </Shell>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Sub-views
+// ---------------------------------------------------------------------------
+
+function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
+  return (
+    <main
+      style={{
+        maxWidth: wide ? 860 : 760,
+        margin: "0 auto",
+        padding: "2.5rem 1.25rem 4rem",
+      }}
+    >
+      {children}
+    </main>
+  );
+}
+
+function Briefing({
+  examinee,
+  setExaminee,
+  revealText,
+  setRevealText,
+  onBack,
+  onStart,
+  recorderPhase,
+  recorderError,
+  speechSupported,
+}: {
+  examinee: string;
+  setExaminee: (v: string) => void;
+  revealText: boolean;
+  setRevealText: (v: boolean) => void;
+  onBack: () => void;
+  onStart: () => void;
+  recorderPhase: string;
+  recorderError: string | null;
+  speechSupported: boolean;
+}) {
+  return (
+    <div>
+      <h1 style={{ fontSize: "1.5rem", fontWeight: 600, margin: "0 0 0.5rem" }}>
+        Before you begin
+      </h1>
+      <p style={{ margin: "0 0 1.5rem", color: "var(--text-secondary)", maxWidth: "62ch" }}>
+        This is a full-length sitting at difficulty 6 of 6 — the hardest standard OPIc form. Set
+        aside the full 40 minutes and find somewhere quiet.
+      </p>
+
+      <ul className="card" style={{ listStyle: "none", padding: "1.25rem 1.5rem", margin: "0 0 1.25rem", display: "grid", gap: "0.75rem" }}>
+        {[
+          ["40:00 on the clock", "One global countdown for all 15 questions. It auto-submits at zero."],
+          ["15 questions", "Self-introduction, three topic combos, a three-part role play, and a closing abstract pair."],
+          ["Two plays per question", "You may hear each prompt twice. There is no third play."],
+          ["No going back", "Once you move on, the question is closed — same as the real exam."],
+          ["Speak in paragraphs", "At this difficulty, one- or two-sentence answers cannot score above Intermediate."],
+        ].map(([title, body]) => (
+          <li key={title} style={{ display: "flex", gap: "0.75rem" }}>
+            <span aria-hidden style={{ color: "var(--seq-450)", fontWeight: 700 }}>
+              ·
+            </span>
+            <span>
+              <strong style={{ fontWeight: 600 }}>{title}</strong>
+              <span style={{ color: "var(--text-secondary)" }}> — {body}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="card" style={{ padding: "1.25rem 1.5rem", marginBottom: "1.25rem" }}>
+        <label htmlFor="examinee" style={{ display: "block", fontWeight: 500, marginBottom: "0.5rem" }}>
+          Label for this attempt <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>(optional)</span>
+        </label>
+        <input
+          id="examinee"
+          value={examinee}
+          onChange={(e) => setExaminee(e.target.value)}
+          placeholder="e.g. Daniel — attempt 1"
+          style={{
+            width: "100%",
+            maxWidth: 380,
+            font: "inherit",
+            padding: "0.55rem 0.75rem",
+            borderRadius: 8,
+            border: "1px solid var(--border-strong)",
+            background: "var(--surface-1)",
+            color: "var(--text-primary)",
+          }}
+        />
+
+        <label style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start", marginTop: "1.125rem", cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={revealText}
+            onChange={(e) => setRevealText(e.target.checked)}
+            style={{ marginTop: 4 }}
+          />
+          <span>
+            <strong style={{ fontWeight: 600 }}>Show the prompt text on screen</strong>
+            <span style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+              Off by default to match the real exam, which is audio only. Turn it on if you need it
+              for accessibility.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      {!speechSupported && (
+        <p
+          style={{
+            padding: "0.875rem 1rem",
+            borderRadius: 8,
+            background: "color-mix(in srgb, var(--warning) 14%, transparent)",
+            fontSize: "0.875rem",
+            marginBottom: "1.25rem",
+          }}
+        >
+          <strong>No live transcription in this browser.</strong> Your audio will still be recorded
+          and transcribed after the exam. For a live on-screen transcript, use Chrome or Edge.
+        </p>
+      )}
+
+      {recorderError && (
+        <p
+          style={{
+            padding: "0.875rem 1rem",
+            borderRadius: 8,
+            background: "color-mix(in srgb, var(--critical) 10%, transparent)",
+            color: "var(--critical)",
+            fontSize: "0.875rem",
+            marginBottom: "1.25rem",
+          }}
+        >
+          {recorderError}
+        </p>
+      )}
+
+      <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+        <button type="button" className="btn btn-primary" onClick={onStart}>
+          {recorderPhase === "requesting" ? "Waiting for microphone…" : "Start the 40-minute exam"}
+        </button>
+        <button type="button" className="btn btn-secondary" onClick={onBack}>
+          Back to survey
+        </button>
+      </div>
+      <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.875rem" }}>
+        Your browser will ask for microphone access once. The clock starts as soon as you grant it.
+      </p>
+    </div>
+  );
+}
+
+function Submitting({
+  note,
+  error,
+  pending,
+  onRetry,
+}: {
+  note: string;
+  error: string | null;
+  pending: number;
+  onRetry: () => void;
+}) {
+  if (error) {
+    return (
+      <div className="card" style={{ padding: "2rem", textAlign: "center" }}>
+        <h1 style={{ fontSize: "1.25rem", margin: "0 0 0.75rem" }}>Could not save your results</h1>
+        <p
+          style={{
+            color: "var(--critical)",
+            fontSize: "0.875rem",
+            margin: "0 0 1.25rem",
+            wordBreak: "break-word",
+          }}
+        >
+          {error}
+        </p>
+        <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem", margin: "0 0 1.5rem" }}>
+          Your answers are still in memory — retrying will not lose them. If this keeps failing,
+          check that <code>DATABASE_URL</code> and <code>ANTHROPIC_API_KEY</code> are set.
+        </p>
+        <button type="button" className="btn btn-primary" onClick={onRetry}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card" style={{ padding: "3rem 2rem", textAlign: "center" }}>
+      <div
+        aria-hidden
+        style={{
+          width: 36,
+          height: 36,
+          margin: "0 auto 1.25rem",
+          border: "3px solid var(--seq-100)",
+          borderTopColor: "var(--seq-450)",
+          borderRadius: "50%",
+          animation: "spin 900ms linear infinite",
+        }}
+      />
+      <style>{"@keyframes spin{to{transform:rotate(360deg)}}"}</style>
+      <h1 style={{ fontSize: "1.25rem", margin: "0 0 0.5rem" }}>Exam complete</h1>
+      <p style={{ color: "var(--text-secondary)", margin: 0 }}>{note || "Working…"}</p>
+      {pending > 0 && (
+        <p style={{ color: "var(--text-muted)", fontSize: "0.8125rem", marginTop: "0.5rem" }}>
+          {pending} answer{pending > 1 ? "s" : ""} still transcribing
+        </p>
+      )}
+      <p style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginTop: "1.5rem" }}>
+        Please keep this tab open.
+      </p>
+    </div>
+  );
+}
+
+function ProgressDots({
+  count,
+  current,
+  answers,
+}: {
+  count: number;
+  current: number;
+  answers: AnswerState[];
+}) {
+  return (
+    <div
+      style={{ display: "flex", gap: 4, alignItems: "center" }}
+      role="img"
+      aria-label={`Question ${current + 1} of ${count}`}
+    >
+      {Array.from({ length: count }).map((_, i) => {
+        const a = answers[i];
+        const done = a?.recorded;
+        const skipped = a?.skipped;
+        const isCurrent = i === current;
+        return (
+          <span
+            key={i}
+            style={{
+              flex: 1,
+              height: isCurrent ? 6 : 4,
+              borderRadius: 3,
+              background: isCurrent
+                ? "var(--seq-450)"
+                : done
+                  ? "var(--seq-250)"
+                  : skipped
+                    ? "var(--serious)"
+                    : "var(--grid)",
+              transition: "height 120ms ease",
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function LevelMeter({ level }: { level: number }) {
+  const bars = 12;
+  const lit = Math.round(level * bars);
+  return (
+    <span style={{ display: "inline-flex", gap: 2, alignItems: "flex-end", height: 20 }} aria-hidden>
+      {Array.from({ length: bars }).map((_, i) => (
+        <span
+          key={i}
+          style={{
+            width: 3,
+            height: 6 + (i / bars) * 14,
+            borderRadius: 2,
+            background: i < lit ? "var(--seq-450)" : "var(--grid)",
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+function MicIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="9" y="2" width="6" height="12" rx="3" stroke="currentColor" strokeWidth="2" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function StopIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="m5 13 4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

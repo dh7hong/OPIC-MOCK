@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { prisma } from "@/lib/prisma";
+import { ResultsView, type ResultsSession } from "@/components/ResultsView";
+import type { SessionMetrics } from "@/lib/metrics";
+import type { Correction } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+function asStringArray(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+}
+
+function asCorrections(v: unknown): Correction[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const o = item as Record<string, unknown>;
+    if (typeof o.original !== "string" || typeof o.improved !== "string") return [];
+    return [
+      {
+        original: o.original,
+        improved: o.improved,
+        note: typeof o.note === "string" ? o.note : "",
+      },
+    ];
+  });
+}
+
+export default async function ResultsPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  if (!process.env.DATABASE_URL) {
+    return (
+      <main style={{ maxWidth: 640, margin: "0 auto", padding: "4rem 1.25rem" }}>
+        <h1 style={{ fontSize: "1.25rem" }}>No database configured</h1>
+        <p style={{ color: "var(--text-secondary)" }}>
+          Set <code>DATABASE_URL</code> and run <code>npm run db:push</code> to store and view
+          results.
+        </p>
+        <Link href="/" className="btn btn-secondary">
+          Back home
+        </Link>
+      </main>
+    );
+  }
+
+  const row = await prisma.examSession.findUnique({
+    where: { id },
+    include: { answers: { orderBy: { index: "asc" } } },
+  });
+
+  if (!row) notFound();
+
+  const session: ResultsSession = {
+    id: row.id,
+    createdAt: row.createdAt.toISOString(),
+    completedAt: row.completedAt?.toISOString() ?? null,
+    examinee: row.examinee,
+    difficulty: row.difficulty,
+    status: row.status,
+    timeUsedSec: row.timeUsedSec,
+    timeLimitSec: row.timeLimitSec,
+    estimatedLevel: row.estimatedLevel,
+    confidence: row.confidence,
+    overallScore: row.overallScore,
+    rubric: {
+      fluency: row.fluencyScore,
+      grammar: row.grammarScore,
+      vocabulary: row.vocabularyScore,
+      task: row.taskScore,
+      coherence: row.coherenceScore,
+    },
+    summary: row.summary,
+    strengths: asStringArray(row.strengths),
+    weaknesses: asStringArray(row.weaknesses),
+    nextLevelAdvice: asStringArray(row.nextLevelAdvice),
+    graderModel: row.graderModel,
+    graderError: row.graderError,
+    metrics: (row.metrics as unknown as SessionMetrics | null) ?? null,
+    answers: row.answers.map((a) => ({
+      index: a.index,
+      questionType: a.questionType,
+      questionText: a.questionText,
+      topic: a.topic,
+      transcript: a.transcript,
+      transcriptSource: a.transcriptSource,
+      playCount: a.playCount,
+      durationSec: a.durationSec,
+      skipped: a.skipped,
+      wordCount: a.wordCount,
+      wpm: a.wpm,
+      fillerRate: a.fillerRate,
+      ttr: a.ttr,
+      score: a.score,
+      levelEstimate: a.levelEstimate,
+      feedback: a.feedback,
+      corrections: asCorrections(a.corrections),
+    })),
+  };
+
+  return <ResultsView session={session} />;
+}

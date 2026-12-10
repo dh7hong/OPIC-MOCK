@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Prisma 7 takes the connection URL from prisma.config.ts (for migrations)
+// and from the driver adapter passed to PrismaClient (at runtime).
+datasource db {
+  provider = "postgresql"
+}
+
+/// One sitting of the mock exam.
+model ExamSession {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  /// Optional label so a user can tell their attempts apart.
+  examinee String?
+
+  /// OPIc self-assessment difficulty (this app pins 6 = highest).
+  difficulty Int @default(6)
+
+  /// The background-survey answers the question set was built from.
+  survey Json
+
+  timeLimitSec Int @default(2400)
+  timeUsedSec  Int @default(0)
+
+  /// in_progress | graded | grading_failed
+  status String @default("in_progress")
+
+  // ---- Grading output -----------------------------------------------------
+  estimatedLevel String? // NL .. AL
+  levelRank      Int? //    0 .. 8, for sorting/trend
+  confidence     String? // low | moderate | high
+  overallScore   Float? //  0 .. 5
+
+  fluencyScore       Float?
+  grammarScore       Float?
+  vocabularyScore    Float?
+  taskScore          Float?
+  coherenceScore     Float?
+  pronunciationScore Float?
+
+  summary         String?
+  strengths       Json?
+  weaknesses      Json?
+  nextLevelAdvice Json?
+
+  graderModel String?
+  graderError String?
+
+  /// Locally computed speech metrics for the whole sitting.
+  metrics Json?
+
+  answers Answer[]
+
+  @@index([createdAt])
+}
+
+/// One question + the spoken response to it.
+model Answer {
+  id        String      @id @default(cuid())
+  sessionId String
+  session   ExamSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  index        Int
+  questionId   String
+  questionType String
+  questionText String
+  topic        String?
+
+  transcript String @default("")
+
+  /// whisper | webspeech | none
+  transcriptSource String @default("none")
+
+  /// How many times the prompt audio was played (hard cap of 2).
+  playCount   Int     @default(0)
+  durationSec Int     @default(0)
+  skipped     Boolean @default(false)
+
+  // ---- Local metrics ------------------------------------------------------
+  wordCount  Int   @default(0)
+  wpm        Float @default(0)
+  fillerRate Float @default(0)
+  ttr        Float @default(0)
+
+  // ---- Per-answer grading -------------------------------------------------
+  score         Float?
+  levelEstimate String?
+  feedback      String?
+  corrections   Json?
+
+  @@unique([sessionId, index])
+  @@index([sessionId])
+}
