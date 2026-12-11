@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 
 import "./globals.css";
@@ -8,6 +8,20 @@ export const metadata: Metadata = {
   title: "OPIc Mock Exam — Difficulty 6",
   description:
     "A full-length OPIc mock exam at the highest standard difficulty, with microphone answering, a 40-minute clock, and a certified-rater evaluation.",
+  appleWebApp: { capable: true, title: "OPIc Mock", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Fill the screen behind notches and rounded corners; globals.css pads
+  // content back in with the safe-area insets.
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a1a19" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -29,16 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             background: "var(--surface-1)",
           }}
         >
-          <nav
-            style={{
-              maxWidth: 1040,
-              margin: "0 auto",
-              padding: "0.75rem 1.25rem",
-              display: "flex",
-              alignItems: "center",
-              gap: "1.25rem",
-            }}
-          >
+          <nav className="site-nav">
             <Link
               href="/"
               style={{
@@ -51,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               OPIc Mock
             </Link>
             <span
+              className="hide-narrow"
               style={{
                 fontSize: "0.6875rem",
                 padding: "0.15rem 0.45rem",
@@ -71,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 fontSize: "0.875rem",
                 textDecoration: "none",
                 color: "var(--text-secondary)",
+                padding: "0.5rem 0.25rem",
               }}
             >
               History
@@ -78,7 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link
               href="/exam"
               className="btn btn-primary"
-              style={{ padding: "0.4rem 0.85rem" }}
+              style={{ padding: "0.4rem 0.85rem", whiteSpace: "nowrap" }}
             >
               Take the exam
             </Link>

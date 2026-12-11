@@ -2,6 +2,27 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { getDevice } from "@/lib/device";
+
+export interface RecorderOptions {
+  /**
+   * Run the Web Speech API alongside the recording for an on-screen
+   * transcript. Default true. On phones and tablets the recognizer competes
+   * with MediaRecorder for the microphone, so callers turn it off there when
+   * the server can transcribe the audio instead.
+   */
+  liveTranscription?: boolean;
+  /**
+   * Keep the microphone open between answers. Default true. On iOS an open
+   * microphone routes all audio to the quiet earpiece, so the question would
+   * be barely audible; there the stream is closed after each answer.
+   */
+  holdStream?: boolean;
+}
+
+/** Keeps a two-minute answer around 1 MB, well under the upload limit. */
+const AUDIO_BITS_PER_SECOND = 64_000;
+
 export type RecorderPhase = "idle" | "requesting" | "ready" | "recording" | "error";
 
 export interface RecordingResult {
@@ -51,7 +72,10 @@ function getRecognitionCtor(): typeof SpeechRecognition | null {
  * The microphone stream is opened once and reused for every question, so the
  * browser only prompts for permission a single time.
  */
-export function useRecorder() {
+export function useRecorder(options: RecorderOptions = {}) {
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
   const [phase, setPhase] = useState<RecorderPhase>("idle");
   const [error, setError] = useState<string | null>(null);
   const [interim, setInterim] = useState("");
@@ -73,13 +97,35 @@ export function useRecorder() {
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const rafRef = useRef<number | null>(null);
 
   const speechSupported = typeof window !== "undefined" && getRecognitionCtor() !== null;
+  const liveTranscription = speechSupported && options.liveTranscription !== false;
 
   // ---- permission / stream -------------------------------------------------
   const ensureStream = useCallback(async (): Promise<MediaStream> => {
-    if (streamRef.current && streamRef.current.active) return streamRef.current;
+    const existing = streamRef.current;
+    // Phones end the track when the app is backgrounded or a call comes in;
+    // an ended track records silence, so reopen rather than reuse it.
+    if (
+      existing &&
+      existing.active &&
+      existing.getAudioTracks().every((t) => t.readyState === "live")
+    ) {
+      return existing;
+    }
+    existing?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      const msg =
+        "This browser cannot use the microphone. Open the page over https in Safari, Chrome, or Samsung Internet.";
+      setError(msg);
+      setPhase("error");
+      throw new Error(msg);
+    }
+
     setPhase("requesting");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -122,6 +168,7 @@ export function useRecorder() {
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
       source.connect(analyser);
+      sourceRef.current = source;
       analyserRef.current = analyser;
 
       const data = new Uint8Array(analyser.frequencyBinCount);
@@ -145,7 +192,17 @@ export function useRecorder() {
   const stopMeter = useCallback(() => {
     if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
+    try {
+      sourceRef.current?.disconnect();
+    } catch {
+      /* already disconnected */
+    }
+    sourceRef.current = null;
     analyserRef.current = null;
+    // A running context keeps the audio session in record mode on iOS.
+    if (audioCtxRef.current?.state === "running") {
+      void audioCtxRef.current.suspend().catch(() => undefined);
+    }
     setLevel(0);
   }, []);
 
@@ -155,7 +212,9 @@ export function useRecorder() {
     if (!Ctor) return;
 
     const recog = new Ctor();
-    recog.continuous = true;
+    // Chrome on Android repeats earlier phrases in continuous mode, so there
+    // each session takes one phrase and onend starts the next.
+    recog.continuous = !getDevice().android;
     recog.interimResults = true;
     recog.lang = "en-US";
     recog.maxAlternatives = 1;
@@ -233,7 +292,20 @@ export function useRecorder() {
 
   // ---- public API ---------------------------------------------------------
   const start = useCallback(async () => {
+    // Anything still being read aloud would end up in the recording.
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
     const stream = await ensureStream();
+
+    if (typeof MediaRecorder === "undefined") {
+      const msg =
+        "This browser cannot record audio. Update iOS / Android, or use Safari, Chrome, or Samsung Internet.";
+      setError(msg);
+      setPhase("error");
+      throw new Error(msg);
+    }
 
     chunksRef.current = [];
     finalRef.current = "";
@@ -242,23 +314,41 @@ export function useRecorder() {
     setElapsedSec(0);
 
     const mime = pickMimeType();
-    mimeRef.current = mime;
-    const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, {
+        ...(mime ? { mimeType: mime } : {}),
+        audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
+      });
+    } catch {
+      // Some engines reject the options object outright; take their defaults.
+      recorder = new MediaRecorder(stream);
+    }
+    // The engine reports what it actually chose, which matters when no
+    // preferred type was supported (Safari falls back to audio/mp4).
+    mimeRef.current = recorder.mimeType || mime;
     recorder.ondataavailable = (e) => {
       if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
     };
     recorderRef.current = recorder;
-    // Timeslice so a long answer is flushed incrementally rather than held
-    // entirely in one buffer.
-    recorder.start(1000);
+    if (getDevice().ios) {
+      // Safari's timesliced MP4 fragments do not always concatenate into a
+      // valid file, so iOS records in one piece.
+      recorder.start();
+    } else {
+      // Timeslice so a long answer is flushed incrementally rather than held
+      // entirely in one buffer.
+      recorder.start(1000);
+    }
 
     startedAtRef.current = Date.now();
     tickRef.current = setInterval(() => {
       setElapsedSec(Math.floor((Date.now() - startedAtRef.current) / 1000));
     }, 250);
 
-    wantRecogRef.current = true;
-    startRecognition();
+    const wantLive = optionsRef.current.liveTranscription !== false;
+    wantRecogRef.current = wantLive;
+    if (wantLive) startRecognition();
     startMeter(stream);
 
     setPhase("recording");
@@ -292,7 +382,8 @@ export function useRecorder() {
         } catch {
           finish();
         }
-        setTimeout(finish, 1500);
+        // Phones can take a moment to finalize the file.
+        setTimeout(finish, 3000);
       });
     }
     if (chunksRef.current.length > 0) {
@@ -301,6 +392,14 @@ export function useRecorder() {
     recorderRef.current = null;
 
     await stopRecognition();
+
+    if (optionsRef.current.holdStream === false) {
+      // Closing the microphone hands iOS audio back to the loudspeaker.
+      // Safari normally keeps the grant for the life of the page, so the
+      // next answer reopens it without a prompt.
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
 
     setPhase("ready");
     setInterim("");
@@ -343,6 +442,8 @@ export function useRecorder() {
     elapsedSec,
     level,
     speechSupported,
+    /** Whether an on-screen transcript will appear while recording. */
+    liveTranscription,
     ensureStream,
     start,
     stop,

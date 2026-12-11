@@ -102,7 +102,7 @@ export function ResultsView({ session }: { session: ResultsSession }) {
           style={{
             display: "grid",
             gap: "1rem",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
             marginTop: "1rem",
           }}
         >
@@ -273,7 +273,7 @@ function LevelHero({ session, level }: { session: ResultsSession; level: string 
           </div>
         </div>
 
-        <div style={{ flex: 1, minWidth: 260 }}>
+        <div style={{ flex: 1, minWidth: "min(260px, 100%)" }}>
           <p style={{ margin: "0 0 1.25rem", color: "var(--text-secondary)", lineHeight: 1.65 }}>
             {LEVEL_DESCRIPTIONS[level as keyof typeof LEVEL_DESCRIPTIONS]}
           </p>

@@ -5,6 +5,15 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 /**
+ * Tells the client whether server transcription is configured. Phones skip
+ * the browser's live recognizer when it is, because the recognizer and the
+ * recorder fight over the microphone there.
+ */
+export async function GET() {
+  return NextResponse.json({ available: Boolean(process.env.OPENAI_API_KEY) });
+}
+
+/**
  * Transcribes one spoken answer with Whisper.
  *
  * The client always has the browser's live transcript as a fallback, so every

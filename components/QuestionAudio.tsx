@@ -25,6 +25,7 @@ export function QuestionAudio({ questionId, text, playCount, onPlay, disabled }:
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [supported, setSupported] = useState(true);
   const activeIdRef = useRef(questionId);
+  const watchdogRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -54,6 +55,8 @@ export function QuestionAudio({ questionId, text, playCount, onPlay, disabled }:
   useEffect(() => {
     activeIdRef.current = questionId;
     setSpeaking(false);
+    if (watchdogRef.current) clearInterval(watchdogRef.current);
+    watchdogRef.current = null;
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -87,11 +90,21 @@ export function QuestionAudio({ questionId, text, playCount, onPlay, disabled }:
     onPlay();
 
     const synth = window.speechSynthesis;
-    synth.cancel();
+    // Mobile Chrome drops the next utterance when cancel() runs on an idle
+    // queue, so only clear it if something is actually queued.
+    if (synth.speaking || synth.pending) synth.cancel();
+    // iOS can leave the synthesizer paused after the page was backgrounded.
+    if (synth.paused) synth.resume();
 
     const idAtStart = activeIdRef.current;
     const parts = chunk(text);
     setSpeaking(true);
+
+    const finish = () => {
+      if (watchdogRef.current) clearInterval(watchdogRef.current);
+      watchdogRef.current = null;
+      if (activeIdRef.current === idAtStart) setSpeaking(false);
+    };
 
     parts.forEach((part, i) => {
       const u = new SpeechSynthesisUtterance(part);
@@ -100,18 +113,32 @@ export function QuestionAudio({ questionId, text, playCount, onPlay, disabled }:
       u.rate = 0.95;
       u.pitch = 1;
       if (i === parts.length - 1) {
-        u.onend = () => {
-          if (activeIdRef.current === idAtStart) setSpeaking(false);
-        };
-        u.onerror = () => {
-          if (activeIdRef.current === idAtStart) setSpeaking(false);
-        };
+        u.onend = finish;
+        u.onerror = finish;
       }
       synth.speak(u);
     });
+
+    // Android and iOS sometimes never fire onend, which would leave the
+    // button stuck on "Stop playback". Watch the queue directly as a backstop.
+    if (watchdogRef.current) clearInterval(watchdogRef.current);
+    const startedAt = Date.now();
+    watchdogRef.current = setInterval(() => {
+      if (Date.now() - startedAt < 1500) return;
+      if (!synth.speaking && !synth.pending) finish();
+    }, 500);
   }, [supported, disabled, speaking, playCount, onPlay, chunk, text, voice]);
 
+  useEffect(
+    () => () => {
+      if (watchdogRef.current) clearInterval(watchdogRef.current);
+    },
+    [],
+  );
+
   const stop = useCallback(() => {
+    if (watchdogRef.current) clearInterval(watchdogRef.current);
+    watchdogRef.current = null;
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }

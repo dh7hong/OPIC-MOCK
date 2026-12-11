@@ -14,6 +14,7 @@ import {
   TYPE_LABEL,
   type ExamQuestion,
 } from "@/lib/questions";
+import { getDevice, type DeviceInfo } from "@/lib/device";
 import { EMPTY_SURVEY, type Survey } from "@/lib/survey";
 import type { AnswerSubmission, EvaluateResponse, TranscriptSource } from "@/lib/types";
 
@@ -23,6 +24,8 @@ interface AnswerState {
   playCount: number;
   durationSec: number;
   webSpeech: string;
+  /** Size of the recorded audio, for spotting a dead microphone. */
+  audioBytes: number;
   recorded: boolean;
   skipped: boolean;
 }
@@ -31,13 +34,71 @@ const BLANK: AnswerState = {
   playCount: 0,
   durationSec: 0,
   webSpeech: "",
+  audioBytes: 0,
   recorded: false,
   skipped: false,
 };
 
+/**
+ * Keeps the screen on while `active`. A phone that locks mid-answer cuts the
+ * microphone off, and the user may not touch the screen for two minutes.
+ */
+function useWakeLock(active: boolean) {
+  useEffect(() => {
+    if (!active || typeof navigator === "undefined" || !("wakeLock" in navigator)) return;
+    let sentinel: WakeLockSentinel | null = null;
+    let cancelled = false;
+
+    const acquire = async () => {
+      try {
+        const s = await navigator.wakeLock.request("screen");
+        if (cancelled) void s.release();
+        else sentinel = s;
+      } catch {
+        /* denied or unsupported (e.g. low battery mode); not fatal */
+      }
+    };
+    // The lock is dropped whenever the page is hidden; take it back on return.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void acquire();
+    };
+
+    void acquire();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      void sentinel?.release().catch(() => undefined);
+    };
+  }, [active]);
+}
+
+function audioExtension(mime: string): string {
+  if (mime.includes("mp4") || mime.includes("aac")) return "mp4";
+  if (mime.includes("ogg")) return "ogg";
+  return "webm";
+}
+
 export function ExamRunner() {
   const router = useRouter();
-  const recorder = useRecorder();
+
+  // Detected after mount so server and client render the same markup.
+  const [device, setDevice] = useState<DeviceInfo>({ ios: false, android: false, mobile: false });
+  const [whisperAvailable, setWhisperAvailable] = useState<boolean | null>(null);
+  useEffect(() => {
+    setDevice(getDevice());
+    fetch("/api/transcribe")
+      .then((r) => (r.ok ? r.json() : { available: false }))
+      .then((d: { available?: boolean }) => setWhisperAvailable(Boolean(d.available)))
+      .catch(() => setWhisperAvailable(false));
+  }, []);
+
+  const recorder = useRecorder({
+    // On phones the live recognizer fights MediaRecorder for the microphone;
+    // drop it whenever the server can transcribe the audio instead.
+    liveTranscription: !device.mobile || whisperAvailable === false,
+    holdStream: !device.ios,
+  });
 
   const [stage, setStage] = useState<Stage>("survey");
   const [survey, setSurvey] = useState<Survey>(EMPTY_SURVEY);
@@ -60,6 +121,8 @@ export function ExamRunner() {
 
   const current = questions[idx];
   const currentAnswer = answers[idx] ?? BLANK;
+
+  useWakeLock(stage === "exam" || stage === "submitting");
 
   // ---- warn before leaving mid-exam ---------------------------------------
   useEffect(() => {
@@ -90,7 +153,7 @@ export function ExamRunner() {
       const promise = (async () => {
         try {
           const fd = new FormData();
-          const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+          const ext = audioExtension(blob.type);
           fd.append("audio", blob, `answer-${index + 1}.${ext}`);
           const res = await fetch("/api/transcribe", { method: "POST", body: fd });
           if (!res.ok) throw new Error(`transcribe ${res.status}`);
@@ -133,6 +196,7 @@ export function ExamRunner() {
                   recorded: true,
                   durationSec: result.durationSec,
                   webSpeech: result.transcript,
+                  audioBytes: result.blob?.size ?? 0,
                 }
               : a,
           );
@@ -247,13 +311,14 @@ export function ExamRunner() {
       recorded: true,
       durationSec: result.durationSec,
       webSpeech: result.transcript,
+      audioBytes: result.blob?.size ?? 0,
     });
     queueTranscription(idx, result.blob, result.transcript);
   }, [recorder, idx, queueTranscription]);
 
   const retryAnswer = useCallback(() => {
     transcriptionsRef.current.delete(idx);
-    patchAnswer(idx, { recorded: false, durationSec: 0, webSpeech: "" });
+    patchAnswer(idx, { recorded: false, durationSec: 0, webSpeech: "", audioBytes: 0 });
   }, [idx]);
 
   const advance = useCallback(() => {
@@ -291,7 +356,9 @@ export function ExamRunner() {
           onStart={beginExam}
           recorderPhase={recorder.phase}
           recorderError={recorder.error}
-          speechSupported={recorder.speechSupported}
+          liveTranscription={recorder.liveTranscription}
+          whisperAvailable={whisperAvailable}
+          mobile={device.mobile}
         />
       </Shell>
     );
@@ -318,8 +385,13 @@ export function ExamRunner() {
   const answered = currentAnswer.recorded;
   const canRecord = currentAnswer.playCount > 0 && !answered;
   const liveText = [recorder.finalText, recorder.interim].filter(Boolean).join(" ");
+  // With no live transcript (the norm on phones) an empty one says nothing
+  // about the microphone, so judge by length and audio size instead.
   const weakCapture =
-    answered && (currentAnswer.durationSec < 5 || currentAnswer.webSpeech.trim().length === 0);
+    answered &&
+    (currentAnswer.durationSec < 5 ||
+      currentAnswer.audioBytes < 2048 ||
+      (recorder.liveTranscription && currentAnswer.webSpeech.trim().length === 0));
 
   return (
     <Shell wide>
@@ -521,17 +593,18 @@ export function ExamRunner() {
                 </>
               ) : (
                 <span style={{ color: "var(--text-muted)" }}>
-                  {recorder.speechSupported
+                  {recorder.liveTranscription
                     ? "Listening — start speaking and your words will appear here."
-                    : "Recording. This browser has no live transcription, so your audio will be transcribed after the exam."}
+                    : "Recording — speak now. Your audio is transcribed after you finish, so no words appear here while you talk."}
                 </span>
               )
             ) : currentAnswer.webSpeech ? (
               currentAnswer.webSpeech
             ) : (
               <span style={{ color: "var(--text-muted)" }}>
-                No live transcript was captured. Your recorded audio will still be transcribed and
-                graded.
+                {recorder.liveTranscription
+                  ? "No live transcript was captured. Your recorded audio will still be transcribed and graded."
+                  : "Your recorded audio will be transcribed and graded."}
               </span>
             )}
           </div>
@@ -624,7 +697,9 @@ function Briefing({
   onStart,
   recorderPhase,
   recorderError,
-  speechSupported,
+  liveTranscription,
+  whisperAvailable,
+  mobile,
 }: {
   examinee: string;
   setExaminee: (v: string) => void;
@@ -634,7 +709,9 @@ function Briefing({
   onStart: () => void;
   recorderPhase: string;
   recorderError: string | null;
-  speechSupported: boolean;
+  liveTranscription: boolean;
+  whisperAvailable: boolean | null;
+  mobile: boolean;
 }) {
   return (
     <div>
@@ -704,7 +781,23 @@ function Briefing({
         </label>
       </div>
 
-      {!speechSupported && (
+      {mobile && (
+        <p
+          style={{
+            padding: "0.875rem 1rem",
+            borderRadius: 8,
+            background: "var(--surface-2)",
+            fontSize: "0.875rem",
+            marginBottom: "1.25rem",
+          }}
+        >
+          <strong>On a phone or tablet:</strong> turn the volume up and the silent switch off so
+          you can hear the questions, keep this page in front for the whole sitting, and use
+          headphones with a mic if you are somewhere noisy. The screen stays on during the exam.
+        </p>
+      )}
+
+      {!liveTranscription && whisperAvailable === false && (
         <p
           style={{
             padding: "0.875rem 1rem",
@@ -714,8 +807,9 @@ function Briefing({
             marginBottom: "1.25rem",
           }}
         >
-          <strong>No live transcription in this browser.</strong> Your audio will still be recorded
-          and transcribed after the exam. For a live on-screen transcript, use Chrome or Edge.
+          <strong>Your answers cannot be transcribed in this browser.</strong> It has no built-in
+          speech recognition and the server has no transcription key, so there will be nothing to
+          grade. Use Chrome on a computer or Android, or Safari on iPhone and iPad.
         </p>
       )}
 

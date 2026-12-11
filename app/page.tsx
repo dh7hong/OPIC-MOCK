@@ -97,7 +97,7 @@ export default function Home() {
           marginTop: "3.5rem",
           display: "grid",
           gap: "1rem",
-          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))",
         }}
       >
         {[
