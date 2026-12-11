@@ -64,10 +64,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ text, source: text ? "whisper" : "none" });
   } catch (e) {
     console.error("[transcribe] failed", e);
-    return NextResponse.json({
-      text: "",
-      source: "none",
-      reason: e instanceof Error ? e.message : "transcription failed",
-    });
+    return NextResponse.json({ text: "", source: "none", reason: describeFailure(e) });
   }
+}
+
+/** Turns an OpenAI error into a sentence the examinee can act on. */
+function describeFailure(e: unknown): string {
+  const status = (e as { status?: number } | null)?.status;
+  const message = e instanceof Error ? e.message : String(e);
+  if (status === 429 && /credit|quota|billing/i.test(message)) {
+    return "The transcription service is out of credit (OpenAI billing). The site owner needs to add credit.";
+  }
+  if (status === 429) return "The transcription service is busy. Try again in a moment.";
+  if (status === 401) return "The transcription service rejected the server's API key.";
+  if (status === 400) return "The recording could not be read. Try recording this answer again.";
+  return "The transcription service could not be reached. Try again in a moment.";
 }

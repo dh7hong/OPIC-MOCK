@@ -28,6 +28,10 @@ interface AnswerState {
   audioBytes: number;
   recorded: boolean;
   skipped: boolean;
+  /** Server transcription of this answer, shown as soon as it is ready. */
+  transcriptStatus: "idle" | "pending" | "done" | "failed";
+  transcript: string;
+  transcriptError: string;
 }
 
 const BLANK: AnswerState = {
@@ -37,6 +41,9 @@ const BLANK: AnswerState = {
   audioBytes: 0,
   recorded: false,
   skipped: false,
+  transcriptStatus: "idle",
+  transcript: "",
+  transcriptError: "",
 };
 
 /**
@@ -135,34 +142,77 @@ export function ExamRunner() {
     return () => window.removeEventListener("beforeunload", handler);
   }, [stage]);
 
+  const patchAnswer = useCallback(
+    (index: number, patch: Partial<AnswerState>) =>
+      setAnswers((prev) => prev.map((a, i) => (i === index ? { ...a, ...patch } : a))),
+    [],
+  );
+
   // ---- transcription ------------------------------------------------------
+  // Each answer is sent for transcription the moment it is recorded, and the
+  // text (or the reason it failed) is shown under the answer straight away.
+  const blobsRef = useRef(new Map<number, Blob>());
+  /** Bumped per question on every new attempt, so a stale reply is ignored. */
+  const attemptRef = useRef(new Map<number, number>());
+
   const queueTranscription = useCallback(
     (index: number, blob: Blob | null, fallback: string) => {
+      const attempt = (attemptRef.current.get(index) ?? 0) + 1;
+      attemptRef.current.set(index, attempt);
+      const isCurrent = () => attemptRef.current.get(index) === attempt;
+
       const fallbackResult = {
         text: fallback,
         source: (fallback ? "webspeech" : "none") as TranscriptSource,
       };
+      const settleWithoutServer = (error: string) => {
+        if (!isCurrent()) return;
+        patchAnswer(
+          index,
+          fallback
+            ? { transcriptStatus: "done", transcript: fallback, transcriptError: "" }
+            : { transcriptStatus: "failed", transcript: "", transcriptError: error },
+        );
+      };
 
       // Under ~2 KB there is effectively no speech in the buffer.
       if (!blob || blob.size < 2048) {
+        blobsRef.current.delete(index);
         transcriptionsRef.current.set(index, Promise.resolve(fallbackResult));
+        settleWithoutServer(
+          "No audio reached the app. Check that the microphone is allowed and record the answer again.",
+        );
         return;
       }
 
+      blobsRef.current.set(index, blob);
+      patchAnswer(index, { transcriptStatus: "pending", transcriptError: "" });
       setPendingTranscriptions((n) => n + 1);
+
       const promise = (async () => {
         try {
           const fd = new FormData();
-          const ext = audioExtension(blob.type);
-          fd.append("audio", blob, `answer-${index + 1}.${ext}`);
+          fd.append("audio", blob, `answer-${index + 1}.${audioExtension(blob.type)}`);
           const res = await fetch("/api/transcribe", { method: "POST", body: fd });
-          if (!res.ok) throw new Error(`transcribe ${res.status}`);
-          const data = (await res.json()) as { text?: string; source?: string };
+          if (!res.ok) throw new Error(`The transcription request failed (error ${res.status}).`);
+          const data = (await res.json()) as { text?: string; reason?: string };
           const text = (data.text ?? "").trim();
-          if (!text) throw new Error("empty transcript");
+          if (!text) {
+            throw new Error(
+              data.reason ??
+                "No words were recognized in the recording. Speak closer to the microphone and record again.",
+            );
+          }
+          if (isCurrent()) {
+            patchAnswer(index, { transcriptStatus: "done", transcript: text, transcriptError: "" });
+          }
           return { text, source: "whisper" as TranscriptSource };
-        } catch {
-          // Whisper unavailable or failed — the live transcript stands in.
+        } catch (e) {
+          settleWithoutServer(
+            e instanceof Error && e.message
+              ? e.message
+              : "The transcription service could not be reached.",
+          );
           return fallbackResult;
         } finally {
           setPendingTranscriptions((n) => Math.max(0, n - 1));
@@ -171,7 +221,15 @@ export function ExamRunner() {
 
       transcriptionsRef.current.set(index, promise);
     },
-    [],
+    [patchAnswer],
+  );
+
+  const retryTranscription = useCallback(
+    (index: number, fallback: string) => {
+      const blob = blobsRef.current.get(index);
+      if (blob) queueTranscription(index, blob, fallback);
+    },
+    [queueTranscription],
   );
 
   // ---- submission ---------------------------------------------------------
@@ -208,6 +266,11 @@ export function ExamRunner() {
       }
 
       recorder.release();
+
+      // One more attempt for any answer whose transcription failed earlier.
+      liveAnswers.forEach((a, i) => {
+        if (a.transcriptStatus === "failed") retryTranscription(i, a.webSpeech);
+      });
 
       setSubmitNote("Transcribing your answers…");
       const submissions: AnswerSubmission[] = await Promise.all(
@@ -265,7 +328,18 @@ export function ExamRunner() {
         );
       }
     },
-    [answers, recorder, idx, questions, examinee, survey, deadline, router, queueTranscription],
+    [
+      answers,
+      recorder,
+      idx,
+      questions,
+      examinee,
+      survey,
+      deadline,
+      router,
+      queueTranscription,
+      retryTranscription,
+    ],
   );
 
   const submitRef = useRef(submit);
@@ -286,12 +360,11 @@ export function ExamRunner() {
     setAnswers(built.map(() => ({ ...BLANK })));
     setIdx(0);
     transcriptionsRef.current = new Map();
+    blobsRef.current = new Map();
+    attemptRef.current = new Map();
     setDeadline(Date.now() + EXAM_TIME_LIMIT_SEC * 1000);
     setStage("exam");
   }, [recorder, survey]);
-
-  const patchAnswer = (index: number, patch: Partial<AnswerState>) =>
-    setAnswers((prev) => prev.map((a, i) => (i === index ? { ...a, ...patch } : a)));
 
   const handlePlay = useCallback(() => {
     patchAnswer(idx, { playCount: Math.min(MAX_PLAYS, currentAnswer.playCount + 1) });
@@ -318,8 +391,19 @@ export function ExamRunner() {
 
   const retryAnswer = useCallback(() => {
     transcriptionsRef.current.delete(idx);
-    patchAnswer(idx, { recorded: false, durationSec: 0, webSpeech: "", audioBytes: 0 });
-  }, [idx]);
+    blobsRef.current.delete(idx);
+    // Invalidate any transcription still in flight for the discarded take.
+    attemptRef.current.set(idx, (attemptRef.current.get(idx) ?? 0) + 1);
+    patchAnswer(idx, {
+      recorded: false,
+      durationSec: 0,
+      webSpeech: "",
+      audioBytes: 0,
+      transcriptStatus: "idle",
+      transcript: "",
+      transcriptError: "",
+    });
+  }, [idx, patchAnswer]);
 
   const advance = useCallback(() => {
     if (idx + 1 >= questions.length) {
@@ -389,6 +473,8 @@ export function ExamRunner() {
   // about the microphone, so judge by length and audio size instead.
   const weakCapture =
     answered &&
+    currentAnswer.transcriptStatus !== "pending" &&
+    !(currentAnswer.transcriptStatus === "done" && currentAnswer.transcript.split(/\s+/).length >= 8) &&
     (currentAnswer.durationSec < 5 ||
       currentAnswer.audioBytes < 2048 ||
       (recorder.liveTranscription && currentAnswer.webSpeech.trim().length === 0));
@@ -595,17 +681,14 @@ export function ExamRunner() {
                 <span style={{ color: "var(--text-muted)" }}>
                   {recorder.liveTranscription
                     ? "Listening — start speaking and your words will appear here."
-                    : "Recording — speak now. Your audio is transcribed after you finish, so no words appear here while you talk."}
+                    : "Recording — speak now. Your words will appear here a few seconds after you tap Done."}
                 </span>
               )
-            ) : currentAnswer.webSpeech ? (
-              currentAnswer.webSpeech
             ) : (
-              <span style={{ color: "var(--text-muted)" }}>
-                {recorder.liveTranscription
-                  ? "No live transcript was captured. Your recorded audio will still be transcribed and graded."
-                  : "Your recorded audio will be transcribed and graded."}
-              </span>
+              <AnswerTranscript
+                answer={currentAnswer}
+                onRetry={() => retryTranscription(idx, currentAnswer.webSpeech)}
+              />
             )}
           </div>
         )}
@@ -906,6 +989,62 @@ function Submitting({
       </p>
     </div>
   );
+}
+
+function AnswerTranscript({ answer, onRetry }: { answer: AnswerState; onRetry: () => void }) {
+  const muted = { color: "var(--text-muted)" } as const;
+
+  if (answer.transcriptStatus === "pending") {
+    return (
+      <span style={{ ...muted, display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+        <span
+          aria-hidden
+          style={{
+            width: 14,
+            height: 14,
+            border: "2px solid var(--seq-100)",
+            borderTopColor: "var(--seq-450)",
+            borderRadius: "50%",
+            animation: "spin 900ms linear infinite",
+          }}
+        />
+        <style>{"@keyframes spin{to{transform:rotate(360deg)}}"}</style>
+        Transcribing your answer…
+        {answer.webSpeech && (
+          <span style={{ display: "block", marginTop: "0.5rem" }}>{answer.webSpeech}</span>
+        )}
+      </span>
+    );
+  }
+
+  if (answer.transcriptStatus === "done") {
+    return <>{answer.transcript}</>;
+  }
+
+  if (answer.transcriptStatus === "failed") {
+    return (
+      <div>
+        <p style={{ margin: "0 0 0.75rem", color: "var(--critical)", fontSize: "0.875rem" }}>
+          <strong>Your answer was recorded, but it could not be transcribed.</strong>{" "}
+          {answer.transcriptError}
+        </p>
+        {answer.audioBytes >= 2048 && (
+          <>
+            <button type="button" className="btn btn-secondary" onClick={onRetry}>
+              Try transcribing again
+            </button>
+            <p style={{ margin: "0.75rem 0 0", fontSize: "0.8125rem", ...muted }}>
+              You can also carry on — failed answers are tried once more when the exam is
+              submitted.
+            </p>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // Idle: no server transcription was attempted (nothing recorded).
+  return answer.webSpeech ? <>{answer.webSpeech}</> : <span style={muted}>Nothing was recorded.</span>;
 }
 
 function ProgressDots({

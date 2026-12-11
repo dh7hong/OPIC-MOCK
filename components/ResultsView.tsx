@@ -801,7 +801,11 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
             color: empty ? "var(--text-muted)" : "var(--text-primary)",
           }}
         >
-          {empty ? "No speech was captured for this question." : a.transcript}
+          {!empty
+            ? a.transcript
+            : a.durationSec >= 3
+              ? `About ${a.durationSec} seconds of audio were recorded, but they could not be turned into text, so this answer was not graded.`
+              : "No speech was captured for this question."}
         </blockquote>
 
         {!empty && (
