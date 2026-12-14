@@ -110,6 +110,8 @@ export function ExamRunner() {
   const [survey, setSurvey] = useState<Survey>(EMPTY_SURVEY);
   const [examinee, setExaminee] = useState("");
   const [revealText, setRevealText] = useState(false);
+  // Answering stays locked while the prompt is being read aloud.
+  const [promptSpeaking, setPromptSpeaking] = useState(false);
 
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [answers, setAnswers] = useState<AnswerState[]>([]);
@@ -516,7 +518,7 @@ export function ExamRunner() {
   // ---- exam ---------------------------------------------------------------
   const recording = recorder.phase === "recording";
   const answered = currentAnswer.recorded;
-  const canRecord = currentAnswer.playCount > 0 && !answered;
+  const canRecord = currentAnswer.playCount > 0 && !answered && !promptSpeaking;
   const liveText = [recorder.finalText, recorder.interim].filter(Boolean).join(" ");
   // With no live transcript (the norm on phones) an empty one says nothing
   // about the microphone, so judge by length and audio size instead.
@@ -586,6 +588,7 @@ export function ExamRunner() {
             playCount={currentAnswer.playCount}
             onPlay={handlePlay}
             disabled={recording}
+            onSpeakingChange={setPromptSpeaking}
           />
         )}
 
@@ -699,7 +702,9 @@ export function ExamRunner() {
 
           {!canRecord && !recording && !answered && (
             <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-              Play the question first.
+              {promptSpeaking
+                ? "You can answer when the question finishes playing."
+                : "Play the question first."}
             </span>
           )}
         </div>

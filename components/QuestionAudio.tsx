@@ -11,6 +11,8 @@ interface Props {
   playCount: number;
   onPlay: () => void;
   disabled?: boolean;
+  /** Told whenever the prompt starts or stops being read aloud. */
+  onSpeakingChange?: (speaking: boolean) => void;
 }
 
 /**
@@ -20,8 +22,19 @@ interface Props {
  * Chrome truncates long single utterances, so the prompt is split into
  * sentence-sized chunks and queued.
  */
-export function QuestionAudio({ questionId, text, playCount, onPlay, disabled }: Props) {
+export function QuestionAudio({
+  questionId,
+  text,
+  playCount,
+  onPlay,
+  disabled,
+  onSpeakingChange,
+}: Props) {
   const [speaking, setSpeaking] = useState(false);
+
+  useEffect(() => {
+    onSpeakingChange?.(speaking);
+  }, [speaking, onSpeakingChange]);
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [supported, setSupported] = useState(true);
   const activeIdRef = useRef(questionId);
