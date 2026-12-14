@@ -8,18 +8,22 @@ interface Props {
   onContinue: () => void;
 }
 
+/** Options that cannot be combined with any other choice in their question. */
+const EXCLUSIVE: Partial<Record<keyof Survey, string>> = { sports: "none", english: "rarely" };
+
 export function SurveyForm({ value, onChange, onContinue }: Props) {
   const toggle = (sectionKey: keyof Survey, option: string, multi: boolean) => {
-    const current = value[sectionKey];
+    const current = value[sectionKey] ?? [];
     let next: string[];
     if (multi) {
       next = current.includes(option)
         ? current.filter((v) => v !== option)
         : [...current, option];
-      // "I do not exercise regularly" is exclusive of the other sport options.
-      if (sectionKey === "sports") {
-        if (option === "none" && next.includes("none")) next = ["none"];
-        else if (option !== "none") next = next.filter((v) => v !== "none");
+      // e.g. "I do not exercise regularly" rules out every sport.
+      const exclusive = EXCLUSIVE[sectionKey];
+      if (exclusive) {
+        if (option === exclusive && next.includes(exclusive)) next = [exclusive];
+        else if (option !== exclusive) next = next.filter((v) => v !== exclusive);
       }
     } else {
       next = [option];
@@ -28,6 +32,7 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
   };
 
   const ready = surveyComplete(value);
+  const answered = SURVEY_SECTIONS.filter((sec) => (value[sec.key] ?? []).length >= sec.min).length;
 
   return (
     <div>
@@ -37,13 +42,14 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
         </h1>
         <p style={{ margin: 0, color: "var(--text-secondary)", maxWidth: "62ch" }}>
           The real OPIc builds your question set from this survey, and so does this mock. Answer
-          honestly — you will be asked to speak at length about whatever you select here.
+          all {SURVEY_SECTIONS.length} questions honestly — you will be asked to speak at length about
+          whatever you select here.
         </p>
       </header>
 
       <div style={{ display: "grid", gap: "1rem" }}>
         {SURVEY_SECTIONS.map((section) => {
-          const chosen = value[section.key];
+          const chosen = value[section.key] ?? [];
           const unmet = chosen.length < section.min;
           return (
             <fieldset
@@ -93,11 +99,11 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
         <button type="button" className="btn btn-ghost" onClick={() => onChange(DEFAULT_SURVEY)}>
           Use a sample profile
         </button>
-        {!ready && (
-          <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-            Every section needs an answer before the exam can be built.
-          </span>
-        )}
+        <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }} aria-live="polite">
+          {ready
+            ? `All ${SURVEY_SECTIONS.length} questions answered.`
+            : `${answered} of ${SURVEY_SECTIONS.length} answered — every question needs an answer before the exam can be built.`}
+        </span>
       </div>
     </div>
   );

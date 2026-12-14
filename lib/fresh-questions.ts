@@ -34,6 +34,8 @@ Level-6 requirements, keep all of them:
 - the closing pair is an abstract/societal opinion question followed by a hypothetical, both on the given theme;
 - the self-introduction slot stays an invitation to introduce oneself, but vary its wording and what it invites them to include.
 
+Use the examinee's survey answers (home, area, how they get around, holidays, technology, where they use English, how long they have been in their role, whether they lead others) to make questions concrete and personal where it fits the slot, without changing the slot's topic.
+
 Style: the voice of the OPIc virtual interviewer — natural spoken English, second person, 2–4 sentences, no numbering, no quotation marks around the whole question. Mention the survey choice where the template does ("You indicated in the survey that…") but word it differently.
 
 Hard rule: never reuse a question from the "already asked" lists, and do not produce a light rewording of one. If a topic has many earlier questions, pick an aspect none of them covered.`;

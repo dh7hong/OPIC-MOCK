@@ -816,6 +816,374 @@ const COMBOS: Combo[] = [
       },
     ],
   },
+
+  // ----- Added leisure choices -----------------------------------------------
+  {
+    id: "camping",
+    topicLabel: "Camping",
+    group: "leisure",
+    requires: { field: "leisure", values: ["camping"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated in the survey that you go camping. Describe the campsite you know best — how you get there, what the site looks like, what facilities it has, and what it feels like once night falls.",
+      },
+      {
+        type: "habit",
+        text: "Walk me through how you prepare for a camping trip, from deciding where to go to the moment you set up. What do you always pack, who usually comes with you, and how do you divide the work once you arrive?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a camping trip that did not go according to plan — the weather turned, equipment failed, or someone got hurt or lost. Describe the whole situation from beginning to end and how you dealt with it.",
+      },
+    ],
+  },
+  {
+    id: "bars",
+    topicLabel: "Bars and pubs",
+    group: "leisure",
+    requires: { field: "leisure", values: ["bars"] },
+    questions: [
+      {
+        type: "description",
+        text: "You said you like going to bars or pubs. Describe the place you go to most often — where it is, how it is decorated, the music, the crowd, and what makes you keep going back there.",
+      },
+      {
+        type: "comparison",
+        text: "Think about how people your age socialized in bars a decade ago compared with today. What has changed about where people go, what they drink, and how they spend the evening, and why do you think those changes happened?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a memorable night out at a bar — perhaps something went wrong, you met someone unexpected, or a celebration got out of hand. Set the scene and tell me the whole story.",
+      },
+    ],
+  },
+  {
+    id: "drives",
+    topicLabel: "Going for drives",
+    group: "leisure",
+    requires: { field: "leisure", values: ["drives"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated that you enjoy going for drives. Describe your favorite route in detail — where it starts, what you pass along the way, the scenery, and the best time of day or year to do it.",
+      },
+      {
+        type: "habit",
+        text: "Describe what a typical drive is like for you. When do you usually go, how do you decide where to head, who comes with you, and what do you do along the way?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a drive where something went wrong — a breakdown, a wrong turn that took you far off course, bad weather, or an accident you witnessed. Describe what happened and how you got home.",
+      },
+    ],
+  },
+  {
+    id: "volunteering",
+    topicLabel: "Volunteering",
+    group: "leisure",
+    requires: { field: "leisure", values: ["volunteering"] },
+    questions: [
+      {
+        type: "description",
+        text: "You said you do volunteer work. Describe the organization or cause you volunteer for, what your role involves, and the kind of people you work alongside and help.",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me how you first got involved in volunteering. What led you to it, what was your first day like, and how did your expectations compare with what you actually found?",
+      },
+      {
+        type: "abstract-issue",
+        text: "Some people argue that relying on volunteers lets governments and companies avoid paying for services they should provide themselves. Others say volunteering builds communities in a way paid work cannot. Explain both sides and give me your own view.",
+      },
+    ],
+  },
+  {
+    id: "tv-shows",
+    topicLabel: "TV and reality shows",
+    group: "leisure",
+    requires: { field: "leisure", values: ["tv-shows"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated that you watch TV shows. Describe a show you have been following recently — what it is about, the people or characters in it, and what keeps you coming back to each episode.",
+      },
+      {
+        type: "comparison",
+        text: "Compare the way you watched television when you were younger with the way you watch shows now. How have the devices, the schedule, and the kinds of programs changed, and is the experience better or worse?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a show or an episode that made a strong impression on you — one that changed your mind about something, or that you could not stop talking about. Describe what happened in it and why it affected you.",
+      },
+    ],
+  },
+
+  // ----- Added hobbies -------------------------------------------------------
+  {
+    id: "gardening",
+    topicLabel: "Gardening",
+    group: "leisure",
+    requires: { field: "hobbies", values: ["gardening"] },
+    questions: [
+      {
+        type: "description",
+        text: "You said that gardening is one of your hobbies. Describe your garden or the plants you look after — where they are, what you grow, and what the space looks like at its best.",
+      },
+      {
+        type: "habit",
+        text: "Walk me through how you care for your plants over a typical week and over the seasons. What do you do regularly, what tools do you use, and how do you deal with pests or bad weather?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a gardening project that succeeded or failed in a way you remember well. What were you trying to grow or build, what went right or wrong, and what did you learn from it?",
+      },
+    ],
+  },
+  {
+    id: "writing",
+    topicLabel: "Writing",
+    group: "leisure",
+    requires: { field: "hobbies", values: ["writing"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated that you write in your free time. Describe what you write — a journal, a blog, stories, or something else — and where and when you usually do it.",
+      },
+      {
+        type: "habit",
+        text: "Describe your writing process from the first idea to a finished piece. How do you find ideas, how do you draft and revise, and what do you do when you get stuck?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a piece of writing that matters to you — something you finished, shared, or perhaps abandoned. Explain how it came about, what happened to it, and why you remember it.",
+      },
+    ],
+  },
+  {
+    id: "singing",
+    topicLabel: "Singing",
+    group: "leisure",
+    requires: { field: "hobbies", values: ["singing"] },
+    questions: [
+      {
+        type: "description",
+        text: "You said that you enjoy singing. Describe where and with whom you usually sing — at karaoke, in a choir, at home — and the kind of songs you choose.",
+      },
+      {
+        type: "comparison",
+        text: "Think about how you first got into singing and compare it with how you sing now. How have your taste, your confidence, and the places you sing changed over the years?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a time you sang in front of other people that you still remember — it went brilliantly or badly. Describe the occasion, how you felt beforehand, what happened, and how people reacted.",
+      },
+    ],
+  },
+  {
+    id: "board-games",
+    topicLabel: "Board games",
+    group: "leisure",
+    requires: { field: "hobbies", values: ["board-games"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated that you play board games. Describe your favorite game in detail — how it is played, what the goal is, and what makes it more interesting than other games.",
+      },
+      {
+        type: "habit",
+        text: "Describe a typical game night. Who do you play with, where do you play, how do you choose what to play, and how long does an evening usually last?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a game session you remember well — a surprising win, a heated argument over the rules, or teaching the game to someone new. Describe what happened from start to finish.",
+      },
+    ],
+  },
+
+  // ----- Added sports --------------------------------------------------------
+  {
+    id: "tennis",
+    topicLabel: "Tennis",
+    group: "activity",
+    requires: { field: "sports", values: ["tennis"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated that you play tennis. Describe where you usually play — the courts, the surroundings, the people who play there — and what a typical match is like for you.",
+      },
+      {
+        type: "habit",
+        text: "Walk me through how you practice and improve. How often do you play, who do you play with, what parts of your game do you work on, and how do you warm up?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a match you remember clearly — a comeback, a painful loss, an injury, or an argument over a line call. Describe the situation and how it ended.",
+      },
+    ],
+  },
+  {
+    id: "golf",
+    topicLabel: "Golf",
+    group: "activity",
+    requires: { field: "sports", values: ["golf"] },
+    questions: [
+      {
+        type: "description",
+        text: "You said that you play golf. Describe the course or driving range you go to most often — the layout, the scenery, the facilities, and what the atmosphere is like.",
+      },
+      {
+        type: "comparison",
+        text: "Compare how you played golf when you first started with how you play now. How have your skills, your equipment, and the people you play with changed?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a round of golf you remember well — an unusually good shot, a disastrous hole, bad weather, or an awkward moment with your playing partners. Describe it in detail.",
+      },
+    ],
+  },
+  {
+    id: "skiing",
+    topicLabel: "Skiing and snowboarding",
+    group: "activity",
+    requires: { field: "sports", values: ["skiing"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated that you ski or snowboard. Describe the resort you go to most often — the slopes, the lifts, the lodges, and what a day there is like from morning to evening.",
+      },
+      {
+        type: "habit",
+        text: "Walk me through how you plan and prepare for a ski trip — booking, equipment, getting there, and how you decide which runs to take once you arrive.",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a time something went wrong on the slopes — a fall, an injury, getting lost, or sudden bad weather. Describe exactly what happened and how you got through it.",
+      },
+    ],
+  },
+  {
+    id: "martial-arts",
+    topicLabel: "Martial arts",
+    group: "activity",
+    requires: { field: "sports", values: ["martial-arts"] },
+    questions: [
+      {
+        type: "description",
+        text: "You said that you practice a martial art. Describe the discipline you practice and the place where you train — the space, the instructor, the other students, and the rules of the gym or dojo.",
+      },
+      {
+        type: "habit",
+        text: "Walk me through a typical training session from beginning to end. How is it structured, what do you practice, and how do you prepare for a test or a competition?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a moment in your training you will not forget — a belt test, a sparring match, an injury, or a breakthrough. Describe what happened and what it taught you.",
+      },
+    ],
+  },
+
+  // ----- Added travel --------------------------------------------------------
+  {
+    id: "road-trip",
+    topicLabel: "Road trips",
+    group: "life",
+    requires: { field: "travel", values: ["road-trip"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated that you take road trips. Describe the most memorable route you have driven — where you started, where you stopped along the way, and what you saw.",
+      },
+      {
+        type: "habit",
+        text: "Describe how you plan a road trip. How do you choose the route and the stops, how do you share the driving and the costs, and what do you always bring along?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a road trip when something unexpected happened — the car broke down, you got badly lost, or a plan fell through. Describe the whole story and how you solved the problem.",
+      },
+    ],
+  },
+  {
+    id: "visiting-relatives",
+    topicLabel: "Visiting relatives",
+    group: "life",
+    requires: { field: "travel", values: ["visiting-relatives"] },
+    questions: [
+      {
+        type: "description",
+        text: "You said that you travel to visit relatives. Describe the place where they live and their home — the town, the house, and what a visit there is usually like.",
+      },
+      {
+        type: "comparison",
+        text: "Compare the family visits you made as a child with the ones you make now. How have the journey, the activities, and the relationships changed over the years?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a family visit that stands out in your memory — a celebration, a disagreement, a surprise, or a trip that went wrong. Describe what happened in detail.",
+      },
+    ],
+  },
+
+  // ----- Added everyday life -------------------------------------------------
+  {
+    id: "transport",
+    topicLabel: "Getting around",
+    group: "life",
+    questions: [
+      {
+        type: "description",
+        text: "Describe how you usually get around your city — the transport you use, the route you take most often, and what the journey is like at the busiest time of day.",
+      },
+      {
+        type: "comparison",
+        text: "Compare public transport or the roads in your area today with how they were when you were younger. What has improved, what has become worse, and why do you think that happened?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about a journey that went badly wrong — a missed connection, a breakdown, a strike, or being stuck in traffic when you had somewhere important to be. Describe the whole story and how it ended.",
+      },
+    ],
+  },
+  {
+    id: "holidays",
+    topicLabel: "Public holidays",
+    group: "life",
+    questions: [
+      {
+        type: "description",
+        text: "Describe the public holiday that matters most in your country or your family. What is it about, how do people prepare for it, and what happens on the day itself?",
+      },
+      {
+        type: "comparison",
+        text: "Compare how your family celebrated holidays when you were a child with how you spend them now. What traditions have survived, which have faded away, and why?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about one particular holiday you remember vividly — something went wrong, a family member surprised everyone, or you spent it somewhere unusual. Describe it from beginning to end.",
+      },
+    ],
+  },
+  {
+    id: "classes",
+    topicLabel: "Taking classes",
+    group: "life",
+    requires: { field: "classes", values: ["degree", "continuing", "recent"] },
+    questions: [
+      {
+        type: "description",
+        text: "You indicated in the survey that you have been taking classes. Describe a course you have taken recently — what it covered, where and how it was taught, and the other people in the class.",
+      },
+      {
+        type: "comparison",
+        text: "Compare the way you learn as an adult with the way you studied when you were at school. What has changed about your motivation, your methods, and the tools you use?",
+      },
+      {
+        type: "past-experience",
+        text: "Tell me about the moment you decided to sign up for a class or program. What prompted the decision, what doubts did you have, and how did the first few weeks actually go?",
+      },
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------------------
