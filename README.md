@@ -126,3 +126,19 @@ every slot. Each draft is checked against that user's full history, both
 lexically (`lib/novelty.ts`) and by a second Claude pass that catches
 paraphrases. Repeats are rewritten, and a set containing one is never
 handed out.
+
+## Optional Korean-answer exam
+
+`/exam/korean` is a separate practice test; the standard English exam at `/exam` is unchanged.
+Everything else is the same (survey, never-repeated questions, English audio prompts, the 40-minute
+clock), but the examinee answers each question aloud in Korean:
+
+- Speech is transcribed as Korean (browser `ko-KR` recognition; Whisper with `language: "ko"`).
+- On submit, `lib/translate.ts` has Claude translate every answer into English faithfully, adding,
+  improving or cutting nothing. `OPIC_TRANSLATION_MODEL` overrides the model (default `claude-opus-5-5`).
+- The standard grader then rates the English, told that it is a translation. It grades content,
+  detail, organization and task completion, and ignores the speed and filler figures, which were
+  measured on the translation.
+- The report shows each Korean answer next to the English that was graded. Saved attempts carry
+  `answerLanguage = "ko"`, and My results shows them on their own tab, so the progress chart never
+  mixes the two exams.

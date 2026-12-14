@@ -70,7 +70,13 @@ function tickFormat(attempts: ProgressAttempt[]): Intl.DateTimeFormatOptions {
 
 // ---------------------------------------------------------------------------
 
-export function ProgressPanel({ attempts }: { attempts: ProgressAttempt[] }) {
+export function ProgressPanel({
+  attempts,
+  title = "Your progress",
+}: {
+  attempts: ProgressAttempt[];
+  title?: string;
+}) {
   const isClient = useIsClient();
   if (attempts.length === 0) return null;
 
@@ -82,7 +88,7 @@ export function ProgressPanel({ attempts }: { attempts: ProgressAttempt[] }) {
   return (
     <section aria-labelledby="progress-heading" style={{ marginBottom: "2rem" }}>
       <h2 id="progress-heading" style={{ fontSize: "1.0625rem", fontWeight: 650, margin: "0 0 0.875rem" }}>
-        Your progress
+        {title}
       </h2>
 
       <div className="stat-grid">

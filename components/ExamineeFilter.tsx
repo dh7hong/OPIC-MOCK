@@ -6,7 +6,16 @@ import { useTransition } from "react";
 export type ExamineeOption = { value: string; label: string };
 
 /** Administrator-only picker that switches the history page between examinees. */
-export function ExamineeFilter({ options, value }: { options: ExamineeOption[]; value: string }) {
+export function ExamineeFilter({
+  options,
+  value,
+  mode = "en",
+}: {
+  options: ExamineeOption[];
+  value: string;
+  /** Kept when switching examinee, so the English/Korean tab stays put. */
+  mode?: "en" | "ko";
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -21,7 +30,11 @@ export function ExamineeFilter({ options, value }: { options: ExamineeOption[]; 
         disabled={pending}
         onChange={(e) => {
           const v = e.target.value;
-          startTransition(() => router.push(v === "all" ? "/history" : `/history?user=${encodeURIComponent(v)}`));
+          const q = new URLSearchParams();
+          if (v !== "all") q.set("user", v);
+          if (mode === "ko") q.set("mode", "ko");
+          const qs = q.toString();
+          startTransition(() => router.push(qs ? `/history?${qs}` : "/history"));
         }}
       >
         {options.map((o) => (

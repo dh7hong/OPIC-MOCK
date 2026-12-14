@@ -18,6 +18,8 @@ export interface RecorderOptions {
    * be barely audible; there the stream is closed after each answer.
    */
   holdStream?: boolean;
+  /** BCP-47 language for the live transcript. Default "en-US". */
+  lang?: string;
 }
 
 /** Keeps a two-minute answer around 1 MB, well under the upload limit. */
@@ -216,7 +218,7 @@ export function useRecorder(options: RecorderOptions = {}) {
     // each session takes one phrase and onend starts the next.
     recog.continuous = !getDevice().android;
     recog.interimResults = true;
-    recog.lang = "en-US";
+    recog.lang = optionsRef.current.lang ?? "en-US";
     recog.maxAlternatives = 1;
 
     recog.onresult = (event) => {

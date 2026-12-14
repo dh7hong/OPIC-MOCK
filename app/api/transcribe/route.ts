@@ -37,10 +37,13 @@ export async function POST(request: Request) {
   }
 
   let audio: File | null = null;
+  // "ko" for the Korean-answer exam; anything else is treated as English.
+  let language: "en" | "ko" = "en";
   try {
     const form = await request.formData();
     const entry = form.get("audio");
     if (entry instanceof File) audio = entry;
+    if (form.get("language") === "ko") language = "ko";
   } catch {
     return NextResponse.json({ text: "", source: "none", reason: "malformed form data" });
   }
@@ -60,11 +63,13 @@ export async function POST(request: Request) {
     const result = await openai.audio.transcriptions.create({
       file: audio,
       model: "whisper-1",
-      language: "en",
+      language,
       response_format: "text",
       // Nudges Whisper toward punctuated prose, which the grader reads better.
       prompt:
-        "A spoken English answer to an oral proficiency interview question. Transcribe verbatim with punctuation.",
+        language === "ko"
+          ? "영어 말하기 시험 질문에 대한 한국어 구두 답변입니다. 구두점을 포함하여 들리는 그대로 받아 적으세요."
+          : "A spoken English answer to an oral proficiency interview question. Transcribe verbatim with punctuation.",
     });
 
     const text = typeof result === "string" ? result.trim() : String(result ?? "").trim();

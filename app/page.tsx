@@ -66,6 +66,9 @@ export default async function Home() {
               <Link href="/exam" className="btn btn-primary" style={{ padding: "0.7rem 1.4rem" }}>
                 Start the exam
               </Link>
+              <Link href="/exam/korean" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
+                Answer in Korean
+              </Link>
               <Link href="/history" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
                 {user.role === "admin" ? "View all results" : "View my results"}
               </Link>
@@ -129,6 +132,10 @@ export default async function Home() {
           {
             title: "Graded on what you said",
             body: "Five rubric criteria, a level estimate with a stated confidence, per-answer corrections quoted from your own speech, and the measurable numbers behind them.",
+          },
+          {
+            title: "Optional: answer in Korean",
+            body: "A separate practice exam with the same English questions, answered in Korean. Your answers are translated into English and graded on what you said, with the translation shown as a model to study.",
           },
           {
             title: "Every sitting saved, privately",

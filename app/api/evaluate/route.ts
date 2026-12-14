@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { TranslationError, translateAnswers } from "@/lib/translate";
 import { aggregateMetrics, computeMetrics } from "@/lib/metrics";
 import { gradeExam, GRADER_MODEL, GraderNotConfiguredError } from "@/lib/grader";
 import { EXAM_TIME_LIMIT_SEC } from "@/lib/questions";
@@ -45,13 +46,41 @@ export async function POST(request: Request) {
   }
 
   const answers: AnswerSubmission[] = body.answers;
+  const answerLanguage = body.answerLanguage === "ko" ? "ko" : "en";
+
+  // ---- Korean-answer exam: translate before anything is measured ----------
+  // The grader and the metrics both work on English, so a Korean sitting is
+  // translated first. If that fails, the Korean transcripts are still saved
+  // and the report says why it was not graded.
+  let translations = new Map<number, string>();
+  let translationError: string | null = null;
+  if (answerLanguage === "ko") {
+    try {
+      translations = await translateAnswers(
+        answers
+          .filter((a) => !a.skipped)
+          .map((a) => ({ index: a.index, questionText: a.questionText, korean: a.transcript ?? "" })),
+      );
+    } catch (e) {
+      console.error("[evaluate] translation failed", e);
+      translationError =
+        e instanceof TranslationError
+          ? `Your Korean answers were saved, but they could not be translated, so they were not graded. ${e.message}`
+          : "Your Korean answers were saved, but they could not be translated, so they were not graded.";
+    }
+  }
 
   // ---- local metrics ------------------------------------------------------
-  const withMetrics = answers.map((a) => ({
-    ...a,
-    transcript: (a.transcript ?? "").trim(),
-    metrics: computeMetrics(a.transcript ?? "", a.durationSec ?? 0),
-  }));
+  const withMetrics = answers.map((a) => {
+    const spoken = (a.transcript ?? "").trim();
+    const graded = answerLanguage === "ko" ? (translations.get(a.index) ?? "") : spoken;
+    return {
+      ...a,
+      transcript: graded,
+      originalTranscript: answerLanguage === "ko" ? spoken : null,
+      metrics: computeMetrics(graded, a.durationSec ?? 0),
+    };
+  });
 
   const sessionMetrics = aggregateMetrics(
     withMetrics.map((a) => ({ metrics: a.metrics, skipped: a.skipped })),
@@ -70,6 +99,7 @@ export async function POST(request: Request) {
         userId: user.id,
         examinee: body.examinee?.slice(0, 120) || null,
         difficulty: 6,
+        answerLanguage,
         survey: body.survey as unknown as Prisma.InputJsonValue,
         timeLimitSec: EXAM_TIME_LIMIT_SEC,
         timeUsedSec,
@@ -83,6 +113,7 @@ export async function POST(request: Request) {
             questionText: a.questionText,
             topic: a.topicLabel ?? a.topic ?? null,
             transcript: a.transcript,
+            originalTranscript: a.originalTranscript,
             transcriptSource: a.transcriptSource ?? "none",
             playCount: a.playCount ?? 0,
             durationSec: Math.round(a.durationSec ?? 0),
@@ -109,6 +140,22 @@ export async function POST(request: Request) {
   }
 
   // ---- grade --------------------------------------------------------------
+  if (translationError) {
+    await prisma.examSession
+      .update({
+        where: { id: sessionId },
+        data: { completedAt: new Date(), status: "grading_failed", graderError: translationError },
+      })
+      .catch(() => undefined);
+    const payload: EvaluateResponse = {
+      sessionId,
+      evaluation: null,
+      graderError: translationError,
+      metrics: sessionMetrics,
+    };
+    return NextResponse.json(payload);
+  }
+
   try {
     const evaluation = await gradeExam({
       survey: body.survey,
@@ -125,6 +172,7 @@ export async function POST(request: Request) {
       })),
       sessionMetrics,
       timeUsedSec,
+      answerLanguage,
     });
 
     const level = isOpicLevel(evaluation.estimatedLevel) ? evaluation.estimatedLevel : null;

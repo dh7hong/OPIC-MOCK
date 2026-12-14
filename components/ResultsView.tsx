@@ -24,6 +24,8 @@ export interface ResultsAnswer {
   questionText: string;
   topic: string | null;
   transcript: string;
+  /** Korean-answer sittings: what was said, before translation. */
+  originalTranscript?: string | null;
   transcriptSource: string;
   playCount: number;
   durationSec: number;
@@ -43,6 +45,8 @@ export interface ResultsSession {
   createdAt: string;
   completedAt: string | null;
   examinee: string | null;
+  /** "ko" for the Korean-answer exam. */
+  answerLanguage?: string;
   /** Set only when the administrator is viewing someone else's attempt. */
   owner?: string | null;
   difficulty: number;
@@ -86,6 +90,8 @@ export function ResultsView({ session }: { session: ResultsSession }) {
     <main style={{ maxWidth: 940, margin: "0 auto", padding: "2.5rem 1.25rem 5rem" }}>
       <Header session={session} />
 
+      {session.answerLanguage === "ko" && <KoreanNotice />}
+
       {session.graderError && <GraderNotice message={session.graderError} />}
 
       {graded && <LevelHero session={session} level={level} />}
@@ -99,7 +105,7 @@ export function ResultsView({ session }: { session: ResultsSession }) {
 
       {graded && <RubricPanel session={session} />}
 
-      {m && <MetricsPanel metrics={m} />}
+      {m && <MetricsPanel metrics={m} translated={session.answerLanguage === "ko"} />}
 
       {graded && (session.strengths.length > 0 || session.weaknesses.length > 0) && (
         <section
@@ -180,6 +186,7 @@ function Header({ session }: { session: ResultsSession }) {
         }}
       >
         Score report · Difficulty {session.difficulty} of 6
+        {session.answerLanguage === "ko" ? " · Answered in Korean" : ""}
       </div>
       <h1
         style={{
@@ -478,8 +485,31 @@ function Meter({
   );
 }
 
-function MetricsPanel({ metrics }: { metrics: SessionMetrics }) {
-  const tiles = [
+function KoreanNotice() {
+  return (
+    <div
+      className="card"
+      style={{
+        padding: "1rem 1.25rem",
+        margin: "1rem 0",
+        borderColor: "var(--seq-350)",
+        background: "color-mix(in srgb, var(--seq-450) 7%, var(--surface-1))",
+        fontSize: "0.875rem",
+        color: "var(--text-secondary)",
+        lineHeight: 1.6,
+      }}
+    >
+      <strong style={{ color: "var(--text-primary)" }}>Korean-answer exam.</strong> You answered in
+      Korean; each answer was translated into English and graded on what you said — detail,
+      organization, storytelling and argument. The level below estimates what these answers would
+      earn if said in English as translated. It does not measure your English. Each answer shows
+      your Korean and the English translation, which you can study as a model.
+    </div>
+  );
+}
+
+function MetricsPanel({ metrics, translated = false }: { metrics: SessionMetrics; translated?: boolean }) {
+  const allTiles = [
     {
       label: METRIC_TARGETS.wpm.label,
       value: metrics.avgWpm.toFixed(0),
@@ -529,10 +559,19 @@ function MetricsPanel({ metrics }: { metrics: SessionMetrics }) {
       target: "70%+",
     },
   ];
+  // Speed and filler figures taken from a translation say nothing about the
+  // examinee's speech, so they are left out of a Korean-answer report.
+  const tiles = translated
+    ? allTiles.filter((t) => t.label !== METRIC_TARGETS.wpm.label && t.label !== METRIC_TARGETS.fillerRate.label)
+    : allTiles;
 
   return (
     <section className="card" style={{ padding: "1.5rem", marginTop: "1rem" }}>
-      <SectionLabel>Measured speech · computed from your transcripts, not estimated</SectionLabel>
+      <SectionLabel>
+        {translated
+          ? "Measured on the English translation of your answers"
+          : "Measured speech · computed from your transcripts, not estimated"}
+      </SectionLabel>
 
       <div
         style={{
@@ -590,7 +629,7 @@ function MetricsPanel({ metrics }: { metrics: SessionMetrics }) {
           color: "var(--text-muted)",
         }}
       >
-        {metrics.totalWords.toLocaleString()} words across{" "}
+        {metrics.totalWords.toLocaleString()} {translated ? "translated " : ""}words across{" "}
         {Math.round(metrics.totalSpeakingSec / 60)} minutes of speech, using{" "}
         {metrics.distinctConnectives} distinct discourse connectives. These are rough indicators,
         not the score — a fast, varied answer that misses the question still scores low on task
@@ -789,9 +828,37 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
           {a.questionText}
         </p>
 
+        {a.originalTranscript != null && (
+          <>
+            <SectionLabel>
+              What you said in Korean{" "}
+              {a.transcriptSource !== "none" && (
+                <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>
+                  (transcribed by {a.transcriptSource === "whisper" ? "Whisper" : "the browser"})
+                </span>
+              )}
+            </SectionLabel>
+            <blockquote
+              lang="ko"
+              style={{
+                margin: "0 0 1.25rem",
+                padding: "0.875rem 1rem",
+                background: "var(--surface-2)",
+                borderRadius: 8,
+                borderLeft: "3px solid var(--baseline)",
+                fontSize: "0.9375rem",
+                lineHeight: 1.7,
+                color: a.originalTranscript.trim() ? "var(--text-primary)" : "var(--text-muted)",
+              }}
+            >
+              {a.originalTranscript.trim() || "Nothing was transcribed for this question."}
+            </blockquote>
+          </>
+        )}
+
         <SectionLabel>
-          What you said{" "}
-          {a.transcriptSource !== "none" && (
+          {a.originalTranscript != null ? "English translation (what was graded)" : "What you said"}{" "}
+          {a.originalTranscript == null && a.transcriptSource !== "none" && (
             <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>
               (transcribed by {a.transcriptSource === "whisper" ? "Whisper" : "the browser"})
             </span>

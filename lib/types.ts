@@ -19,8 +19,12 @@ export interface AnswerSubmission {
   skipped: boolean;
 }
 
+export type AnswerLanguage = "en" | "ko";
+
 export interface EvaluateRequest {
   examinee?: string;
+  /** "ko" for the optional exam answered in Korean. Defaults to "en". */
+  answerLanguage?: AnswerLanguage;
   survey: Survey;
   timeUsedSec: number;
   answers: AnswerSubmission[];

@@ -73,6 +73,10 @@ model ExamSession {
   /// OPIc self-assessment difficulty (this app pins 6 = highest).
   difficulty Int @default(6)
 
+  /// "en" for the standard exam; "ko" for the optional exam answered in
+  /// Korean, where each answer is translated to English before grading.
+  answerLanguage String @default("en")
+
   /// The background-survey answers the question set was built from.
   survey Json
 
@@ -110,6 +114,7 @@ model ExamSession {
 
   @@index([createdAt])
   @@index([userId, createdAt])
+  @@index([userId, answerLanguage, createdAt])
 }
 
 /// One question + the spoken response to it.
@@ -124,7 +129,12 @@ model Answer {
   questionText String
   topic        String?
 
+  /// What is graded: the spoken transcript, or for a Korean-answer sitting
+  /// its English translation.
   transcript String @default("")
+
+  /// Korean-answer sittings only: the answer as spoken, before translation.
+  originalTranscript String?
 
   /// whisper | webspeech | none
   transcriptSource String @default("none")

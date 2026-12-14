@@ -15,7 +15,12 @@ import {
 } from "@/lib/questions";
 import { getDevice, type DeviceInfo } from "@/lib/device";
 import { EMPTY_SURVEY, type Survey } from "@/lib/survey";
-import type { AnswerSubmission, EvaluateResponse, TranscriptSource } from "@/lib/types";
+import type {
+  AnswerLanguage,
+  AnswerSubmission,
+  EvaluateResponse,
+  TranscriptSource,
+} from "@/lib/types";
 
 type Stage = "survey" | "briefing" | "exam" | "submitting";
 
@@ -88,7 +93,8 @@ function audioExtension(mime: string): string {
   return "webm";
 }
 
-export function ExamRunner() {
+export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerLanguage }) {
+  const korean = answerLanguage === "ko";
   const router = useRouter();
 
   // Detected after mount so server and client render the same markup.
@@ -107,6 +113,7 @@ export function ExamRunner() {
     // drop it whenever the server can transcribe the audio instead.
     liveTranscription: !device.mobile || whisperAvailable === false,
     holdStream: !device.ios,
+    lang: korean ? "ko-KR" : "en-US",
   });
 
   const [stage, setStage] = useState<Stage>("survey");
@@ -237,6 +244,7 @@ export function ExamRunner() {
         try {
           const fd = new FormData();
           fd.append("audio", blob, `answer-${index + 1}.${audioExtension(blob.type)}`);
+          fd.append("language", answerLanguage);
           const res = await fetch("/api/transcribe", {
             method: "POST",
             body: fd,
@@ -272,7 +280,7 @@ export function ExamRunner() {
 
       transcriptionsRef.current.set(index, promise);
     },
-    [patchAnswer],
+    [patchAnswer, answerLanguage],
   );
 
   const retryTranscription = useCallback(
@@ -345,7 +353,11 @@ export function ExamRunner() {
         }),
       );
 
-      setSubmitNote("Grading — a certified-rater pass over all 15 answers takes a minute…");
+      setSubmitNote(
+        korean
+          ? "Translating your Korean answers into English, then grading — this takes a minute or two…"
+          : "Grading — a certified-rater pass over all 15 answers takes a minute…",
+      );
 
       try {
         const res = await fetch("/api/evaluate", {
@@ -353,6 +365,7 @@ export function ExamRunner() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             examinee: examinee.trim() || undefined,
+            answerLanguage,
             survey,
             timeUsedSec:
               reason === "expired"
@@ -486,6 +499,7 @@ export function ExamRunner() {
   if (stage === "survey") {
     return (
       <Shell>
+        <ModeBanner korean={korean} />
         <SurveyForm value={survey} onChange={setSurvey} onContinue={() => setStage("briefing")} />
       </Shell>
     );
@@ -494,6 +508,7 @@ export function ExamRunner() {
   if (stage === "briefing") {
     return (
       <Shell>
+        <ModeBanner korean={korean} />
         <Briefing
           examinee={examinee}
           setExaminee={setExaminee}
@@ -541,7 +556,7 @@ export function ExamRunner() {
   const weakCapture =
     answered &&
     currentAnswer.transcriptStatus !== "pending" &&
-    !(currentAnswer.transcriptStatus === "done" && currentAnswer.transcript.split(/\s+/).length >= 8) &&
+    !(currentAnswer.transcriptStatus === "done" && currentAnswer.transcript.split(/\s+/).length >= (korean ? 5 : 8)) &&
     (currentAnswer.durationSec < 5 ||
       currentAnswer.audioBytes < 2048 ||
       (recorder.liveTranscription && currentAnswer.webSpeech.trim().length === 0));
@@ -750,8 +765,12 @@ export function ExamRunner() {
               ) : (
                 <span style={{ color: "var(--text-muted)" }}>
                   {recorder.liveTranscription
-                    ? "Listening — start speaking and your words will appear here."
-                    : "Recording — speak now. Your words will appear here a few seconds after you tap Done."}
+                    ? korean
+                      ? "Listening — answer in Korean and your words will appear here."
+                      : "Listening — start speaking and your words will appear here."
+                    : korean
+                      ? "Recording — answer in Korean now. Your words will appear here a few seconds after you tap Done."
+                      : "Recording — speak now. Your words will appear here a few seconds after you tap Done."}
                 </span>
               )
             ) : (
@@ -830,6 +849,46 @@ export function ExamRunner() {
 // ---------------------------------------------------------------------------
 // Sub-views
 // ---------------------------------------------------------------------------
+
+/** Says which exam this is, and links to the other one. */
+function ModeBanner({ korean }: { korean: boolean }) {
+  if (!korean) {
+    return (
+      <p style={{ margin: "0 0 1.25rem", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
+        Prefer to answer in Korean?{" "}
+        <a href="/exam/korean" style={{ color: "var(--seq-550)", fontWeight: 600 }}>
+          Take the Korean-answer exam
+        </a>{" "}
+        — a separate practice test.
+      </p>
+    );
+  }
+  return (
+    <div
+      className="card"
+      style={{
+        padding: "1rem 1.25rem",
+        marginBottom: "1.5rem",
+        borderColor: "var(--seq-350)",
+        background: "color-mix(in srgb, var(--seq-450) 7%, var(--surface-1))",
+      }}
+    >
+      <p style={{ margin: "0 0 0.35rem", fontWeight: 650 }}>
+        Korean-answer exam <span style={{ fontWeight: 500, color: "var(--text-secondary)" }}>· 한국어 답변 모의고사</span>
+      </p>
+      <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
+        The questions are asked in English, exactly as in the standard exam, but you answer each one
+        aloud in Korean. When you finish, your answers are translated into English and graded on
+        what you said — detail, organization, storytelling and argument. The result estimates the
+        level your answers would earn if said in English; it does not measure your English.
+        Results are kept separate from your English exam results.{" "}
+        <a href="/exam" style={{ color: "var(--seq-550)", fontWeight: 600 }}>
+          Take the English exam instead
+        </a>
+      </p>
+    </div>
+  );
+}
 
 function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (

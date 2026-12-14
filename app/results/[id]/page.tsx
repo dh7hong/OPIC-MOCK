@@ -69,6 +69,7 @@ export default async function ResultsPage({
     createdAt: row.createdAt.toISOString(),
     completedAt: row.completedAt?.toISOString() ?? null,
     examinee: row.examinee,
+    answerLanguage: row.answerLanguage,
     ...(user.role === "admin" && row.userId !== user.id
       ? { owner: row.user ? `${row.user.name ? `${row.user.name} · ` : ""}${row.user.email}` : null }
       : {}),
@@ -99,6 +100,7 @@ export default async function ResultsPage({
       questionText: a.questionText,
       topic: a.topic,
       transcript: a.transcript,
+      originalTranscript: row.answerLanguage === "ko" ? (a.originalTranscript ?? "") : null,
       transcriptSource: a.transcriptSource,
       playCount: a.playCount,
       durationSec: a.durationSec,

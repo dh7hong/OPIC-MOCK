@@ -156,11 +156,24 @@ interface AnswerForGrading {
   metrics: AnswerMetrics;
 }
 
+const KOREAN_NOTE = `## Important: this sitting was answered in Korean
+This is the optional Korean-answer practice exam. The examinee heard each question in English and answered aloud in Korean. Every transcript below is a faithful English translation of what they said, made by a translator told to add, improve and remove nothing.
+
+Rate the answers as if the examinee had said exactly this English:
+- Judge what was said: task completion, detail, narration across time frames, handling of the complication, support for opinions, organization and paragraph-length discourse. These carry over from Korean intact.
+- The measured speed, filler and hedge figures were taken from the translation, not the examinee's speech. Do not use them for fluency; rate fluency from how sustained and connected the discourse is.
+- Do not attribute grammar or vocabulary errors to the examinee; the English wording is the translator's. Grammar and vocabulary scores should reflect the range and complexity the content would demand in English (e.g. narrating in past, present and future, hypotheticals), not surface accuracy.
+- In "corrections", show how a stronger answer would say it in English: quote a sentence from the translation and give a more advanced version, so the examinee can study it.
+- In the summary, say plainly that this estimates the level the content would earn if delivered in English, not the examinee's English ability.
+
+`;
+
 function buildUserPrompt(
   survey: Survey,
   answers: AnswerForGrading[],
   session: SessionMetrics,
   timeUsedSec: number,
+  answerLanguage: "en" | "ko" = "en",
 ): string {
   const items = answers
     .map((a) => {
@@ -185,7 +198,7 @@ function buildUserPrompt(
 
   return `A candidate has completed a 15-question OPIc mock exam at difficulty 6 of 6. Rate it.
 
-## Background survey the question set was built from
+${answerLanguage === "ko" ? KOREAN_NOTE : ""}## Background survey the question set was built from
 ${describeSurvey(survey)}
 
 ## Whole-sitting measurements
@@ -225,6 +238,8 @@ export async function gradeExam(params: {
   answers: AnswerForGrading[];
   sessionMetrics: SessionMetrics;
   timeUsedSec: number;
+  /** "ko" when the transcripts are English translations of Korean answers. */
+  answerLanguage?: "en" | "ko";
 }): Promise<Evaluation> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new GraderNotConfiguredError();
@@ -249,6 +264,7 @@ export async function gradeExam(params: {
           params.answers,
           params.sessionMetrics,
           params.timeUsedSec,
+          params.answerLanguage ?? "en",
         ),
       },
     ],

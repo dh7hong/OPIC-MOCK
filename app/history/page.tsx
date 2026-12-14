@@ -16,7 +16,7 @@ export const metadata = { title: "Attempt history — OPIc Mock" };
 export default async function HistoryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ user?: string }>;
+  searchParams: Promise<{ user?: string; mode?: string }>;
 }) {
   if (!process.env.DATABASE_URL) {
     return (
@@ -32,7 +32,10 @@ export default async function HistoryPage({
 
   const viewer = await requireUser("/history");
   const isAdmin = viewer.role === "admin";
-  const { user: userParam } = await searchParams;
+  const { user: userParam, mode: modeParam } = await searchParams;
+  // English and Korean-answer results measure different things, so they are
+  // shown on separate tabs and never mixed in one progress chart.
+  const mode: "en" | "ko" = modeParam === "ko" ? "ko" : "en";
 
   // A client only ever sees their own attempts. The administrator sees one
   // examinee at a time, or every attempt listed side by side — never merged
@@ -70,10 +73,26 @@ export default async function HistoryPage({
   }
 
   const showOwner = isAdmin && filter === "all";
+
+  const modeCounts = await prisma.examSession.groupBy({
+    by: ["answerLanguage"],
+    where,
+    _count: { _all: true },
+  });
+  const countFor = (lang: string) =>
+    modeCounts.find((c) => c.answerLanguage === lang)?._count._all ?? 0;
+  const tabHref = (m: "en" | "ko") => {
+    const q = new URLSearchParams();
+    if (isAdmin && filter !== "all") q.set("user", filter);
+    if (m === "ko") q.set("mode", "ko");
+    const qs = q.toString();
+    return qs ? `/history?${qs}` : "/history";
+  };
+  const examHref = mode === "ko" ? "/exam/korean" : "/exam";
   const selectedLabel = isAdmin ? options.find((o) => o.value === filter)?.label : null;
 
   const sessions = await prisma.examSession.findMany({
-    where,
+    where: { ...where, answerLanguage: mode },
     orderBy: { createdAt: "desc" },
     select: {
       user: { select: { email: true, name: true } },
@@ -163,14 +182,30 @@ export default async function HistoryPage({
                 }`}
           </p>
         </div>
-        <Link href="/exam" className="btn btn-primary">
-          New attempt
+        <Link href={examHref} className="btn btn-primary">
+          {mode === "ko" ? "New Korean-answer attempt" : "New attempt"}
         </Link>
       </div>
 
+      <nav className="mode-tabs" aria-label="Which exam">
+        {(["en", "ko"] as const).map((m) => (
+          <Link
+            key={m}
+            href={tabHref(m)}
+            className="mode-tab"
+            aria-current={mode === m ? "page" : undefined}
+          >
+            {m === "en" ? "English exam" : "Korean-answer exam"}
+            <span className="mono" style={{ color: "var(--text-muted)", fontWeight: 500 }}>
+              {countFor(m)}
+            </span>
+          </Link>
+        ))}
+      </nav>
+
       {isAdmin && (
         <div style={{ marginBottom: "1.5rem" }}>
-          <ExamineeFilter options={options} value={filter} />
+          <ExamineeFilter options={options} value={filter} mode={mode} />
           {showOwner ? (
             <p style={{ margin: "0.5rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
               Choose one examinee to see their progress chart. Each attempt opens its full report.
@@ -183,16 +218,23 @@ export default async function HistoryPage({
         </div>
       )}
 
-      {showTrend && <ProgressPanel attempts={progress} />}
+      {showTrend && (
+        <ProgressPanel
+          attempts={progress}
+          title={mode === "ko" ? "Your progress · Korean-answer exam" : "Your progress"}
+        />
+      )}
       {showTrend && <LevelTrend points={trendPoints} />}
 
       {sessions.length === 0 ? (
         <div className="card" style={{ padding: "3rem 2rem", textAlign: "center" }}>
           <p style={{ margin: "0 0 1.25rem", color: "var(--text-secondary)" }}>
-            Sit the exam once and your transcripts, scores, and level estimate will appear here.
+            {mode === "ko"
+              ? "Take the Korean-answer exam — English questions, answered in Korean — and your translated answers and scores will appear here."
+              : "Sit the exam once and your transcripts, scores, and level estimate will appear here."}
           </p>
-          <Link href="/exam" className="btn btn-primary">
-            Start the exam
+          <Link href={examHref} className="btn btn-primary">
+            {mode === "ko" ? "Start the Korean-answer exam" : "Start the exam"}
           </Link>
         </div>
       ) : (
