@@ -1,9 +1,14 @@
+"use client";
+
 import { OPIC_LEVELS, bandVarForLevel } from "@/lib/opic";
+import { formatLocal, useIsClient } from "@/components/LocalTime";
+import { useWidth } from "@/components/ProgressPanel";
 
 interface Point {
   rank: number;
   level: string;
-  date: string;
+  /** ISO timestamp, shown in the reader's own time zone. */
+  at: string;
 }
 
 /**
@@ -11,11 +16,15 @@ interface Point {
  * heading names what is plotted — and only the latest point is direct-labeled.
  */
 export function LevelTrend({ points }: { points: Point[] }) {
-  if (points.length < 3) return null;
+  const isClient = useIsClient();
+  const [wrapRef, width] = useWidth<HTMLDivElement>();
+  if (points.length < 2) return null;
+  const tick: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
 
-  const W = 560;
-  const H = 150;
-  const PAD = { top: 16, right: 52, bottom: 26, left: 34 };
+  // Drawn at the container's real width so labels keep their size on phones.
+  const W = Math.max(width, 280);
+  const H = 170;
+  const PAD = { top: 16, right: 40, bottom: 28, left: 40 };
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
 
@@ -45,11 +54,12 @@ export function LevelTrend({ points }: { points: Point[] }) {
         Estimated level across attempts · oldest first
       </figcaption>
 
-      <div style={{ overflowX: "auto" }}>
+      <div ref={wrapRef} style={{ width: "100%" }}>
+        {width > 0 && (
         <svg
-          viewBox={`0 0 ${W} ${H}`}
-          width="100%"
-          style={{ maxWidth: W, display: "block" }}
+          width={W}
+          height={H}
+          style={{ display: "block" }}
           role="img"
           aria-label={`Level across ${points.length} attempts, ending at ${last.level}`}
         >
@@ -67,7 +77,7 @@ export function LevelTrend({ points }: { points: Point[] }) {
                 x={PAD.left - 8}
                 y={y(r) + 3.5}
                 textAnchor="end"
-                fontSize="9"
+                fontSize="11"
                 fill="var(--text-muted)"
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
@@ -108,13 +118,14 @@ export function LevelTrend({ points }: { points: Point[] }) {
             stroke="var(--baseline)"
             strokeWidth="1"
           />
-          <text x={PAD.left} y={H - 8} fontSize="9" fill="var(--text-muted)">
-            {points[0].date}
+          <text x={PAD.left} y={H - 8} fontSize="11" fill="var(--text-muted)">
+            {formatLocal(points[0].at, tick, isClient)}
           </text>
-          <text x={W - PAD.right} y={H - 8} fontSize="9" fill="var(--text-muted)" textAnchor="end">
-            {last.date}
+          <text x={W - PAD.right} y={H - 8} fontSize="11" fill="var(--text-muted)" textAnchor="end">
+            {formatLocal(last.at, tick, isClient)}
           </text>
         </svg>
+        )}
       </div>
     </figure>
   );

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { LocalTime } from "@/components/LocalTime";
+
 import {
   BAND_LABEL,
   BAND_OF,
@@ -166,7 +168,6 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 function Header({ session }: { session: ResultsSession }) {
   const used = Math.round(session.timeUsedSec / 60);
-  const date = new Date(session.createdAt);
   return (
     <div style={{ marginBottom: "1.5rem" }}>
       <div
@@ -191,7 +192,7 @@ function Header({ session }: { session: ResultsSession }) {
         {session.examinee || "OPIc mock exam"}
       </h1>
       <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-        {date.toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" })} ·{" "}
+        <LocalTime iso={session.createdAt} options={{ dateStyle: "long", timeStyle: "short" }} /> ·{" "}
         {session.answers.filter((a) => !a.skipped).length} of {session.answers.length} answered ·{" "}
         {used} min used of {Math.round(session.timeLimitSec / 60)}
       </p>

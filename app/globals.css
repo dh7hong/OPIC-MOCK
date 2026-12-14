@@ -428,3 +428,63 @@ input:focus-visible {
 .nav-link:hover {
   color: var(--text-primary);
 }
+
+/* ---------------------------------------------------------------------------
+   Progress panel
+   --------------------------------------------------------------------------- */
+.stat-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.criteria-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 820px) {
+  .criteria-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .criteria-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Attempts table: full on wide screens; on phones keep date, level, score and
+   change in view, and drop the columns a reader can get from the report. */
+.attempts-table {
+  min-width: 760px;
+}
+svg circle[tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (max-width: 640px) {
+  .attempts-table {
+    min-width: 0;
+  }
+  .attempts-table th,
+  .attempts-table td {
+    padding-left: 0.6rem !important;
+    padding-right: 0.6rem !important;
+  }
+  .attempts-table th:nth-child(5),
+  .attempts-table td:nth-child(5),
+  .attempts-table th:nth-child(6),
+  .attempts-table td:nth-child(6),
+  .attempts-table .level-name,
+  .attempts-table .open-link {
+    display: none !important;
+  }
+  .attempts-table .difficulty-note {
+    display: none;
+  }
+  .attempts-table td:first-child a {
+    font-size: 0.8125rem !important;
+  }
+}

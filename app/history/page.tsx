@@ -3,6 +3,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { LEVEL_NAMES, OPIC_LEVELS, bandVarForLevel, isOpicLevel } from "@/lib/opic";
 import { LevelTrend } from "@/components/LevelTrend";
+import { LocalTime } from "@/components/LocalTime";
+import { ProgressPanel, type ProgressAttempt } from "@/components/ProgressPanel";
 import { DeleteAttempt } from "@/components/DeleteAttempt";
 import { ExamineeFilter, type ExamineeOption } from "@/components/ExamineeFilter";
 import { requireUser } from "@/lib/auth";
@@ -82,6 +84,11 @@ export default async function HistoryPage({
       estimatedLevel: true,
       levelRank: true,
       overallScore: true,
+      fluencyScore: true,
+      grammarScore: true,
+      vocabularyScore: true,
+      taskScore: true,
+      coherenceScore: true,
       timeUsedSec: true,
       _count: { select: { answers: true } },
       answers: { where: { skipped: false }, select: { id: true } },
@@ -102,8 +109,31 @@ export default async function HistoryPage({
     .map((s) => ({
       rank: s.levelRank ?? 0,
       level: s.estimatedLevel as string,
-      date: s.createdAt.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+      at: s.createdAt.toISOString(),
     }));
+
+  // Scored attempts, oldest first, for the progress panel and the change column.
+  const scored = sessions
+    .filter((s) => s.overallScore !== null)
+    .slice()
+    .reverse();
+  const progress: ProgressAttempt[] = scored.map((s) => ({
+    id: s.id,
+    at: s.createdAt.toISOString(),
+    score: s.overallScore as number,
+    level: s.estimatedLevel,
+    rubric: {
+      fluency: s.fluencyScore,
+      grammar: s.grammarScore,
+      vocabulary: s.vocabularyScore,
+      task: s.taskScore,
+      coherence: s.coherenceScore,
+    },
+  }));
+  const changeById = new Map<string, number>();
+  scored.forEach((s, i) => {
+    if (i > 0) changeById.set(s.id, (s.overallScore as number) - (scored[i - 1].overallScore as number));
+  });
 
   return (
     <Shell>
@@ -153,6 +183,7 @@ export default async function HistoryPage({
         </div>
       )}
 
+      {showTrend && <ProgressPanel attempts={progress} />}
       {showTrend && <LevelTrend points={trendPoints} />}
 
       {sessions.length === 0 ? (
@@ -167,14 +198,14 @@ export default async function HistoryPage({
       ) : (
         <div className="card" style={{ padding: 0, overflow: "hidden" }}>
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 680 }}>
+            <table className="attempts-table" style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  {["Attempt", "Level", "Overall", "Answered", "Time", ""].map((h, i) => (
+                  {["Attempt", "Level", "Overall", "Change", "Answered", "Time", ""].map((h, i) => (
                     <th
                       key={h || i}
                       style={{
-                        textAlign: i >= 2 && i <= 4 ? "right" : "left",
+                        textAlign: i >= 2 && i <= 5 ? "right" : "left",
                         padding: "0.75rem 1rem",
                         fontSize: "0.6875rem",
                         textTransform: "uppercase",
@@ -193,12 +224,8 @@ export default async function HistoryPage({
               <tbody>
                 {sessions.map((s) => {
                   const level = isOpicLevel(s.estimatedLevel) ? s.estimatedLevel : null;
-                  const label =
-                    s.examinee ||
-                    s.createdAt.toLocaleString(undefined, {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    });
+                  const label = s.examinee || `attempt from ${s.createdAt.toISOString().slice(0, 10)}`;
+                  const change = changeById.get(s.id);
                   return (
                     <tr key={s.id} style={{ borderBottom: "1px solid var(--grid)" }}>
                       <td style={{ padding: "0.75rem 1rem" }}>
@@ -211,15 +238,14 @@ export default async function HistoryPage({
                             fontSize: "0.9375rem",
                           }}
                         >
-                          {label}
+                          {s.examinee || <LocalTime iso={s.createdAt.toISOString()} />}
                         </Link>
                         <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                          {s.examinee
-                            ? s.createdAt.toLocaleString(undefined, {
-                                dateStyle: "medium",
-                                timeStyle: "short",
-                              })
-                            : "Difficulty 6 of 6"}
+                          {s.examinee ? (
+                            <LocalTime iso={s.createdAt.toISOString()} />
+                          ) : (
+                            <span className="difficulty-note">Difficulty 6 of 6</span>
+                          )}
                         </div>
                         {showOwner && (
                           <div
@@ -257,7 +283,7 @@ export default async function HistoryPage({
                             <span className="mono" style={{ fontWeight: 650 }}>
                               {level}
                             </span>
-                            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                            <span className="level-name" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
                               {LEVEL_NAMES[level]}
                             </span>
                           </span>
@@ -273,6 +299,22 @@ export default async function HistoryPage({
                         style={{ padding: "0.75rem 1rem", textAlign: "right", fontWeight: 600 }}
                       >
                         {s.overallScore !== null ? s.overallScore.toFixed(1) : "—"}
+                      </td>
+
+                      <td
+                        className="mono"
+                        style={{
+                          padding: "0.75rem 1rem",
+                          textAlign: "right",
+                          color: "var(--text-secondary)",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {change === undefined
+                          ? "—"
+                          : `${change > 0.05 ? "▲" : change < -0.05 ? "▼" : ""} ${
+                              change > 0 ? "+" : change < 0 ? "−" : "±"
+                            }${Math.abs(change).toFixed(1)}`}
                       </td>
 
                       <td
@@ -303,7 +345,7 @@ export default async function HistoryPage({
                       >
                         <Link
                           href={`/results/${s.id}`}
-                          className="btn btn-ghost"
+                          className="btn btn-ghost open-link"
                           style={{ padding: "0.25rem 0.5rem", fontSize: "0.75rem" }}
                         >
                           Open
