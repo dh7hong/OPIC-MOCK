@@ -19,6 +19,9 @@ import type { AnswerSubmission, EvaluateResponse, TranscriptSource } from "@/lib
 
 type Stage = "survey" | "briefing" | "exam" | "submitting";
 
+/** Longest the examinee waits on one answer's transcription before moving on is allowed. */
+const TRANSCRIBE_TIMEOUT_MS = 90_000;
+
 interface AnswerState {
   playCount: number;
   durationSec: number;
@@ -227,10 +230,18 @@ export function ExamRunner() {
       setPendingTranscriptions((n) => n + 1);
 
       const promise = (async () => {
+        // The examinee cannot move on while this is pending, so a request
+        // that stalls must give up rather than hold them while the clock runs.
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), TRANSCRIBE_TIMEOUT_MS);
         try {
           const fd = new FormData();
           fd.append("audio", blob, `answer-${index + 1}.${audioExtension(blob.type)}`);
-          const res = await fetch("/api/transcribe", { method: "POST", body: fd });
+          const res = await fetch("/api/transcribe", {
+            method: "POST",
+            body: fd,
+            signal: controller.signal,
+          });
           if (!res.ok) throw new Error(`The transcription request failed (error ${res.status}).`);
           const data = (await res.json()) as { text?: string; reason?: string };
           const text = (data.text ?? "").trim();
@@ -246,12 +257,15 @@ export function ExamRunner() {
           return { text, source: "whisper" as TranscriptSource };
         } catch (e) {
           settleWithoutServer(
-            e instanceof Error && e.message
-              ? e.message
-              : "The transcription service could not be reached.",
+            controller.signal.aborted
+              ? "Transcription took too long. Try again, or carry on — it is retried when the exam is submitted."
+              : e instanceof Error && e.message
+                ? e.message
+                : "The transcription service could not be reached.",
           );
           return fallbackResult;
         } finally {
+          clearTimeout(timer);
           setPendingTranscriptions((n) => Math.max(0, n - 1));
         }
       })();
@@ -518,6 +532,8 @@ export function ExamRunner() {
   // ---- exam ---------------------------------------------------------------
   const recording = recorder.phase === "recording";
   const answered = currentAnswer.recorded;
+  // Moving on is blocked until this answer's transcript has come back (or failed).
+  const transcribingCurrent = currentAnswer.transcriptStatus === "pending";
   const canRecord = currentAnswer.playCount > 0 && !answered && !promptSpeaking;
   const liveText = [recorder.finalText, recorder.interim].filter(Boolean).join(" ");
   // With no live transcript (the norm on phones) an empty one says nothing
@@ -769,13 +785,17 @@ export function ExamRunner() {
           type="button"
           className="btn btn-ghost"
           onClick={skipQuestion}
-          disabled={recording}
+          disabled={recording || transcribingCurrent}
         >
           Skip this question
         </button>
 
         <div style={{ display: "flex", alignItems: "center", gap: "0.875rem" }}>
-          {pendingTranscriptions > 0 && (
+          {transcribingCurrent ? (
+            <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+              You can continue once your answer is transcribed.
+            </span>
+          ) : pendingTranscriptions > 0 && (
             <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>
               Transcribing {pendingTranscriptions} answer{pendingTranscriptions > 1 ? "s" : ""} in
               the background
@@ -785,7 +805,7 @@ export function ExamRunner() {
             type="button"
             className="btn btn-primary"
             onClick={advance}
-            disabled={recording || !answered}
+            disabled={recording || !answered || transcribingCurrent}
           >
             {idx + 1 >= EXAM_QUESTION_COUNT ? "Finish and grade exam" : "Next question"}
           </button>
