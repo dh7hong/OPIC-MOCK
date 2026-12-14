@@ -1,0 +1,326 @@
+import Anthropic from "@anthropic-ai/sdk";
+
+import { prisma } from "@/lib/prisma";
+import { NoveltyIndex, fingerprint } from "@/lib/novelty";
+import { TYPE_LABEL, buildExam, type ExamQuestion } from "@/lib/questions";
+import { describeSurvey, type Survey } from "@/lib/survey";
+
+/**
+ * Builds a sitting in which every question is new to this user.
+ *
+ * The bank in lib/questions.ts still decides the shape of the form — which
+ * topics the survey unlocks, the question type in each slot, the linked
+ * role-play arc. Claude then writes a fresh variation of each slot, told what
+ * this user has already been asked on those topics. Every result is checked
+ * locally against the user's full question history; a slot that comes back
+ * too close to an earlier question is rewritten, and a set is never handed
+ * out with a repeat in it.
+ */
+
+export const QUESTION_MODEL = process.env.OPIC_QUESTION_MODEL ?? "claude-opus-5-5";
+const MAX_ROUNDS = 3;
+const PRIOR_PER_TOPIC = 40;
+
+export class FreshQuestionsError extends Error {}
+
+const SYSTEM_PROMPT = `You write questions for a mock OPIc (Oral Proficiency Interview – computer) exam at self-assessment level 6, the hardest standard form. You are given a template form. For each slot, write a NEW question that keeps the slot's question type, topic, and difficulty but is a genuinely different question — a different angle, scenario, time frame, or detail — not a paraphrase.
+
+Level-6 requirements, keep all of them:
+- demand paragraph-length spoken answers, never a one-line reply;
+- description and routine items ask for rich concrete detail;
+- past-narration items ask for one specific story with setting, complication, and resolution;
+- comparison items force a contrast across time (then vs. now) and ask why it changed;
+- the three role-play items form ONE linked scenario: (1) ask the other person 3–4 questions, (2) a problem arises and you must explain it and make a request, (3) propose alternatives and negotiate. Invent a fresh scenario for this topic and keep it consistent across the three items. Role-play prompts are addressed to the examinee as "I'd like to give you a situation and ask you to act it out." or similar, varying the wording;
+- the closing pair is an abstract/societal opinion question followed by a hypothetical, both on the given theme;
+- the self-introduction slot stays an invitation to introduce oneself, but vary its wording and what it invites them to include.
+
+Style: the voice of the OPIc virtual interviewer — natural spoken English, second person, 2–4 sentences, no numbering, no quotation marks around the whole question. Mention the survey choice where the template does ("You indicated in the survey that…") but word it differently.
+
+Hard rule: never reuse a question from the "already asked" lists, and do not produce a light rewording of one. If a topic has many earlier questions, pick an aspect none of them covered.`;
+
+const SCHEMA = {
+  type: "object",
+  properties: {
+    questions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          slot: { type: "string" },
+          text: { type: "string" },
+        },
+        required: ["slot", "text"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["questions"],
+  additionalProperties: false,
+} as const;
+
+/** "parks-2" -> "parks"; the self-introduction slot "intro-1" -> "self". */
+function topicOfSlot(slotId: string): string {
+  const base = slotId.replace(/-\d+$/, "");
+  return base === "intro" ? "self" : base;
+}
+
+async function loadHistory(userId: string) {
+  const [issued, legacy] = await Promise.all([
+    prisma.issuedQuestion.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      select: { text: true, topic: true },
+    }),
+    // Attempts answered before question tracking existed.
+    prisma.answer.findMany({
+      where: { session: { userId } },
+      orderBy: { session: { createdAt: "desc" } },
+      select: { questionText: true, questionId: true },
+    }),
+  ]);
+
+  const all: { text: string; topic: string }[] = [
+    ...issued,
+    ...legacy.map((a) => ({ text: a.questionText, topic: topicOfSlot(a.questionId) })),
+  ];
+  return all;
+}
+
+type Slot = ExamQuestion & { position: number };
+
+function describeSlot(s: Slot): string {
+  return `slot "${s.id}" — #${s.position} · ${TYPE_LABEL[s.type]} · topic: ${s.topicLabel}\n  template: ${s.text}`;
+}
+
+async function askClaude(
+  client: Anthropic,
+  survey: Survey,
+  slots: Slot[],
+  priorByTopic: Map<string, string[]>,
+  rejected: Map<string, string[]>,
+): Promise<Map<string, string>> {
+  const topics = [...new Set(slots.map((s) => s.topic))];
+  const priorBlock = topics
+    .map((t) => {
+      const label = slots.find((s) => s.topic === t)?.topicLabel ?? t;
+      const prior = priorByTopic.get(t) ?? [];
+      return `### ${label} (${t})\n${prior.length ? prior.map((p) => `- ${p}`).join("\n") : "- (none yet)"}`;
+    })
+    .join("\n\n");
+
+  const rejectedBlock = [...rejected.entries()]
+    .filter(([, texts]) => texts.length > 0)
+    .map(([slot, texts]) => `- ${slot}: ${texts.map((t) => JSON.stringify(t)).join(" | ")}`)
+    .join("\n");
+
+  const prompt = `Examinee's survey: ${describeSurvey(survey)}
+
+## Slots to write (return exactly one question per slot id)
+${slots.map(describeSlot).join("\n\n")}
+
+## Already asked to this examinee — do not repeat or lightly reword
+${priorBlock}
+${rejectedBlock ? `\n## Your earlier drafts that were rejected as too close to past questions — go in a clearly different direction\n${rejectedBlock}\n` : ""}`;
+
+  const stream = client.beta.messages.stream({
+    model: QUESTION_MODEL,
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: SYSTEM_PROMPT,
+    // Low effort: the examinee is waiting on this before the clock starts.
+    output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+    messages: [{ role: "user", content: prompt }],
+  });
+  const message = await stream.finalMessage();
+
+  if (message.stop_reason === "refusal") throw new FreshQuestionsError("The question writer declined.");
+  if (message.stop_reason === "max_tokens") throw new FreshQuestionsError("The question writer was cut off.");
+
+  const text = message.content
+    .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("");
+  const parsed = JSON.parse(text) as { questions?: { slot?: string; text?: string }[] };
+
+  const out = new Map<string, string>();
+  for (const q of parsed.questions ?? []) {
+    if (typeof q.slot === "string" && typeof q.text === "string" && q.text.trim().length >= 20) {
+      out.set(q.slot, q.text.trim().replace(/\s+/g, " ").slice(0, 900));
+    }
+  }
+  return out;
+}
+
+const JUDGE_PROMPT = `You check a mock-exam question set for repeats. For each candidate you get the earlier questions this examinee has already been asked on the same topic. Mark a candidate as a repeat if it asks essentially the same thing as any earlier question — the same scenario, angle, or story prompt, merely reworded or with trivial details swapped. A different angle, time frame, scenario, or aspect of the same topic is NOT a repeat. When in doubt, mark it as a repeat.`;
+
+const JUDGE_SCHEMA = {
+  type: "object",
+  properties: {
+    repeats: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { slot: { type: "string" }, earlier: { type: "string" } },
+        required: ["slot", "earlier"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["repeats"],
+  additionalProperties: false,
+} as const;
+
+/** Semantic check: which candidates paraphrase an earlier question. */
+async function judgeRepeats(
+  client: Anthropic,
+  candidates: { slot: Slot; text: string }[],
+  priorByTopic: Map<string, string[]>,
+): Promise<Set<string>> {
+  const withHistory = candidates.filter((c) => (priorByTopic.get(c.slot.topic) ?? []).length > 0);
+  if (withHistory.length === 0) return new Set();
+
+  const body = withHistory
+    .map((c) => {
+      const prior = priorByTopic.get(c.slot.topic) ?? [];
+      return `## Candidate ${c.slot.id} (${TYPE_LABEL[c.slot.type]}, ${c.slot.topicLabel})\n${c.text}\n\nEarlier questions on this topic:\n${prior.map((p) => `- ${p}`).join("\n")}`;
+    })
+    .join("\n\n");
+
+  const stream = client.beta.messages.stream({
+    model: QUESTION_MODEL,
+    max_tokens: 8000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: JUDGE_PROMPT,
+    output_config: { effort: "low", format: { type: "json_schema", schema: JUDGE_SCHEMA } },
+    messages: [{ role: "user", content: body }],
+  });
+  const message = await stream.finalMessage();
+  if (message.stop_reason !== "end_turn") {
+    throw new FreshQuestionsError(`The repeat check did not finish (${message.stop_reason}).`);
+  }
+  const text = message.content
+    .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("");
+  const parsed = JSON.parse(text) as { repeats?: { slot?: string }[] };
+  return new Set((parsed.repeats ?? []).map((r) => r.slot).filter((x): x is string => typeof x === "string"));
+}
+
+export async function prepareFreshExam(userId: string, survey: Survey): Promise<ExamQuestion[]> {
+  const template = buildExam(survey);
+  const slots: Slot[] = template.map((q, i) => ({ ...q, position: i + 1 }));
+
+  const history = await loadHistory(userId);
+  const index = new NoveltyIndex(history.map((h) => h.text));
+
+  const priorByTopic = new Map<string, string[]>();
+  for (const h of history) {
+    const list = priorByTopic.get(h.topic) ?? [];
+    if (list.length < PRIOR_PER_TOPIC) list.push(h.text);
+    priorByTopic.set(h.topic, list);
+  }
+
+  const final = new Map<string, string>();
+  const rejected = new Map<string, string[]>();
+  const reject = (slotId: string, text: string) =>
+    rejected.set(slotId, [...(rejected.get(slotId) ?? []), text]);
+
+  /** The three role-play items are one scenario: they pass or fail together. */
+  const isRoleplay = (s: Slot) => s.type.startsWith("roleplay");
+
+  const commit = (accepted: { slot: Slot; text: string }[]) => {
+    for (const c of accepted) {
+      final.set(c.slot.id, c.text);
+      index.add(c.text);
+    }
+  };
+
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  let lastError: unknown = null;
+
+  if (apiKey) {
+    const client = new Anthropic({ apiKey });
+    for (let round = 0; round < MAX_ROUNDS; round++) {
+      const pending = slots.filter((s) => !final.has(s.id));
+      if (pending.length === 0) break;
+      try {
+        const drafts = await askClaude(client, survey, pending, priorByTopic, rejected);
+
+        // 1. Lexical check against history and against the rest of this set.
+        const roundIndex = new NoveltyIndex();
+        let candidates: { slot: Slot; text: string }[] = [];
+        for (const slot of pending) {
+          const text = drafts.get(slot.id);
+          if (!text) continue;
+          if (index.repeats(text) || roundIndex.repeats(text)) {
+            reject(slot.id, text);
+            continue;
+          }
+          roundIndex.add(text);
+          candidates.push({ slot, text });
+        }
+
+        // 2. Semantic check for paraphrases the lexical check cannot see.
+        const paraphrases = await judgeRepeats(client, candidates, priorByTopic);
+        candidates = candidates.filter((c) => {
+          if (!paraphrases.has(c.slot.id)) return true;
+          reject(c.slot.id, c.text);
+          return false;
+        });
+
+        // 3. Keep the role play whole: all three new, or rewrite all three.
+        const rpPending = pending.filter(isRoleplay);
+        const rpOk = rpPending.every((s) => candidates.some((c) => c.slot.id === s.id));
+        if (!rpOk) candidates = candidates.filter((c) => !isRoleplay(c.slot));
+
+        commit(candidates);
+      } catch (e) {
+        lastError = e;
+        console.error("[fresh-questions] generation round failed", e);
+      }
+    }
+  }
+
+  // Without the writer (no key, or it failed), a bank question is still fine
+  // for any slot where this user has never been given it or anything close.
+  // The role play again goes in only as a complete set.
+  const fallback = slots
+    .filter((s) => !final.has(s.id))
+    .filter((s) => !index.repeats(s.text));
+  const rpMissing = slots.filter((s) => isRoleplay(s) && !final.has(s.id));
+  const rpFallbackOk = rpMissing.every((s) => fallback.some((f) => f.id === s.id));
+  commit(
+    fallback
+      .filter((s) => !isRoleplay(s) || rpFallbackOk)
+      .map((s) => ({ slot: s, text: s.text })),
+  );
+
+  const missing = slots.filter((s) => !final.has(s.id));
+  if (missing.length > 0) {
+    console.error("[fresh-questions] could not fill", missing.map((s) => s.id), lastError);
+    throw new FreshQuestionsError(
+      apiKey
+        ? "Could not prepare a set of questions you have not seen before. Please try again in a moment."
+        : "Fresh questions need ANTHROPIC_API_KEY to be configured, and you have already seen the built-in questions for these topics.",
+    );
+  }
+
+  const questions = slots.map(({ position: _p, ...q }) => ({ ...q, text: final.get(q.id)! }));
+
+  // Record the set as given before returning it, so it can never be handed
+  // out again even if this sitting is abandoned.
+  await prisma.issuedQuestion.createMany({
+    data: questions.map((q) => ({
+      userId,
+      fingerprint: fingerprint(q.text),
+      text: q.text,
+      slotId: q.id,
+      topic: q.topic,
+    })),
+    skipDuplicates: true,
+  });
+
+  return questions;
+}

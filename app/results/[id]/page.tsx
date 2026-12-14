@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+import { canView, requireUser } from "@/lib/auth";
 import { ResultsView, type ResultsSession } from "@/components/ResultsView";
 import type { SessionMetrics } from "@/lib/metrics";
 import type { Correction } from "@/lib/types";
@@ -50,18 +51,27 @@ export default async function ResultsPage({
     );
   }
 
+  const user = await requireUser(`/results/${id}`);
+
   const row = await prisma.examSession.findUnique({
     where: { id },
-    include: { answers: { orderBy: { index: "asc" } } },
+    include: {
+      answers: { orderBy: { index: "asc" } },
+      user: { select: { email: true, name: true } },
+    },
   });
 
-  if (!row) notFound();
+  // Someone else's attempt looks exactly like a missing one.
+  if (!row || !canView(user, row.userId)) notFound();
 
   const session: ResultsSession = {
     id: row.id,
     createdAt: row.createdAt.toISOString(),
     completedAt: row.completedAt?.toISOString() ?? null,
     examinee: row.examinee,
+    ...(user.role === "admin" && row.userId !== user.id
+      ? { owner: row.user ? `${row.user.name ? `${row.user.name} · ` : ""}${row.user.email}` : null }
+      : {}),
     difficulty: row.difficulty,
     status: row.status,
     timeUsedSec: row.timeUsedSec,

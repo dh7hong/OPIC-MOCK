@@ -4,12 +4,18 @@ import { prisma } from "@/lib/prisma";
 import { LEVEL_NAMES, OPIC_LEVELS, bandVarForLevel, isOpicLevel } from "@/lib/opic";
 import { LevelTrend } from "@/components/LevelTrend";
 import { DeleteAttempt } from "@/components/DeleteAttempt";
+import { ExamineeFilter, type ExamineeOption } from "@/components/ExamineeFilter";
+import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Attempt history — OPIc Mock" };
 
-export default async function HistoryPage() {
+export default async function HistoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ user?: string }>;
+}) {
   if (!process.env.DATABASE_URL) {
     return (
       <Shell>
@@ -22,9 +28,53 @@ export default async function HistoryPage() {
     );
   }
 
+  const viewer = await requireUser("/history");
+  const isAdmin = viewer.role === "admin";
+  const { user: userParam } = await searchParams;
+
+  // A client only ever sees their own attempts. The administrator sees one
+  // examinee at a time, or every attempt listed side by side — never merged
+  // into one person's statistics.
+  let filter: string = "all";
+  let where: { userId?: string | null } = { userId: viewer.id };
+  let options: ExamineeOption[] = [];
+
+  if (isAdmin) {
+    const users = await prisma.user.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { id: true, email: true, name: true, _count: { select: { examSessions: true } } },
+    });
+    const legacy = await prisma.examSession.count({ where: { userId: null } });
+
+    options = [
+      { value: "all", label: "All examinees" },
+      ...users.map((u) => ({
+        value: u.id,
+        label: `${u.name ? `${u.name} — ` : ""}${u.email} (${u._count.examSessions})`,
+      })),
+      ...(legacy > 0 ? [{ value: "none", label: `No account — older attempts (${legacy})` }] : []),
+    ];
+
+    if (userParam === "none") {
+      filter = "none";
+      where = { userId: null };
+    } else if (userParam && users.some((u) => u.id === userParam)) {
+      filter = userParam;
+      where = { userId: userParam };
+    } else {
+      filter = "all";
+      where = {};
+    }
+  }
+
+  const showOwner = isAdmin && filter === "all";
+  const selectedLabel = isAdmin ? options.find((o) => o.value === filter)?.label : null;
+
   const sessions = await prisma.examSession.findMany({
+    where,
     orderBy: { createdAt: "desc" },
     select: {
+      user: { select: { email: true, name: true } },
       id: true,
       createdAt: true,
       examinee: true,
@@ -43,6 +93,9 @@ export default async function HistoryPage() {
     (acc, s) => (acc === null || (s.levelRank ?? -1) > (acc.levelRank ?? -1) ? s : acc),
     null,
   );
+
+  // Progress is one person's story; it is not drawn across all examinees.
+  const showTrend = !showOwner;
 
   const trendPoints = [...graded]
     .reverse()
@@ -66,13 +119,15 @@ export default async function HistoryPage() {
       >
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 650, margin: "0 0 0.3rem" }}>
-            Attempt history
+            {isAdmin ? "All results" : "My results"}
           </h1>
           <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9375rem" }}>
             {sessions.length === 0
-              ? "No attempts saved yet."
+              ? isAdmin
+                ? "No attempts match this filter."
+                : "No attempts saved yet."
               : `${sessions.length} attempt${sessions.length === 1 ? "" : "s"} saved${
-                  graded.length > 0 && best?.estimatedLevel
+                  !showOwner && graded.length > 0 && best?.estimatedLevel
                     ? ` · best so far ${best.estimatedLevel} (${LEVEL_NAMES[best.estimatedLevel as keyof typeof LEVEL_NAMES]})`
                     : ""
                 }`}
@@ -83,7 +138,22 @@ export default async function HistoryPage() {
         </Link>
       </div>
 
-      <LevelTrend points={trendPoints} />
+      {isAdmin && (
+        <div style={{ marginBottom: "1.5rem" }}>
+          <ExamineeFilter options={options} value={filter} />
+          {showOwner ? (
+            <p style={{ margin: "0.5rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+              Choose one examinee to see their progress chart. Each attempt opens its full report.
+            </p>
+          ) : (
+            <p style={{ margin: "0.5rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+              Showing {selectedLabel}
+            </p>
+          )}
+        </div>
+      )}
+
+      {showTrend && <LevelTrend points={trendPoints} />}
 
       {sessions.length === 0 ? (
         <div className="card" style={{ padding: "3rem 2rem", textAlign: "center" }}>
@@ -151,6 +221,23 @@ export default async function HistoryPage() {
                               })
                             : "Difficulty 6 of 6"}
                         </div>
+                        {showOwner && (
+                          <div
+                            style={{
+                              fontSize: "0.75rem",
+                              color: "var(--seq-550)",
+                              fontWeight: 550,
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {s.user ? s.user.name || s.user.email : "No account"}
+                            {s.user?.name ? (
+                              <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>
+                                {" "}· {s.user.email}
+                              </span>
+                            ) : null}
+                          </div>
+                        )}
                       </td>
 
                       <td style={{ padding: "0.75rem 1rem" }}>

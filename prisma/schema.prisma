@@ -8,11 +8,64 @@ datasource db {
   provider = "postgresql"
 }
 
+/// A person who signs in to take the exam. role is "user" or "admin".
+model User {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  /// Stored lowercased and trimmed.
+  email        String   @unique
+  name         String?
+  /// scrypt$N$r$p$salt$hash, all base64url.
+  passwordHash String
+  role         String   @default("user")
+
+  sessions        AuthSession[]
+  examSessions    ExamSession[]
+  issuedQuestions IssuedQuestion[]
+}
+
+/// Every question a user has been given, recorded when the set is prepared
+/// (not when it is answered), so an abandoned sitting still counts. New sets
+/// are checked against this list so no one is asked the same question twice.
+model IssuedQuestion {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  /// SHA-256 of the normalized text.
+  fingerprint String
+  text        String
+  /// The bank slot it was varied from, e.g. "parks-2" or "intro-1".
+  slotId      String
+  topic       String
+
+  @@unique([userId, fingerprint])
+  @@index([userId, topic])
+}
+
+/// A signed-in browser. The cookie holds a random token; only its SHA-256
+/// digest is stored, so a database leak does not hand out live sessions.
+model AuthSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+}
+
 /// One sitting of the mock exam.
 model ExamSession {
   id          String    @id @default(cuid())
   createdAt   DateTime  @default(now())
   completedAt DateTime?
+
+  /// Who sat it. Null only for attempts saved before accounts existed; those
+  /// are visible to the administrator alone.
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   /// Optional label so a user can tell their attempts apart.
   examinee String?
@@ -56,6 +109,7 @@ model ExamSession {
   answers Answer[]
 
   @@index([createdAt])
+  @@index([userId, createdAt])
 }
 
 /// One question + the spoken response to it.

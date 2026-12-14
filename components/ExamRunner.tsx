@@ -8,7 +8,6 @@ import { QuestionAudio, MAX_PLAYS } from "./QuestionAudio";
 import { Timer, formatClock } from "./Timer";
 import { useRecorder } from "./useRecorder";
 import {
-  buildExam,
   EXAM_QUESTION_COUNT,
   EXAM_TIME_LIMIT_SEC,
   TYPE_LABEL,
@@ -116,6 +115,42 @@ export function ExamRunner() {
   const [answers, setAnswers] = useState<AnswerState[]>([]);
   const [idx, setIdx] = useState(0);
   const [deadline, setDeadline] = useState(0);
+
+  // A fresh, never-seen-before question set is prepared on the server while
+  // the examinee reads the briefing, so Start rarely has to wait for it.
+  const prepRef = useRef<{ key: string; promise: Promise<ExamQuestion[]> } | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [prepError, setPrepError] = useState<string | null>(null);
+
+  const requestQuestions = useCallback((s: Survey): Promise<ExamQuestion[]> => {
+    const key = JSON.stringify(s);
+    if (prepRef.current?.key === key) return prepRef.current.promise;
+    const promise = (async () => {
+      const res = await fetch("/api/exam/questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ survey: s }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        questions?: ExamQuestion[];
+        error?: string;
+      };
+      if (!res.ok || !Array.isArray(data.questions) || data.questions.length === 0) {
+        throw new Error(data.error || `Could not prepare your questions (${res.status}).`);
+      }
+      return data.questions;
+    })();
+    // A failed attempt must not be reused; the next request starts over.
+    promise.catch(() => {
+      if (prepRef.current?.promise === promise) prepRef.current = null;
+    });
+    prepRef.current = { key, promise };
+    return promise;
+  }, []);
+
+  useEffect(() => {
+    if (stage === "briefing") requestQuestions(survey).catch(() => undefined);
+  }, [stage, survey, requestQuestions]);
 
   const [submitNote, setSubmitNote] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -355,7 +390,19 @@ export function ExamRunner() {
     } catch {
       return; // the hook surfaces the error
     }
-    const built = buildExam(survey);
+    setPrepError(null);
+    setPreparing(true);
+    let built: ExamQuestion[];
+    try {
+      built = await requestQuestions(survey);
+    } catch (e) {
+      setPrepError(e instanceof Error ? e.message : "Could not prepare your questions.");
+      return;
+    } finally {
+      setPreparing(false);
+    }
+    // This set is now used; another sitting gets a new one.
+    prepRef.current = null;
     setQuestions(built);
     setAnswers(built.map(() => ({ ...BLANK })));
     setIdx(0);
@@ -364,7 +411,7 @@ export function ExamRunner() {
     attemptRef.current = new Map();
     setDeadline(Date.now() + EXAM_TIME_LIMIT_SEC * 1000);
     setStage("exam");
-  }, [recorder, survey]);
+  }, [recorder, survey, requestQuestions]);
 
   const handlePlay = useCallback(() => {
     patchAnswer(idx, { playCount: Math.min(MAX_PLAYS, currentAnswer.playCount + 1) });
@@ -438,6 +485,8 @@ export function ExamRunner() {
           setRevealText={setRevealText}
           onBack={() => setStage("survey")}
           onStart={beginExam}
+          preparing={preparing}
+          prepError={prepError}
           recorderPhase={recorder.phase}
           recorderError={recorder.error}
           liveTranscription={recorder.liveTranscription}
@@ -778,6 +827,8 @@ function Briefing({
   setRevealText,
   onBack,
   onStart,
+  preparing,
+  prepError,
   recorderPhase,
   recorderError,
   liveTranscription,
@@ -790,6 +841,8 @@ function Briefing({
   setRevealText: (v: boolean) => void;
   onBack: () => void;
   onStart: () => void;
+  preparing: boolean;
+  prepError: string | null;
   recorderPhase: string;
   recorderError: string | null;
   liveTranscription: boolean;
@@ -911,16 +964,39 @@ function Briefing({
         </p>
       )}
 
+      {prepError && (
+        <p
+          role="alert"
+          style={{
+            padding: "0.875rem 1rem",
+            borderRadius: 8,
+            background: "color-mix(in srgb, var(--critical) 10%, transparent)",
+            color: "var(--critical)",
+            fontSize: "0.875rem",
+            marginBottom: "1.25rem",
+          }}
+        >
+          {prepError}
+        </p>
+      )}
+
       <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-        <button type="button" className="btn btn-primary" onClick={onStart}>
-          {recorderPhase === "requesting" ? "Waiting for microphone…" : "Start the 40-minute exam"}
+        <button type="button" className="btn btn-primary" onClick={onStart} disabled={preparing}>
+          {recorderPhase === "requesting"
+            ? "Waiting for microphone…"
+            : preparing
+              ? "Preparing your new questions…"
+              : prepError
+                ? "Try again"
+                : "Start the 40-minute exam"}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onBack}>
           Back to survey
         </button>
       </div>
       <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.875rem" }}>
-        Your browser will ask for microphone access once. The clock starts as soon as you grant it.
+        Your browser will ask for microphone access once. The clock starts once your questions are
+        ready. Every sitting uses questions you have never been asked before.
       </p>
     </div>
   );

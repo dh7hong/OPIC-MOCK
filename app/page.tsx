@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { EXAM_QUESTION_COUNT } from "@/lib/questions";
+import { getCurrentUser } from "@/lib/auth";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const user = await getCurrentUser().catch(() => null);
   const checks = [
     {
       key: "DATABASE_URL",
@@ -57,12 +61,25 @@ export default function Home() {
         </p>
 
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          <Link href="/exam" className="btn btn-primary" style={{ padding: "0.7rem 1.4rem" }}>
-            Start the exam
-          </Link>
-          <Link href="/history" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
-            View past attempts
-          </Link>
+          {user ? (
+            <>
+              <Link href="/exam" className="btn btn-primary" style={{ padding: "0.7rem 1.4rem" }}>
+                Start the exam
+              </Link>
+              <Link href="/history" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
+                {user.role === "admin" ? "View all results" : "View my results"}
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/signup?next=%2Fexam" className="btn btn-primary" style={{ padding: "0.7rem 1.4rem" }}>
+                Sign up and start
+              </Link>
+              <Link href="/login" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
+                Sign in
+              </Link>
+            </>
+          )}
         </div>
       </section>
 
@@ -114,8 +131,8 @@ export default function Home() {
             body: "Five rubric criteria, a level estimate with a stated confidence, per-answer corrections quoted from your own speech, and the measurable numbers behind them.",
           },
           {
-            title: "Every sitting saved",
-            body: "Transcripts, scores, and speech metrics persist to Postgres so you can compare attempts and watch the level move.",
+            title: "Every sitting saved, privately",
+            body: "Transcripts, scores, and speech metrics are saved to your account so you can compare attempts and watch the level move. Only you can see them.",
           },
         ].map((f) => (
           <article key={f.title} className="card" style={{ padding: "1.25rem 1.375rem" }}>

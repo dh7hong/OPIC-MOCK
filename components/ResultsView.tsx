@@ -41,6 +41,8 @@ export interface ResultsSession {
   createdAt: string;
   completedAt: string | null;
   examinee: string | null;
+  /** Set only when the administrator is viewing someone else's attempt. */
+  owner?: string | null;
   difficulty: number;
   status: string;
   timeUsedSec: number;
@@ -193,6 +195,11 @@ function Header({ session }: { session: ResultsSession }) {
         {session.answers.filter((a) => !a.skipped).length} of {session.answers.length} answered ·{" "}
         {used} min used of {Math.round(session.timeLimitSec / 60)}
       </p>
+      {session.owner !== undefined && (
+        <p style={{ margin: "0.35rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+          Examinee account: {session.owner ?? "none (saved before accounts existed)"}
+        </p>
+      )}
     </div>
   );
 }

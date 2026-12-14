@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 import { aggregateMetrics, computeMetrics } from "@/lib/metrics";
 import { gradeExam, GRADER_MODEL, GraderNotConfiguredError } from "@/lib/grader";
 import { EXAM_TIME_LIMIT_SEC } from "@/lib/questions";
@@ -21,6 +22,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "DATABASE_URL is not configured, so results cannot be saved." },
       { status: 500 },
+    );
+  }
+
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Your sign-in has expired. Sign in again in another tab, then press Submit again." },
+      { status: 401 },
     );
   }
 
@@ -58,6 +67,7 @@ export async function POST(request: Request) {
   try {
     const created = await prisma.examSession.create({
       data: {
+        userId: user.id,
         examinee: body.examinee?.slice(0, 120) || null,
         difficulty: 6,
         survey: body.survey as unknown as Prisma.InputJsonValue,

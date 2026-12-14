@@ -3,6 +3,8 @@ import Link from "next/link";
 
 import "./globals.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { getCurrentUser } from "@/lib/auth";
+import { logout } from "@/app/auth-actions";
 
 export const metadata: Metadata = {
   title: "OPIc Mock Exam — Difficulty 6",
@@ -24,7 +26,8 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser().catch(() => null);
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -71,24 +74,41 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             <div style={{ flex: 1 }} />
 
-            <Link
-              href="/history"
-              style={{
-                fontSize: "0.875rem",
-                textDecoration: "none",
-                color: "var(--text-secondary)",
-                padding: "0.5rem 0.25rem",
-              }}
-            >
-              History
-            </Link>
-            <Link
-              href="/exam"
-              className="btn btn-primary"
-              style={{ padding: "0.4rem 0.85rem", whiteSpace: "nowrap" }}
-            >
-              Take the exam
-            </Link>
+            {user ? (
+              <>
+                <span className="nav-user hide-narrow" title={user.email}>
+                  {user.role === "admin" ? "Admin" : user.name || user.email}
+                </span>
+                <Link href="/history" className="nav-link">
+                  {user.role === "admin" ? "All results" : "My results"}
+                </Link>
+                <Link
+                  href="/exam"
+                  className="btn btn-primary"
+                  style={{ padding: "0.4rem 0.85rem", whiteSpace: "nowrap" }}
+                >
+                  Take the exam
+                </Link>
+                <form action={logout} style={{ display: "contents" }}>
+                  <button type="submit" className="nav-link">
+                    Sign out
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="nav-link">
+                  Sign in
+                </Link>
+                <Link
+                  href="/signup"
+                  className="btn btn-primary"
+                  style={{ padding: "0.4rem 0.85rem", whiteSpace: "nowrap" }}
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
             <ThemeToggle />
           </nav>
         </header>

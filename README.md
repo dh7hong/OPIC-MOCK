@@ -106,3 +106,23 @@ lib/
   metrics.ts             local speech metrics
   opic.ts                the ACTFL scale, bands, rubric criteria
 ```
+
+## Accounts and privacy
+
+Examinees sign up with an email and password (hashed with scrypt, sessions in
+an httpOnly cookie). Each attempt belongs to the account that sat it: a user
+sees only their own results, statistics and progress chart. The administrator
+(`ADMIN_EMAIL`) sees every attempt and can pick one examinee at a time on the
+results page. The admin account is created on the first sign-in with
+`ADMIN_EMAIL` + `ADMIN_PASSWORD`; set both in Vercel before deploying.
+Attempts saved before accounts existed are visible to the administrator only.
+
+## No repeated questions
+
+Every question a user is given is recorded (`IssuedQuestion`). For each new
+sitting, the bank in `lib/questions.ts` decides the form's shape, and Claude
+(`OPIC_QUESTION_MODEL`, default `claude-opus-5-5`) writes a new variation of
+every slot. Each draft is checked against that user's full history, both
+lexically (`lib/novelty.ts`) and by a second Claude pass that catches
+paraphrases. Repeats are rewritten, and a set containing one is never
+handed out.

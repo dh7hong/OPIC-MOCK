@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
+import { getCurrentUser } from "@/lib/auth";
+
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
@@ -21,6 +23,11 @@ export async function GET() {
  * the exam must never be blocked by transcription.
  */
 export async function POST(request: Request) {
+  // Transcription spends the site's OpenAI credit, so only signed-in users.
+  if (!(await getCurrentUser())) {
+    return NextResponse.json({ text: "", source: "none", reason: "Sign in again to transcribe answers." });
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
