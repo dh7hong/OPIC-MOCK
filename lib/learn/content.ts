@@ -1,5 +1,6 @@
 import "server-only";
 
+import { CHALLENGES } from "@/lib/learn/challenge";
 import { COURSE_DATA, LESSON_DATA } from "@/lib/learn/data";
 import type { CourseWeek, ItemKind, Lesson, PublicItem, Reveal } from "@/lib/learn/types";
 
@@ -17,6 +18,13 @@ export function getLesson(number: number): Lesson | null {
 
 export function lessonCount(): number {
   return COURSE.reduce((n, w) => n + w.lessons.length, 0);
+}
+
+/** Weeks 7-12 are the advanced stage: no hints, audio-only questions, stricter marking, challenge items. */
+export const ADVANCED_FROM_WEEK = 7;
+
+export function isAdvanced(lesson: Lesson): boolean {
+  return lesson.week >= ADVANCED_FROM_WEEK;
 }
 
 /** An exercise with its answer: what the server checks against. */
@@ -54,12 +62,19 @@ export function lessonItems(lesson: Lesson): Item[] {
   if (last) add(`S${lesson.build.length + 1}`, "extend", last, { answer: last }, true);
 
   lesson.b.forEach((b, i) => add(b.id, "translate", b.ko, { answer: b.en }, i >= 10));
+  // Advanced weeks: harder translations, answered without hints.
+  CHALLENGES[lesson.number]?.translate.forEach((t, i) => add(`BX${i + 1}`, "translate", t.ko, { answer: t.en }));
+
   lesson.listening.forEach((c) => {
     add(c.id, "listen", "", { answer: c.ko, note: c.en }, false, c.en);
     // Then say the English back twice. No prompt: the sentence stays hidden until the meaning is answered.
     add(`${c.id}:repeat`, "repeat", "", { answer: c.en }, true);
   });
   lesson.conversation.forEach((c, i) => add(c.id, "converse", c.question, { answer: c.example }, i >= 5));
+  // Advanced weeks: fuller questions, answered in two or more sentences.
+  CHALLENGES[lesson.number]?.converse.forEach((c, i) =>
+    add(`CX${i + 1}`, "converse", c.question, { answer: c.example }),
+  );
   lesson.speaking.forEach((d, i) => {
     for (const step of SPEAKING_STEPS) add(`${d.id}:${step}`, "speak", d.question, { answer: d.model }, i > 0);
   });

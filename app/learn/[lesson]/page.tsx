@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { LessonRunner } from "@/components/learn/LessonRunner";
 import { requireUser } from "@/lib/auth";
-import { COURSE, getLesson, publicItems } from "@/lib/learn/content";
+import { COURSE, getLesson, isAdvanced, publicItems } from "@/lib/learn/content";
 import { LESSON_NOTES } from "@/lib/learn/notes";
 import { lessonProgress } from "@/lib/learn/progress";
 
@@ -58,6 +58,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           grammarNote: lesson.grammarNote,
           board: lesson.board,
           homework: lesson.homework,
+          advanced: isAdvanced(lesson),
           ...(lesson.mock ? { mockName: lesson.mock.name } : {}),
           ...(LESSON_NOTES[lesson.number] ? { notes: LESSON_NOTES[lesson.number] } : {}),
         }}

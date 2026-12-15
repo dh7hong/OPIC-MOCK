@@ -885,6 +885,25 @@ a.learn-lesson:hover {
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
+.learn-advanced {
+  margin: 0 0 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+.learn-advanced strong {
+  display: block;
+  color: var(--text-primary);
+  margin-bottom: 0.15rem;
+}
+.learn-audio-only {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
 .learn-said {
   margin-left: 0.5rem;
   font-weight: 400;

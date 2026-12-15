@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth";
-import { findItem, getLesson } from "@/lib/learn/content";
+import { findItem, getLesson, isAdvanced } from "@/lib/learn/content";
 import { CheckError, checkAnswer, hintFor } from "@/lib/learn/check";
 import { recordAttempt, setHomework } from "@/lib/learn/progress";
 
@@ -46,6 +46,7 @@ export async function POST(request: Request) {
   if (!item) return NextResponse.json({ error: "Unknown exercise." }, { status: 400 });
 
   if (body.action === "hint") {
+    if (isAdvanced(lesson)) return NextResponse.json({ error: "심화 단계(7–12주)에서는 힌트가 없어요." }, { status: 400 });
     return NextResponse.json({ hint: hintFor(item) });
   }
 
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
   const usedHint = body.usedHint === true;
 
   try {
-    const result = await checkAnswer(item, answer, { mode, usedHint });
+    const result = await checkAnswer(item, answer, { mode, usedHint, advanced: isAdvanced(lesson) });
     await recordAttempt(user.id, lesson.number, item.id, {
       mark: result.mark,
       answer,

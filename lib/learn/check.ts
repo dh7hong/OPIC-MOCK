@@ -116,6 +116,22 @@ const TASKS: Record<Item["kind"], string> = {
     "Task: an OPIc-style speaking question for a beginner. The student answered in their own words. Judge it as a beginner answer: 5 if it answers the question in three or more understandable sentences with natural detail; 4 if it answers in at least two understandable sentences with no error that blocks meaning; 3 if it answers with a recurring basic error; 2 if it answers but is very short; 1 if it barely relates to the question; 0 if it does not answer or is not English. Feedback (Korean, up to three short sentences): one grammar point to fix and one useful detail to add, as the teacher's edition asks. corrected: their answer with grammar fixed, keeping their content.",
 };
 
+/**
+ * Weeks 7-12 hold the student to a higher standard. Appended to the task for
+ * the kinds where a beginner's allowance no longer applies.
+ */
+const ADVANCED: Partial<Record<Item["kind"], string>> = {
+  translate:
+    "Level: advanced (weeks 7-12). Mark strictly. Small slips are now real errors: a missing or wrong article, plural -s, third-person -s, tense, or preposition makes it 3 at most. 4 only for a sentence that is correct but clearly less natural than the key, or a single obvious typo. 5 only for a fully correct, natural sentence.",
+  fix: "Level: advanced (weeks 7-12). Mark strictly: 5 only if the error is fixed and the whole sentence is correct and natural; any remaining small slip (article, -s, tense, preposition) makes it 3 at most.",
+  converse:
+    "Level: advanced (weeks 7-12). A single sentence is no longer enough. 5 = answers fully in two or more connected sentences with a reason or a specific detail, and no real errors; 4 = the same with one trivial slip; 3 = only one correct sentence with no detail, or one real error; 2 = several errors; 1 = a fragment or one word; 0 = empty, unrelated or not English. For an instruction (e.g. 'Ask three questions'), every requested part must be there for 5. Feedback: what to add or fix to reach 5.",
+  speak:
+    "Level: advanced (weeks 7-12): judge against OPIc IM. 5 = five or more connected sentences with specific details, linking words (because, so, but, then, after that), the time frame the question asks for, and no error that blocks meaning; 4 = four or more sentences with details but recurring small errors or few linking words; 3 = about three sentences, or a list of simple sentences with no linking words; 2 = one or two sentences; 1 = barely answers the question; 0 = no answer or not English. Feedback: the one thing that would most raise the level.",
+  extend:
+    "Level: advanced (weeks 7-12): for 5 stars, at least two parts of the sentence must be changed; changing only one part is 4 at most.",
+};
+
 const SCHEMA = {
   type: "object",
   properties: {
@@ -127,11 +143,12 @@ const SCHEMA = {
   additionalProperties: false,
 } as const;
 
-async function modelCheck(item: Item, answer: string, mode: "voice" | "text") {
+async function modelCheck(item: Item, answer: string, mode: "voice" | "text", advanced: boolean) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new CheckError("ANTHROPIC_API_KEY is not configured, so answers cannot be checked.");
 
   const lines = [TASKS[item.kind]];
+  if (advanced && ADVANCED[item.kind]) lines.push(ADVANCED[item.kind]!);
   if (item.kind === "translate") lines.push(`Korean prompt: ${item.prompt}`);
   if (item.kind === "fix") lines.push(`Incorrect sentence shown: ${item.prompt}`);
   if (item.kind === "listen") lines.push(`English sentence heard: ${item.reveal.note ?? ""}`);
@@ -183,7 +200,7 @@ async function modelCheck(item: Item, answer: string, mode: "voice" | "text") {
 export async function checkAnswer(
   item: Item,
   answer: string,
-  opts: { mode: "voice" | "text"; usedHint: boolean },
+  opts: { mode: "voice" | "text"; usedHint: boolean; advanced?: boolean },
 ): Promise<CheckResult> {
   const trimmed = answer.trim();
   if (!trimmed) {
@@ -216,7 +233,7 @@ export async function checkAnswer(
     };
   }
 
-  const r = await modelCheck(item, trimmed, opts.mode);
+  const r = await modelCheck(item, trimmed, opts.mode, opts.advanced === true);
   return {
     verdict: r.verdict,
     stars: r.stars,

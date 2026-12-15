@@ -18,6 +18,8 @@ export interface LessonView {
   grammarNote: string;
   board: { pattern: string; ko: string; en: string }[];
   homework: string[];
+  /** Weeks 7-12: no hints, audio-only questions, stricter marking, challenge items. */
+  advanced?: boolean;
   /** Lessons that open with a mock exam: its title. */
   mockName?: string;
   /** Hand-written notes tying the lesson goal to the board (lib/learn/notes.ts). */
@@ -228,7 +230,8 @@ export function LessonRunner({
     return { done: core.filter((i) => DONE.has(progress[i.id]?.mark ?? "")).length, total: core.length };
   };
 
-  const shared = { lesson: lesson.number, progress, onResult: record };
+  const advanced = lesson.advanced === true;
+  const shared = { lesson: lesson.number, progress, onResult: record, advanced };
 
   return (
     <VoiceContext.Provider value={voice}>
@@ -259,6 +262,13 @@ export function LessonRunner({
           );
         })}
       </nav>
+
+      {advanced && (
+        <p className="learn-advanced">
+          <strong>심화 단계 · Weeks 7–12</strong>
+          힌트 없이 답하고, 질문은 소리로만 들어요(답한 뒤에 글로 볼 수 있어요). 채점이 더 엄격하고, 도전 문제가 추가돼요.
+        </p>
+      )}
 
       {voice.error && (
         <p className="learn-alert" role="alert">
@@ -341,7 +351,9 @@ export function LessonRunner({
                 <div key={it.id} className="learn-group">
                   <h3>2단계 · 한 가지 바꿔 말하기</h3>
                   <p className="learn-instruction">
-                    이제 마지막 문장을 내 이야기로 바꿔요. 장소, 시간, 음료, 사람, 활동 중 하나 이상을 바꿔서 말하세요.
+                    {advanced
+                      ? "이제 마지막 문장을 내 이야기로 바꿔요. 장소, 시간, 음료, 사람, 활동 중 두 가지 이상을 바꿔서 말하세요."
+                      : "이제 마지막 문장을 내 이야기로 바꿔요. 장소, 시간, 음료, 사람, 활동 중 하나 이상을 바꿔서 말하세요."}
                   </p>
                   <ol className="learn-items">
                     <ItemCard item={it} {...shared} label="바꿔 말하기" />
@@ -357,9 +369,14 @@ export function LessonRunner({
       {section === "B" && (
         <div className="learn-stack">
           <Block title="Oral translation" ko="순간 영작 — 쓰지 말고 먼저 말로 해 보세요. 5–15초 안에 답해 보세요">
-            <Tally items={bySection.B} progress={progress} />
-            <ItemList items={bySection.B} {...shared} extraLabel="추가 연습 B11–B30" />
+            <Tally items={bySection.B.filter((i) => !i.id.startsWith("BX"))} progress={progress} />
+            <ItemList items={bySection.B.filter((i) => !i.id.startsWith("BX"))} {...shared} extraLabel="추가 연습 B11–B30" />
           </Block>
+          {bySection.B.some((i) => i.id.startsWith("BX")) && (
+            <Block title="Challenge translation" ko="도전 영작 — 더 길고 어려운 문장이에요. 힌트 없이, 연결어(but, so, because, if)까지 정확하게 말해 보세요">
+              <ItemList items={bySection.B.filter((i) => i.id.startsWith("BX"))} {...shared} />
+            </Block>
+          )}
           <SectionNext onNext={() => go("C")} label="C · Listen & talk" />
         </div>
       )}
@@ -369,9 +386,25 @@ export function LessonRunner({
           <Block title="Listening" ko="듣기 — 영어 문장을 듣고 한국어로 뜻을 말하세요. 그다음 영어로 두 번 따라 말하세요">
             <ItemList items={bySection.C.filter((i) => i.kind === "listen")} {...shared} />
           </Block>
-          <Block title="Conversation" ko="회화 — 질문을 듣고 본인 이야기로 완전한 문장을 말하세요. 잘 안 들리면 질문 보기를 누르세요">
-            <ItemList items={bySection.C.filter((i) => i.kind === "converse")} {...shared} extraLabel="추가 질문" />
+          <Block
+            title="Conversation"
+            ko={
+              advanced
+                ? "회화 — 질문을 듣고 본인 이야기로 두 문장 이상 답하세요. 이유나 구체적인 내용을 붙여야 별 다섯 개예요. 질문은 답한 뒤에 글로 볼 수 있어요"
+                : "회화 — 질문을 듣고 본인 이야기로 완전한 문장을 말하세요. 잘 안 들리면 질문 보기를 누르세요"
+            }
+          >
+            <ItemList
+              items={bySection.C.filter((i) => i.kind === "converse" && !i.id.startsWith("CX"))}
+              {...shared}
+              extraLabel="추가 질문"
+            />
           </Block>
+          {bySection.C.some((i) => i.id.startsWith("CX")) && (
+            <Block title="Challenge questions" ko="도전 질문 — 질문 하나에 여러 가지를 물어요. 묻는 내용을 빠짐없이, 세 문장 이상으로 답해 보세요">
+              <ItemList items={bySection.C.filter((i) => i.id.startsWith("CX"))} {...shared} />
+            </Block>
+          )}
           <SectionNext onNext={() => go("D")} label="D · OPIc answer" />
         </div>
       )}
@@ -478,6 +511,7 @@ function Tally({ items, progress }: { items: PublicItem[]; progress: Record<stri
 
 interface Shared {
   lesson: number;
+  advanced: boolean;
   progress: Record<string, ItemProgress>;
   onResult: (itemId: string, mark: Mark, answer: string) => void;
 }
@@ -537,6 +571,7 @@ const MARK_LABEL: Record<string, string> = {
 function ItemCard({
   item,
   lesson,
+  advanced,
   progress,
   onResult,
   label,
@@ -658,7 +693,14 @@ function ItemCard({
     >
       <div className="learn-item-head">
         <span className="learn-id">{label ?? item.id}</span>
-        {!hidePrompt && <Prompt item={item} showQuestion={showQuestion} setShowQuestion={setShowQuestion} />}
+        {!hidePrompt && (
+          <Prompt
+            item={item}
+            showQuestion={showQuestion}
+            setShowQuestion={setShowQuestion}
+            audioOnly={advanced && !outcome}
+          />
+        )}
         {saved && saved.mark !== "done" && feedbackOpen && (
           <span className={`learn-mark learn-mark-${saved.mark}`}>{MARK_LABEL[saved.mark]}</span>
         )}
@@ -714,7 +756,7 @@ function ItemCard({
             <button type="button" className="btn btn-secondary" onClick={() => check(text, mode)} disabled={busy || mine || !text.trim()}>
               {busy ? "Checking…" : "Check"}
             </button>
-            {item.kind !== "speak" && item.kind !== "repeat" && item.kind !== "extend" && !hint && (
+            {!advanced && item.kind !== "speak" && item.kind !== "repeat" && item.kind !== "extend" && !hint && (
               <button type="button" className="btn btn-ghost" onClick={askHint} disabled={busy}>
                 Hint
               </button>
@@ -901,10 +943,13 @@ function Prompt({
   item,
   showQuestion,
   setShowQuestion,
+  audioOnly,
 }: {
   item: PublicItem;
   showQuestion: boolean;
   setShowQuestion: (v: boolean) => void;
+  /** Advanced weeks: the question text appears only after answering. */
+  audioOnly?: boolean;
 }) {
   if (item.kind === "listen") {
     return (
@@ -918,7 +963,9 @@ function Prompt({
     return (
       <span className="learn-prompt learn-prompt-row">
         <SpeakButton text={item.prompt} label="Question" />
-        {showQuestion ? (
+        {audioOnly ? (
+          <span className="learn-audio-only">듣고 답하기 · 질문은 답한 뒤에 보여요</span>
+        ) : showQuestion ? (
           <span lang="en">{item.prompt}</span>
         ) : (
           <button type="button" className="btn btn-ghost learn-show" onClick={() => setShowQuestion(true)}>
@@ -978,6 +1025,13 @@ function groupSpeaking(items: PublicItem[]) {
   return groups;
 }
 
+/** Advanced weeks ask for a longer answer on the last try. */
+const STEP_INFO_ADVANCED: Record<string, string> = {
+  first: "위 질문에 영어로 답하세요. 질문은 소리로만 들어요. 아는 만큼 최대한 길게 말해 보세요. 답한 뒤에 모범 답변을 볼 수 있어요.",
+  nonotes:
+    "같은 질문에 마지막으로 한 번 더 답해요. 모범 답변과 키워드를 보지 말고 혼자 말하세요. 목표: 45–60초 동안 (5문장 이상) because, so, then 같은 연결어와 구체적인 예를 넣어 멈추지 않고 말하기.",
+};
+
 const STEP_INFO: Record<string, { label: string; ko: string }> = {
   first: {
     label: "1 · 처음 답하기",
@@ -1035,7 +1089,9 @@ function SpeakingQuestion({
       <p className="learn-instruction">같은 질문에 세 번 답해요: ① 처음 답하기 → ② 키워드 보며 다시 답하기 → ③ 혼자 다시 답하기. 예문을 외우지 말고 본인 이야기로 답하세요.</p>
       <p className="learn-prompt-row" style={{ margin: "0 0 1rem" }}>
         <SpeakButton text={question} label="Play question" />
-        {showText ? (
+        {shared.advanced && !tried(steps[0]) ? (
+          <span className="learn-audio-only">듣고 답하기 · 질문은 처음 답한 뒤에 보여요</span>
+        ) : showText ? (
           <strong lang="en">{question}</strong>
         ) : (
           <button type="button" className="btn btn-ghost learn-show" onClick={() => setShowText(true)}>
@@ -1058,7 +1114,7 @@ function SpeakingQuestion({
               before={
                 <>
                   <p className="learn-instruction" style={{ margin: "0.25rem 0 0.5rem" }}>
-                    {info.ko}
+                    {(shared.advanced && STEP_INFO_ADVANCED[key]) || info.ko}
                   </p>
                   {key === "keywords" && (
                     <div className="learn-keywords">
