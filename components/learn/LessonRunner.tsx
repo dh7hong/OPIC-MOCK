@@ -17,7 +17,6 @@ export interface LessonView {
   number: number;
   grammarNote: string;
   board: { pattern: string; ko: string; en: string }[];
-  build: string[];
   homework: string[];
   /** Lessons that open with a mock exam: its title. */
   mockName?: string;
@@ -37,7 +36,7 @@ const SECTIONS: { key: SectionKey; label: string; ko: string }[] = [
 ];
 
 function sectionOf(item: PublicItem): SectionKey {
-  if (item.id.startsWith("R")) return "A";
+  if (item.id.startsWith("R") || item.id.startsWith("S")) return "A";
   if (item.id.startsWith("M")) return "M";
   return item.id[0] as SectionKey;
 }
@@ -319,17 +318,17 @@ export function LessonRunner({
           </Block>
 
           <Block title="Change the sentence" ko="문장 바꾸기 — 한국어를 보고 영어로 말하세요">
-            <ItemList items={bySection.A.filter((i) => !i.id.startsWith("R"))} {...shared} />
+            <ItemList items={bySection.A.filter((i) => i.kind === "translate" && !i.id.startsWith("R"))} {...shared} />
           </Block>
 
-          {lesson.build.length > 0 && (
-            <Block title="Build a sentence" ko="문장 확장 — 따라 말한 뒤 마지막 문장에서 한 가지를 바꿔 말하세요">
-              <ol className="learn-build">
-                {lesson.build.map((s) => (
-                  <li key={s}>
-                    <SpeakButton text={s} compact label={s} />
-                    {s}
-                  </li>
+          {bySection.A.some((i) => i.kind === "repeat") && (
+            <Block
+              title="Build a sentence"
+              ko="문장 확장 — 문장이 점점 길어져요. 듣고 따라 말한 뒤, 마지막 문장에서 한 가지를 바꿔 말하세요"
+            >
+              <ol className="learn-items">
+                {bySection.A.filter((i) => i.kind === "repeat" || i.kind === "extend").map((it, i) => (
+                  <ItemCard key={it.id} item={it} {...shared} label={it.kind === "extend" ? "★" : String(i + 1)} />
                 ))}
               </ol>
             </Block>
@@ -624,7 +623,17 @@ function ItemCard({
   };
 
   const answerLabel =
-    item.kind === "speak" ? "모범 답변" : item.kind === "converse" ? "예시 답변" : item.kind === "listen" ? "뜻" : "정답";
+    item.kind === "speak"
+      ? "모범 답변"
+      : item.kind === "converse"
+        ? "예시 답변"
+        : item.kind === "listen"
+          ? "뜻"
+          : item.kind === "repeat"
+            ? "문장"
+            : item.kind === "extend"
+              ? "원래 문장"
+              : "정답";
 
   return (
     <li
@@ -688,14 +697,16 @@ function ItemCard({
             <button type="button" className="btn btn-secondary" onClick={() => check(text, mode)} disabled={busy || mine || !text.trim()}>
               {busy ? "Checking…" : "Check"}
             </button>
-            {item.kind !== "speak" && !hint && (
+            {item.kind !== "speak" && item.kind !== "repeat" && item.kind !== "extend" && !hint && (
               <button type="button" className="btn btn-ghost" onClick={askHint} disabled={busy}>
                 Hint
               </button>
             )}
-            <button type="button" className="btn btn-ghost" onClick={giveUp} disabled={busy || mine}>
-              Show answer
-            </button>
+            {item.kind !== "repeat" && item.kind !== "extend" && (
+              <button type="button" className="btn btn-ghost" onClick={giveUp} disabled={busy || mine}>
+                Show answer
+              </button>
+            )}
           </div>
           {mine && voice.recording && (
             <p className="learn-live" aria-live="polite">
@@ -758,6 +769,12 @@ function ItemCard({
             <p className="learn-instruction">영어 문장을 두 번 따라 말해 보세요.</p>
           ) : item.kind === "speak" || item.kind === "converse" ? (
             <p className="learn-instruction">예문을 외우지 말고 본인 이야기로 바꿔 말해 보세요.</p>
+          ) : item.kind === "extend" ? (
+            <p className="learn-instruction">다른 부분도 바꿔서 한 번 더 말해 보세요.</p>
+          ) : item.kind === "repeat" ? (
+            outcome.revealed || outcome.stars < 5 ? (
+              <p className="learn-instruction">문장을 다시 듣고 한 번 더 따라 말해 보세요.</p>
+            ) : null
           ) : outcome.revealed || (!outcome.revealed && outcome.verdict !== "correct") ? (
             <p className="learn-instruction">정답을 듣고 두 번 따라 말한 뒤, 혼자 다시 말해 보세요.</p>
           ) : null}
@@ -815,6 +832,28 @@ function Prompt({
             질문 보기
           </button>
         )}
+      </span>
+    );
+  }
+  if (item.kind === "repeat") {
+    return (
+      <span className="learn-prompt learn-prompt-row">
+        <SpeakButton text={item.prompt} label="Listen" />
+        <SpeakButton text={item.prompt} label="Slowly" slow />
+        <strong lang="en">{item.prompt}</strong>
+      </span>
+    );
+  }
+  if (item.kind === "extend") {
+    return (
+      <span className="learn-prompt">
+        <span className="learn-model">
+          <SpeakButton text={item.prompt} compact label={item.prompt} />
+          <strong lang="en">{item.prompt}</strong>
+        </span>
+        <span className="learn-instruction learn-extend-tip">
+          한 가지를 바꿔 말해 보세요 — 장소, 시간, 음료, 사람, 활동 등을 바꿔 내 이야기로 만들어 보세요.
+        </span>
       </span>
     );
   }

@@ -57,7 +57,6 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           number: lesson.number,
           grammarNote: lesson.grammarNote,
           board: lesson.board,
-          build: lesson.build,
           homework: lesson.homework,
           ...(lesson.mock ? { mockName: lesson.mock.name } : {}),
           ...(LESSON_NOTES[lesson.number] ? { notes: LESSON_NOTES[lesson.number] } : {}),

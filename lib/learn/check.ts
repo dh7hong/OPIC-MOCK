@@ -51,7 +51,7 @@ export function normalizeKorean(s: string): string {
 function exactMatch(item: Item, answer: string): boolean {
   if (item.kind === "listen") return normalizeKorean(answer) === normalizeKorean(item.reveal.answer);
   // Open questions have no single right answer to match.
-  if (item.kind === "converse" || item.kind === "speak") return false;
+  if (item.kind === "converse" || item.kind === "speak" || item.kind === "extend") return false;
   return normalizeEnglish(answer) === normalizeEnglish(item.reveal.answer);
 }
 
@@ -108,6 +108,10 @@ const TASKS: Record<Item["kind"], string> = {
     "Task: the student heard the English sentence read aloud and had to say what it means in Korean. Judge only whether they understood the meaning; any natural Korean wording is fine, and minor details like 저는/나는 or politeness level do not matter. The corrected field should be a natural Korean meaning if they were wrong, otherwise empty. Feedback is in Korean.",
   converse:
     "Task: the student heard an English question (or instruction, such as 'Ask me my name.') and had to answer it in a complete English sentence about their own life (or, for an instruction, say the requested sentence or question). Any true personal answer is fine; the example is only a guide. A one-word or fragment answer gets 2 stars and the feedback should show the full sentence. Judge grammar and whether it responds to the question.",
+  repeat:
+    "Task: the student heard and read an English sentence and had to say it back aloud. Judge only how accurately they reproduced it, word for word; the meaning is given. 5 = every word right; 4 = one tiny slip such as a dropped -s or a/the; 3 = one word missing, added or wrong; 2 = several words missing or wrong; 1 = only a few words of it; 0 = empty or unrelated. Feedback names the missed or wrong words. corrected: empty.",
+  extend:
+    "Task: sentence building. The student saw the sentence below and had to say it again with one thing changed, such as the drink, the place, the time, the person or the activity, ideally to make it true about themselves. Changing more than one thing is fine. 5 = changes at least one part, keeps the sentence's structure, and is grammatical and natural; 4 = the same with a trivial slip; 3 = changes something but has one real grammar error; 2 = repeats the sentence unchanged, or has several errors; 1 = mostly unrelated to the sentence or the meaning breaks down; 0 = empty or not English. Feedback: say what they changed and praise it, or name the error; if nothing was changed, suggest one thing to change. corrected: their sentence with only its error fixed, or empty.",
   speak:
     "Task: an OPIc-style speaking question for a beginner. The student answered in their own words. Judge it as a beginner answer: 5 if it answers the question in three or more understandable sentences with natural detail; 4 if it answers in at least two understandable sentences with no error that blocks meaning; 3 if it answers with a recurring basic error; 2 if it answers but is very short; 1 if it barely relates to the question; 0 if it does not answer or is not English. Feedback (Korean, up to three short sentences): one grammar point to fix and one useful detail to add, as the teacher's edition asks. corrected: their answer with grammar fixed, keeping their content.",
 };
@@ -132,9 +136,17 @@ async function modelCheck(item: Item, answer: string, mode: "voice" | "text") {
   if (item.kind === "fix") lines.push(`Incorrect sentence shown: ${item.prompt}`);
   if (item.kind === "listen") lines.push(`English sentence heard: ${item.reveal.note ?? ""}`);
   if (item.kind === "converse" || item.kind === "speak") lines.push(`Question: ${item.prompt}`);
-  lines.push(
-    `${item.kind === "speak" ? "Model answer" : item.kind === "converse" ? "Example answer" : "Answer key"}: ${item.reveal.answer}`,
-  );
+  const keyLabel =
+    item.kind === "speak"
+      ? "Model answer"
+      : item.kind === "converse"
+        ? "Example answer"
+        : item.kind === "repeat"
+          ? "Sentence to repeat"
+          : item.kind === "extend"
+            ? "Sentence to change"
+            : "Answer key";
+  lines.push(`${keyLabel}: ${item.reveal.answer}`);
   lines.push(`Student's answer (${mode === "voice" ? "spoken, via speech recognition" : "typed"}): ${answer}`);
 
   const client = new Anthropic({ apiKey });
@@ -179,6 +191,16 @@ export async function checkAnswer(
       verdict: "incorrect",
       stars: 0,
       feedback: "답이 비어 있어요. 정답을 듣고 두 번 따라 말해 보세요.",
+      reveal: item.reveal,
+      mark: "retry",
+    };
+  }
+
+  if (item.kind === "extend" && normalizeEnglish(trimmed) === normalizeEnglish(item.reveal.answer)) {
+    return {
+      verdict: "close",
+      stars: 2,
+      feedback: "문장을 그대로 말했어요. 장소, 시간, 음료처럼 한 가지를 바꿔서 다시 말해 보세요.",
       reveal: item.reveal,
       mark: "retry",
     };

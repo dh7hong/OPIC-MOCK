@@ -47,6 +47,12 @@ export function lessonItems(lesson: Lesson): Item[] {
 
   lesson.review.forEach((r, i) => add(`R${i + 1}`, "translate", r.ko, { answer: r.en }));
   lesson.a.forEach((a) => add(a.id, "translate", a.ko, { answer: a.en }));
+  // Build a sentence: say each step back, then change one thing in the last.
+  // Practice only, so it does not count toward the lesson's completion.
+  lesson.build.forEach((s, i) => add(`S${i + 1}`, "repeat", s, { answer: s }, true));
+  const last = lesson.build[lesson.build.length - 1];
+  if (last) add(`S${lesson.build.length + 1}`, "extend", last, { answer: last }, true);
+
   lesson.b.forEach((b, i) => add(b.id, "translate", b.ko, { answer: b.en }, i >= 10));
   lesson.listening.forEach((c) => add(c.id, "listen", "", { answer: c.ko, note: c.en }, false, c.en));
   lesson.conversation.forEach((c, i) => add(c.id, "converse", c.question, { answer: c.example }, i >= 5));

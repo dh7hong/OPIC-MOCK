@@ -41,18 +41,20 @@ export interface CourseWeek {
  *  converse    English question -> a true English answer about themselves (C06-C15)
  *  speak       OPIc question  -> a short spoken answer (D)
  *  fix         wrong sentence -> the corrected sentence (E)
+ *  repeat      English sentence, heard and shown -> said back aloud (A, build a sentence)
+ *  extend      the last built sentence -> said again with one thing changed (A, build a sentence)
  */
-export type ItemKind = "translate" | "listen" | "converse" | "speak" | "fix";
+export type ItemKind = "translate" | "listen" | "converse" | "speak" | "fix" | "repeat" | "extend";
 
 /**
  * One exercise as the browser sees it: the prompt only. The answer, model and
  * explanation stay on the server until the student has tried the item.
  */
 export interface PublicItem {
-  /** Unique within the lesson, e.g. "A03", "B12", "C02", "D01:nonotes", or "M07" for a mock-exam question. */
+  /** Unique within the lesson, e.g. "A03", "B12", "C02", "D01:nonotes", "M07" for a mock-exam question, or "S2" for a build-a-sentence step. */
   id: string;
   kind: ItemKind;
-  /** Korean prompt (translate), wrong sentence (fix), or question (converse, speak). */
+  /** Korean prompt (translate), wrong sentence (fix), question (converse, speak), or the sentence to say (repeat, extend). */
   prompt: string;
   /** For listen: the English sentence, which the browser reads aloud. Shown only after answering. */
   audio?: string;
