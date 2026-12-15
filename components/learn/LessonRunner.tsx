@@ -298,7 +298,7 @@ export function LessonRunner({
                   <div key={g.title} className="learn-group">
                     <h3>{g.title}</h3>
                     <p className="learn-instruction">{g.note}</p>
-                    <PatternTable rows={g.rows.map((i) => lesson.board[i]).filter(Boolean)} />
+                    <PatternTable rows={[...g.rows.map((i) => lesson.board[i]).filter(Boolean), ...(g.add ?? [])]} />
                     {g.avoid && (
                       <p className="learn-avoid">
                         <span className="learn-wrong" lang="en">✗ {g.avoid.wrong}</span>
