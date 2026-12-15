@@ -979,9 +979,18 @@ function groupSpeaking(items: PublicItem[]) {
 }
 
 const STEP_INFO: Record<string, { label: string; ko: string }> = {
-  first: { label: "1 · First try", ko: "아는 만큼 말해 보세요. 모범 답변은 답한 뒤에 볼 수 있어요." },
-  keywords: { label: "2 · With keywords", ko: "모범 답변을 참고해 핵심 단어 세 개를 고르고, 그 단어를 보며 다시 말하세요." },
-  nonotes: { label: "3 · Without notes", ko: "메모 없이 다시 말하세요. 20–30초부터 시작해 보세요." },
+  first: {
+    label: "1 · 처음 답하기",
+    ko: "위 질문에 영어로 답하세요. 완벽하지 않아도 괜찮아요. 아는 단어로 최대한 말해 보세요. 답한 뒤에 모범 답변을 볼 수 있어요.",
+  },
+  keywords: {
+    label: "2 · 키워드 보며 다시 답하기",
+    ko: "같은 질문에 다시 답해요. 모범 답변에서 쓰고 싶은 단어 세 개를 골라 아래 칸에 적고, 그 단어를 보면서 다시 말하세요.",
+  },
+  nonotes: {
+    label: "3 · 혼자 다시 답하기",
+    ko: "같은 질문에 마지막으로 한 번 더 답해요. 이번에는 모범 답변과 키워드를 보지 말고 혼자 말하세요. 목표: 20–30초 동안 (3–4문장) 멈추지 않고 말하기.",
+  },
 };
 
 function SpeakingQuestion({
@@ -1023,7 +1032,7 @@ function SpeakingQuestion({
       <h2>
         {id} · Speaking question{optional ? " (extra)" : ""}
       </h2>
-      <p className="learn-instruction">질문을 듣고 아는 만큼 영어로 말하세요. 예문을 외우지 말고 본인 이야기로 답하세요.</p>
+      <p className="learn-instruction">같은 질문에 세 번 답해요: ① 처음 답하기 → ② 키워드 보며 다시 답하기 → ③ 혼자 다시 답하기. 예문을 외우지 말고 본인 이야기로 답하세요.</p>
       <p className="learn-prompt-row" style={{ margin: "0 0 1rem" }}>
         <SpeakButton text={question} label="Play question" />
         {showText ? (
