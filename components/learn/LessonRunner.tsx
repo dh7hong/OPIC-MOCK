@@ -725,7 +725,7 @@ function ItemCard({
           {!outcome.revealed && (
             <>
               <p className="learn-verdict">
-                {outcome.verdict === "correct" ? "✓ 맞았어요" : outcome.verdict === "close" ? "거의 맞았어요" : "다시 해 봐요"}
+                <Stars value={outcome.stars} />
                 {text && <span className="learn-said">“{text}”</span>}
               </p>
               {outcome.feedback && <p>{outcome.feedback}</p>}
@@ -769,6 +769,21 @@ function ItemCard({
         </div>
       )}
     </li>
+  );
+}
+
+function Stars({ value }: { value: number }) {
+  return (
+    <span className="learn-stars" role="img" aria-label={`5점 만점에 ${value}점`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} className={n <= value ? "learn-star-on" : "learn-star-off"} aria-hidden="true">
+          ★
+        </span>
+      ))}
+      <span className="learn-stars-num" aria-hidden="true">
+        {value}/5
+      </span>
+    </span>
   );
 }
 

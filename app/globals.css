@@ -856,6 +856,26 @@ a.learn-lesson:hover {
 .learn-item-correct .learn-verdict {
   color: var(--success-text);
 }
+.learn-stars {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.05rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.learn-star-on {
+  color: #f5a623;
+}
+.learn-star-off {
+  color: var(--border-strong);
+}
+.learn-stars-num {
+  margin-left: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
 .learn-said {
   margin-left: 0.5rem;
   font-weight: 400;

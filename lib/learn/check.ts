@@ -59,6 +59,15 @@ function exactMatch(item: Item, answer: string): boolean {
 // Marks
 // ---------------------------------------------------------------------------
 
+/** 4–5 stars count as right, 2–3 as close, 0–1 as wrong. */
+export function verdictFor(stars: number): Verdict {
+  return stars >= 4 ? "correct" : stars >= 2 ? "close" : "incorrect";
+}
+
+function clampStars(n: unknown): number {
+  return typeof n === "number" && Number.isFinite(n) ? Math.min(5, Math.max(0, Math.round(n))) : 0;
+}
+
 const MARK_RANK: Record<Mark, number> = { retry: 0, hint: 1, independent: 2 };
 
 export function markFor(verdict: Verdict, usedHint: boolean): Mark {
@@ -81,11 +90,15 @@ const SYSTEM_PROMPT = `You are a kind, precise English teacher for Korean adults
 General rules:
 - The answer key is one example, not the only right answer. Accept any answer that is grammatical, natural, and says what was asked, including different but correct word choices (e.g. "bike" for "bicycle", "I'm" for "I am").
 - Spoken answers come from speech recognition: ignore capitalization and punctuation, and do not penalize an obvious mis-hearing of a word the student very likely said correctly. Missing or wrong small words (a/an/the, am/is, to, in, -s) are real errors at this level, not mis-hearings.
-- "correct": right, with at most a trivial slip you would not interrupt a beginner for.
-- "close": the meaning is right but there is one real error (article, be-verb, preposition, verb form, word order).
-- "incorrect": wrong meaning, missing the target pattern, not English, or empty.
-- feedback: Korean, at most two short sentences, warm and specific. Name the one most important error and how to fix it, in the style "a를 붙여요" / "can 뒤에는 동사원형을 써요". When the answer is correct, say so briefly (e.g. "좋아요! 자연스러운 문장이에요."), and if it differs from the key, say the key is another way to say it.
-- corrected: the student's own sentence with only its error fixed, keeping their words and details. Empty string when the answer is correct.`;
+- stars: score the answer from 0 to 5.
+  5 = right and natural; a different but correct wording of the key also gets 5.
+  4 = right, with only a trivial slip you would not interrupt a beginner for.
+  3 = the meaning is right but there is one real error (article, be-verb, preposition, verb form, word order).
+  2 = understandable, but with several errors, or only a fragment of the sentence.
+  1 = an attempt, but the meaning is wrong or the target pattern is missing.
+  0 = empty, not English (Korean for the listening task), or unrelated.
+- feedback: Korean, at most two short sentences, warm and specific. Name the one most important error and how to fix it, in the style "a를 붙여요" / "can 뒤에는 동사원형을 써요". When the answer gets 4 or 5 stars, say so briefly (e.g. "좋아요! 자연스러운 문장이에요."), and if it differs from the key, say the key is another way to say it.
+- corrected: the student's own sentence with only its error fixed, keeping their words and details. Empty string when the answer gets 5 stars.`;
 
 const TASKS: Record<Item["kind"], string> = {
   translate:
@@ -94,19 +107,19 @@ const TASKS: Record<Item["kind"], string> = {
   listen:
     "Task: the student heard the English sentence read aloud and had to say what it means in Korean. Judge only whether they understood the meaning; any natural Korean wording is fine, and minor details like 저는/나는 or politeness level do not matter. The corrected field should be a natural Korean meaning if they were wrong, otherwise empty. Feedback is in Korean.",
   converse:
-    "Task: the student heard an English question (or instruction, such as 'Ask me my name.') and had to answer it in a complete English sentence about their own life (or, for an instruction, say the requested sentence or question). Any true personal answer is fine; the example is only a guide. A one-word or fragment answer is 'close' and the feedback should show the full sentence. Judge grammar and whether it responds to the question.",
+    "Task: the student heard an English question (or instruction, such as 'Ask me my name.') and had to answer it in a complete English sentence about their own life (or, for an instruction, say the requested sentence or question). Any true personal answer is fine; the example is only a guide. A one-word or fragment answer gets 2 stars and the feedback should show the full sentence. Judge grammar and whether it responds to the question.",
   speak:
-    "Task: an OPIc-style speaking question for a beginner. The student answered in their own words. Judge it as a beginner answer: 'correct' if it answers the question in at least two understandable sentences with no error that blocks meaning; 'close' if it answers but is very short or has a recurring basic error; 'incorrect' if it does not answer or is not English. Feedback (Korean, up to three short sentences): one grammar point to fix and one useful detail to add, as the teacher's edition asks. corrected: their answer with grammar fixed, keeping their content.",
+    "Task: an OPIc-style speaking question for a beginner. The student answered in their own words. Judge it as a beginner answer: 5 if it answers the question in three or more understandable sentences with natural detail; 4 if it answers in at least two understandable sentences with no error that blocks meaning; 3 if it answers with a recurring basic error; 2 if it answers but is very short; 1 if it barely relates to the question; 0 if it does not answer or is not English. Feedback (Korean, up to three short sentences): one grammar point to fix and one useful detail to add, as the teacher's edition asks. corrected: their answer with grammar fixed, keeping their content.",
 };
 
 const SCHEMA = {
   type: "object",
   properties: {
-    verdict: { type: "string", enum: ["correct", "close", "incorrect"] },
+    stars: { type: "integer", enum: [0, 1, 2, 3, 4, 5] },
     feedback: { type: "string" },
     corrected: { type: "string" },
   },
-  required: ["verdict", "feedback", "corrected"],
+  required: ["stars", "feedback", "corrected"],
   additionalProperties: false,
 } as const;
 
@@ -142,11 +155,11 @@ async function modelCheck(item: Item, answer: string, mode: "voice" | "text") {
     .map((b) => b.text)
     .join("");
   try {
-    const parsed = JSON.parse(text) as { verdict?: string; feedback?: string; corrected?: string };
-    const verdict: Verdict =
-      parsed.verdict === "correct" || parsed.verdict === "close" ? parsed.verdict : "incorrect";
+    const parsed = JSON.parse(text) as { stars?: number; feedback?: string; corrected?: string };
+    const stars = clampStars(parsed.stars);
     return {
-      verdict,
+      stars,
+      verdict: verdictFor(stars),
       feedback: (parsed.feedback ?? "").trim(),
       corrected: (parsed.corrected ?? "").trim(),
     };
@@ -164,6 +177,7 @@ export async function checkAnswer(
   if (!trimmed) {
     return {
       verdict: "incorrect",
+      stars: 0,
       feedback: "답이 비어 있어요. 정답을 듣고 두 번 따라 말해 보세요.",
       reveal: item.reveal,
       mark: "retry",
@@ -173,6 +187,7 @@ export async function checkAnswer(
   if (exactMatch(item, trimmed)) {
     return {
       verdict: "correct",
+      stars: 5,
       feedback: opts.usedHint ? "맞았어요! 다음에는 힌트 없이 해 봐요." : "정확해요!",
       reveal: item.reveal,
       mark: markFor("correct", opts.usedHint),
@@ -182,8 +197,9 @@ export async function checkAnswer(
   const r = await modelCheck(item, trimmed, opts.mode);
   return {
     verdict: r.verdict,
+    stars: r.stars,
     feedback: r.feedback,
-    ...(r.corrected && r.verdict !== "correct" ? { corrected: r.corrected } : {}),
+    ...(r.corrected && r.stars < 5 ? { corrected: r.corrected } : {}),
     reveal: item.reveal,
     mark: markFor(r.verdict, opts.usedHint),
   };

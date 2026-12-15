@@ -75,6 +75,8 @@ export type Verdict = "correct" | "close" | "incorrect";
 
 export interface CheckResult {
   verdict: Verdict;
+  /** Score from 0 to 5 stars. */
+  stars: number;
   /** Short Korean feedback for a beginner. Empty for an exact match. */
   feedback: string;
   /** The student's own sentence, corrected, when it had an error. */
