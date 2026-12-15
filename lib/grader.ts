@@ -142,6 +142,10 @@ These are machine transcripts of speech. Therefore:
 - nextLevelAdvice: 3–5 items, each an action the candidate can practise this week, ordered by how much it would move the score. Name the target level.
 - summary: 3–5 sentences. Lead with the level and why that level rather than the one above and the one below.
 
+## Language of the report
+
+The candidate is Korean. Write every piece of commentary in natural, clear Korean (해요체): summary, strengths, weaknesses, nextLevelAdvice, each perAnswer feedback, and each correction's note. Keep these in English: quotes from the transcript (put them in quotation marks inside the Korean sentence), each correction's 'original' (an exact English quote) and 'improved' (the better English version), and level codes such as IH or AL. Use English grammar terms only where a Korean learner would expect them (e.g. "past tense(과거 시제)").
+
 Be direct and exacting. Inflating the level does the candidate no favours before a real test.`;
 
 interface AnswerForGrading {

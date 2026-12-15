@@ -38,15 +38,15 @@ export const LEVEL_NAMES: Record<OpicLevel, string> = {
 };
 
 export const LEVEL_DESCRIPTIONS: Record<OpicLevel, string> = {
-  NL: "Produces isolated words and memorized phrases. Cannot yet sustain a turn.",
-  NM: "Communicates minimally with formulaic phrases on very familiar topics.",
-  NH: "Handles simple, predictable exchanges; sentences are short and often break down.",
-  IL: "Creates simple sentences on familiar topics. Frequent pauses and self-repair.",
-  IM1: "Sustains simple conversation in a series of sentences, with noticeable effort.",
-  IM2: "Handles familiar topics more comfortably; connected sentences appear regularly.",
-  IM3: "Speaks confidently on familiar topics with connected sentences and some detail.",
-  IH: "Narrates and describes in paragraph-length discourse across major time frames. Falls short of Advanced when the unfamiliar or abstract appears.",
-  AL: "Narrates and describes in full paragraphs across all major time frames, handles unexpected complications, and supports opinions on abstract topics.",
+  NL: "단어 하나하나나 외운 표현만 말할 수 있어요. 아직 대화를 이어 가지는 못해요.",
+  NM: "아주 익숙한 주제에 대해 정해진 표현으로 최소한의 의사소통을 해요.",
+  NH: "간단하고 예측 가능한 대화는 할 수 있지만, 문장이 짧고 자주 끊겨요.",
+  IL: "익숙한 주제에 대해 간단한 문장을 만들어요. 자주 멈추고 스스로 고쳐 말해요.",
+  IM1: "여러 문장으로 간단한 대화를 이어 가지만, 눈에 띄게 힘들어해요.",
+  IM2: "익숙한 주제를 더 편하게 다루고, 문장을 연결해 말하는 경우가 자주 보여요.",
+  IM3: "익숙한 주제에 대해 자신 있게, 문장을 연결하고 세부 내용을 넣어 말해요.",
+  IH: "주요 시제(과거·현재·미래)를 넘나들며 문단 길이로 이야기하고 묘사해요. 낯설거나 추상적인 주제가 나오면 Advanced 수준에 못 미쳐요.",
+  AL: "모든 주요 시제에 걸쳐 완전한 문단으로 이야기하고 묘사하며, 예상치 못한 문제 상황을 해결하고, 추상적인 주제에 대해 의견을 근거와 함께 말해요.",
 };
 
 /**
@@ -76,10 +76,10 @@ export const BAND_VAR: Record<LevelBand, string> = {
 };
 
 export const BAND_LABEL: Record<LevelBand, string> = {
-  novice: "Novice",
-  "intermediate-low": "Intermediate Low–Mid",
-  "intermediate-high": "Intermediate High",
-  advanced: "Advanced",
+  novice: "Novice(초급)",
+  "intermediate-low": "Intermediate Low–Mid(중급 하·중)",
+  "intermediate-high": "Intermediate High(중급 상)",
+  advanced: "Advanced(고급)",
 };
 
 export function bandVarForLevel(level: string | null | undefined): string {
@@ -91,28 +91,28 @@ export function bandVarForLevel(level: string | null | undefined): string {
 export const RUBRIC = [
   {
     key: "fluency",
-    label: "Fluency & delivery",
-    blurb: "Pace, pausing, self-repair, and how much the listener has to work.",
+    label: "유창성 · 전달력",
+    blurb: "말하는 속도, 멈춤, 고쳐 말하기, 그리고 듣는 사람이 얼마나 애써야 하는지.",
   },
   {
     key: "grammar",
-    label: "Grammar accuracy",
-    blurb: "Control of tense, aspect, agreement, and complex structures.",
+    label: "문법 정확성",
+    blurb: "시제, 수 일치, 복잡한 문장 구조를 얼마나 정확하게 쓰는지.",
   },
   {
     key: "vocabulary",
-    label: "Vocabulary range",
-    blurb: "Precision, idiomaticity, and reach beyond high-frequency words.",
+    label: "어휘 범위",
+    blurb: "단어 선택의 정확성, 자연스러운 표현, 쉬운 단어를 넘어서는 어휘력.",
   },
   {
     key: "task",
-    label: "Task completion",
-    blurb: "Whether the question asked was actually, fully answered.",
+    label: "과제 수행",
+    blurb: "질문에서 물어본 내용에 실제로, 빠짐없이 답했는지.",
   },
   {
     key: "coherence",
-    label: "Coherence & cohesion",
-    blurb: "Paragraph-level organization and connective use.",
+    label: "논리성 · 연결성",
+    blurb: "문단 단위의 구성과 연결어(because, so, however 등) 사용.",
   },
 ] as const;
 
@@ -127,7 +127,7 @@ export function scoreStatus(score: number): "good" | "warning" | "serious" | "cr
 }
 
 export const CONFIDENCE_LABEL: Record<string, string> = {
-  low: "Low — short or sparse responses limit how much can be judged",
-  moderate: "Moderate — enough speech to place a level with some uncertainty",
-  high: "High — ample, consistent speech across all question types",
+  low: "낮음 — 답변이 짧거나 적어서 판단할 수 있는 범위가 제한돼요",
+  moderate: "보통 — 등급을 정하기에 충분하지만 약간의 불확실성이 있어요",
+  high: "높음 — 모든 유형의 질문에서 충분하고 일관된 답변이 있어요",
 };

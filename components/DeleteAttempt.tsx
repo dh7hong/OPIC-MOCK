@@ -13,10 +13,10 @@ export function DeleteAttempt({ id, label }: { id: string; label: string }) {
     setError(null);
     try {
       const res = await fetch(`/api/sessions/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`Delete failed (${res.status})`);
+      if (!res.ok) throw new Error(`삭제하지 못했어요 (${res.status})`);
       startTransition(() => router.refresh());
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Delete failed");
+      setError(e instanceof Error ? e.message : "삭제하지 못했어요");
       setConfirming(false);
     }
   };
@@ -34,9 +34,9 @@ export function DeleteAttempt({ id, label }: { id: string; label: string }) {
         className="btn btn-ghost"
         style={{ padding: "0.25rem 0.5rem", fontSize: "0.75rem" }}
         onClick={() => setConfirming(true)}
-        aria-label={`Delete ${label}`}
+        aria-label={`${label} 삭제`}
       >
-        Delete
+        삭제
       </button>
     );
   }
@@ -50,7 +50,7 @@ export function DeleteAttempt({ id, label }: { id: string; label: string }) {
         onClick={remove}
         disabled={pending}
       >
-        {pending ? "Deleting…" : "Confirm"}
+        {pending ? "삭제 중…" : "확인"}
       </button>
       <button
         type="button"
@@ -58,7 +58,7 @@ export function DeleteAttempt({ id, label }: { id: string; label: string }) {
         style={{ padding: "0.25rem 0.5rem", fontSize: "0.75rem" }}
         onClick={() => setConfirming(false)}
       >
-        Cancel
+        취소
       </button>
     </span>
   );

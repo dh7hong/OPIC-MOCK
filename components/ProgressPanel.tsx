@@ -21,11 +21,11 @@ export interface ProgressAttempt {
 }
 
 const CRITERIA: { key: keyof ProgressAttempt["rubric"]; label: string }[] = [
-  { key: "fluency", label: "Fluency" },
-  { key: "grammar", label: "Grammar" },
-  { key: "vocabulary", label: "Vocabulary" },
-  { key: "task", label: "Task completion" },
-  { key: "coherence", label: "Coherence" },
+  { key: "fluency", label: "유창성" },
+  { key: "grammar", label: "문법" },
+  { key: "vocabulary", label: "어휘" },
+  { key: "task", label: "과제 수행" },
+  { key: "coherence", label: "논리성" },
 ];
 
 const MAX = 5;
@@ -72,7 +72,7 @@ function tickFormat(attempts: ProgressAttempt[]): Intl.DateTimeFormatOptions {
 
 export function ProgressPanel({
   attempts,
-  title = "Your progress",
+  title = "나의 성장 기록",
 }: {
   attempts: ProgressAttempt[];
   title?: string;
@@ -92,34 +92,34 @@ export function ProgressPanel({
       </h2>
 
       <div className="stat-grid">
-        <StatTile label="Graded attempts" value={String(attempts.length)} note={`Since ${formatLocal(first.at, { dateStyle: "medium" }, isClient)}`} />
+        <StatTile label="채점된 응시" value={String(attempts.length)} note={`${formatLocal(first.at, { dateStyle: "medium" }, isClient)}부터`} />
         <StatTile
-          label="Latest score"
+          label="최근 점수"
           value={`${latest.score.toFixed(1)}`}
           unit="/ 5"
-          delta={previous ? `${signed(latest.score - previous.score)} vs previous` : undefined}
+          delta={previous ? `직전 대비 ${signed(latest.score - previous.score)}` : undefined}
           note={formatLocal(latest.at, DATE_TIME, isClient)}
         />
         <StatTile
-          label="Best score"
+          label="최고 점수"
           value={`${best.score.toFixed(1)}`}
           unit="/ 5"
           note={formatLocal(best.at, DATE_TIME, isClient)}
         />
         <StatTile
-          label="Change since first"
+          label="첫 응시 대비 변화"
           value={attempts.length > 1 ? signed(latest.score - first.score) : "—"}
           note={
             attempts.length > 1
               ? `${first.score.toFixed(1)} → ${latest.score.toFixed(1)}`
-              : "Needs a second attempt"
+              : "두 번째 응시가 필요해요"
           }
         />
       </div>
 
       {attempts.length < 2 ? (
         <p style={{ margin: "1rem 0 0", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-          Take another attempt and your score chart will appear here.
+          한 번 더 응시하면 여기에 점수 그래프가 나타나요.
         </p>
       ) : (
         <>
@@ -134,7 +134,7 @@ export function ProgressPanel({
               margin: "1.5rem 0 0.625rem",
             }}
           >
-            Each criterion across attempts · 0–5 · oldest first
+            항목별 점수 변화 · 0–5점 · 오래된 순
           </h3>
           <div className="criteria-grid">
             {CRITERIA.map((c) => (
@@ -232,7 +232,7 @@ function ScoreChart({ attempts }: { attempts: ProgressAttempt[] }) {
           marginBottom: "0.5rem",
         }}
       >
-        Overall score by date taken · 0–5
+        응시 날짜별 종합 점수 · 0–5점
       </figcaption>
 
       <div ref={wrapRef} style={{ position: "relative", width: "100%" }}>
@@ -241,7 +241,7 @@ function ScoreChart({ attempts }: { attempts: ProgressAttempt[] }) {
             width={W}
             height={H}
             role="img"
-            aria-label={`Overall score across ${attempts.length} attempts, from ${attempts[0].score.toFixed(1)} to ${attempts[last].score.toFixed(1)}`}
+            aria-label={`${attempts.length}회 응시의 종합 점수: ${attempts[0].score.toFixed(1)}점에서 ${attempts[last].score.toFixed(1)}점`}
             style={{ display: "block", touchAction: "pan-y" }}
             onPointerMove={(e) => setActive(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
             onPointerDown={(e) => setActive(nearest(e.clientX, e.currentTarget.getBoundingClientRect()))}
@@ -302,7 +302,7 @@ function ScoreChart({ attempts }: { attempts: ProgressAttempt[] }) {
                   r="12"
                   fill="transparent"
                   tabIndex={0}
-                  aria-label={`${formatLocal(p.at, DATE_TIME, isClient)}: score ${p.score.toFixed(1)}`}
+                  aria-label={`${formatLocal(p.at, DATE_TIME, isClient)}: ${p.score.toFixed(1)}점`}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
                 />
@@ -350,7 +350,7 @@ function ScoreChart({ attempts }: { attempts: ProgressAttempt[] }) {
               <strong className="mono" style={{ fontSize: "0.9375rem", color: "var(--text-primary)" }}>
                 {a.score.toFixed(1)}
               </strong>
-              <span style={{ color: "var(--text-muted)" }}>/ 5 overall</span>
+              <span style={{ color: "var(--text-muted)" }}>/ 5 종합</span>
             </div>
             {isOpicLevel(a.level) && (
               <div style={{ color: "var(--text-secondary)", marginTop: 2 }}>
@@ -360,7 +360,7 @@ function ScoreChart({ attempts }: { attempts: ProgressAttempt[] }) {
             <div style={{ color: "var(--text-muted)", marginTop: 2 }}>{formatLocal(a.at, DATE_TIME, isClient)}</div>
             {active! > 0 && (
               <div className="mono" style={{ color: "var(--text-secondary)", marginTop: 2 }}>
-                {signed(a.score - attempts[active! - 1].score)} vs previous
+                직전 대비 {signed(a.score - attempts[active! - 1].score)}
               </div>
             )}
           </div>
@@ -409,7 +409,7 @@ function CriterionTrend({
         </span>
       </div>
       <div className="mono" style={{ fontSize: "0.6875rem", color: "var(--text-muted)" }}>
-        {points.length > 1 ? `${signed(lastV - firstV)} since first` : "Not enough data"}
+        {points.length > 1 ? `첫 응시 대비 ${signed(lastV - firstV)}` : "데이터 부족"}
       </div>
       <div ref={wrapRef} style={{ marginTop: "0.35rem" }}>
         {width > 0 && points.length > 1 && (

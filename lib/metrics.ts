@@ -219,12 +219,12 @@ function round3(n: number) {
  * Advanced end of the scale. Used to annotate stat tiles.
  */
 export const METRIC_TARGETS = {
-  wpm: { label: "Speech rate", good: [110, 160] as [number, number], unit: "wpm" },
-  ttr: { label: "Lexical variety", good: [0.42, 1] as [number, number], unit: "TTR" },
-  fillerRate: { label: "Filler density", good: [0, 0.03] as [number, number], unit: "" },
-  avgAnswerSec: { label: "Answer length", good: [75, 150] as [number, number], unit: "s" },
+  wpm: { label: "말하기 속도", good: [110, 160] as [number, number], unit: "wpm" },
+  ttr: { label: "어휘 다양성", good: [0.42, 1] as [number, number], unit: "TTR" },
+  fillerRate: { label: "군말 비율", good: [0, 0.03] as [number, number], unit: "" },
+  avgAnswerSec: { label: "답변 길이", good: [75, 150] as [number, number], unit: "s" },
   avgWordsPerSentence: {
-    label: "Sentence complexity",
+    label: "문장 길이",
     good: [12, 26] as [number, number],
     unit: "words",
   },

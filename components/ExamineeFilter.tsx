@@ -22,7 +22,7 @@ export function ExamineeFilter({
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", maxWidth: 420 }}>
       <span style={{ fontSize: "0.75rem", fontWeight: 650, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-        Examinee
+        응시자
       </span>
       <select
         className="field-input"

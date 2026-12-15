@@ -11,7 +11,7 @@ import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Attempt history — OPIc Mock" };
+export const metadata = { title: "응시 기록 — OPIc Mock" };
 
 export default async function HistoryPage({
   searchParams,
@@ -21,10 +21,10 @@ export default async function HistoryPage({
   if (!process.env.DATABASE_URL) {
     return (
       <Shell>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 650, margin: "0 0 0.75rem" }}>History</h1>
+        <h1 style={{ fontSize: "1.5rem", fontWeight: 650, margin: "0 0 0.75rem" }}>응시 기록</h1>
         <p style={{ color: "var(--text-secondary)" }}>
-          No database is configured. Set <code>DATABASE_URL</code> and run{" "}
-          <code>npm run db:push</code> to start saving attempts.
+          데이터베이스가 설정되지 않았어요. <code>DATABASE_URL</code>을 설정하고{" "}
+          <code>npm run db:push</code>를 실행하면 응시 기록이 저장돼요.
         </p>
       </Shell>
     );
@@ -52,12 +52,12 @@ export default async function HistoryPage({
     const legacy = await prisma.examSession.count({ where: { userId: null } });
 
     options = [
-      { value: "all", label: "All examinees" },
+      { value: "all", label: "전체 응시자" },
       ...users.map((u) => ({
         value: u.id,
         label: `${u.name ? `${u.name} — ` : ""}${u.email} (${u._count.examSessions})`,
       })),
-      ...(legacy > 0 ? [{ value: "none", label: `No account — older attempts (${legacy})` }] : []),
+      ...(legacy > 0 ? [{ value: "none", label: `계정 없음 — 이전 응시 (${legacy})` }] : []),
     ];
 
     if (userParam === "none") {
@@ -168,22 +168,22 @@ export default async function HistoryPage({
       >
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 650, margin: "0 0 0.3rem" }}>
-            {isAdmin ? "All results" : "My results"}
+            {isAdmin ? "전체 결과" : "나의 결과"}
           </h1>
           <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9375rem" }}>
             {sessions.length === 0
               ? isAdmin
-                ? "No attempts match this filter."
-                : "No attempts saved yet."
-              : `${sessions.length} attempt${sessions.length === 1 ? "" : "s"} saved${
+                ? "이 조건에 맞는 응시가 없어요."
+                : "아직 저장된 응시가 없어요."
+              : `저장된 응시 ${sessions.length}회${
                   !showOwner && graded.length > 0 && best?.estimatedLevel
-                    ? ` · best so far ${best.estimatedLevel} (${LEVEL_NAMES[best.estimatedLevel as keyof typeof LEVEL_NAMES]})`
+                    ? ` · 지금까지 최고 등급 ${best.estimatedLevel} (${LEVEL_NAMES[best.estimatedLevel as keyof typeof LEVEL_NAMES]})`
                     : ""
                 }`}
           </p>
         </div>
         <Link href={examHref} className="btn btn-primary">
-          {mode === "ko" ? "New Korean-answer attempt" : "New attempt"}
+          {mode === "ko" ? "한국어 답변 시험 새로 보기" : "새로 응시하기"}
         </Link>
       </div>
 
@@ -195,7 +195,7 @@ export default async function HistoryPage({
             className="mode-tab"
             aria-current={mode === m ? "page" : undefined}
           >
-            {m === "en" ? "English exam" : "Korean-answer exam"}
+            {m === "en" ? "영어 시험" : "한국어 답변 시험"}
             <span className="mono" style={{ color: "var(--text-muted)", fontWeight: 500 }}>
               {countFor(m)}
             </span>
@@ -208,11 +208,11 @@ export default async function HistoryPage({
           <ExamineeFilter options={options} value={filter} mode={mode} />
           {showOwner ? (
             <p style={{ margin: "0.5rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-              Choose one examinee to see their progress chart. Each attempt opens its full report.
+              응시자 한 명을 선택하면 성장 그래프를 볼 수 있어요. 각 응시를 누르면 전체 성적표가 열려요.
             </p>
           ) : (
             <p style={{ margin: "0.5rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-              Showing {selectedLabel}
+              {selectedLabel} 표시 중
             </p>
           )}
         </div>
@@ -221,7 +221,7 @@ export default async function HistoryPage({
       {showTrend && (
         <ProgressPanel
           attempts={progress}
-          title={mode === "ko" ? "Your progress · Korean-answer exam" : "Your progress"}
+          title={mode === "ko" ? "나의 성장 기록 · 한국어 답변 시험" : "나의 성장 기록"}
         />
       )}
       {showTrend && <LevelTrend points={trendPoints} />}
@@ -230,11 +230,11 @@ export default async function HistoryPage({
         <div className="card" style={{ padding: "3rem 2rem", textAlign: "center" }}>
           <p style={{ margin: "0 0 1.25rem", color: "var(--text-secondary)" }}>
             {mode === "ko"
-              ? "Take the Korean-answer exam — English questions, answered in Korean — and your translated answers and scores will appear here."
-              : "Sit the exam once and your transcripts, scores, and level estimate will appear here."}
+              ? "한국어 답변 시험(영어 질문에 한국어로 답하기)을 보면 번역된 답변과 점수가 여기에 나타나요."
+              : "시험을 한 번 보면 답변 기록, 점수, 예상 등급이 여기에 나타나요."}
           </p>
           <Link href={examHref} className="btn btn-primary">
-            {mode === "ko" ? "Start the Korean-answer exam" : "Start the exam"}
+            {mode === "ko" ? "한국어 답변 시험 시작하기" : "시험 시작하기"}
           </Link>
         </div>
       ) : (
@@ -243,7 +243,7 @@ export default async function HistoryPage({
             <table className="attempts-table" style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  {["Attempt", "Level", "Overall", "Change", "Answered", "Time", ""].map((h, i) => (
+                  {["응시", "등급", "종합", "변화", "답변", "시간", ""].map((h, i) => (
                     <th
                       key={h || i}
                       style={{
@@ -266,7 +266,7 @@ export default async function HistoryPage({
               <tbody>
                 {sessions.map((s) => {
                   const level = isOpicLevel(s.estimatedLevel) ? s.estimatedLevel : null;
-                  const label = s.examinee || `attempt from ${s.createdAt.toISOString().slice(0, 10)}`;
+                  const label = s.examinee || `${s.createdAt.toISOString().slice(0, 10)} 응시`;
                   const change = changeById.get(s.id);
                   return (
                     <tr key={s.id} style={{ borderBottom: "1px solid var(--grid)" }}>
@@ -286,7 +286,7 @@ export default async function HistoryPage({
                           {s.examinee ? (
                             <LocalTime iso={s.createdAt.toISOString()} />
                           ) : (
-                            <span className="difficulty-note">Difficulty 6 of 6</span>
+                            <span className="difficulty-note">난이도 6 / 6</span>
                           )}
                         </div>
                         {showOwner && (
@@ -298,7 +298,7 @@ export default async function HistoryPage({
                               overflowWrap: "anywhere",
                             }}
                           >
-                            {s.user ? s.user.name || s.user.email : "No account"}
+                            {s.user ? s.user.name || s.user.email : "계정 없음"}
                             {s.user?.name ? (
                               <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>
                                 {" "}· {s.user.email}
@@ -331,7 +331,7 @@ export default async function HistoryPage({
                           </span>
                         ) : (
                           <span style={{ fontSize: "0.8125rem", color: "var(--serious)" }}>
-                            {s.status === "grading_failed" ? "Not graded" : "In progress"}
+                            {s.status === "grading_failed" ? "채점 안 됨" : "진행 중"}
                           </span>
                         )}
                       </td>
@@ -378,7 +378,7 @@ export default async function HistoryPage({
                           color: "var(--text-secondary)",
                         }}
                       >
-                        {Math.round(s.timeUsedSec / 60)}m
+                        {Math.round(s.timeUsedSec / 60)}분
                       </td>
 
                       <td
@@ -390,7 +390,7 @@ export default async function HistoryPage({
                           className="btn btn-ghost open-link"
                           style={{ padding: "0.25rem 0.5rem", fontSize: "0.75rem" }}
                         >
-                          Open
+                          열기
                         </Link>
                         <DeleteAttempt id={s.id} label={label} />
                       </td>
@@ -405,8 +405,8 @@ export default async function HistoryPage({
 
       {graded.length > 0 && (
         <p style={{ marginTop: "1.25rem", fontSize: "0.75rem", color: "var(--text-muted)" }}>
-          Levels run {OPIC_LEVELS[0]} through {OPIC_LEVELS[OPIC_LEVELS.length - 1]}. These are
-          estimates from a mock exam, not official OPIc results.
+          등급은 {OPIC_LEVELS[0]}부터 {OPIC_LEVELS[OPIC_LEVELS.length - 1]}까지예요. 모의고사로 추정한
+          등급이며, 공식 OPIc 결과가 아니에요.
         </p>
       )}
     </Shell>

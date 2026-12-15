@@ -15,7 +15,7 @@ import {
   scoreStatus,
 } from "@/lib/opic";
 import { METRIC_TARGETS, inBand, type SessionMetrics } from "@/lib/metrics";
-import { TYPE_LABEL, type QuestionType } from "@/lib/questions";
+import { TYPE_LABEL_KO, type QuestionType } from "@/lib/questions";
 import type { Correction } from "@/lib/types";
 
 export interface ResultsAnswer {
@@ -68,10 +68,10 @@ export interface ResultsSession {
 }
 
 const SCORE_WORD: Record<ReturnType<typeof scoreStatus>, string> = {
-  good: "Strong",
-  warning: "Adequate",
-  serious: "Developing",
-  critical: "Limited",
+  good: "우수",
+  warning: "보통",
+  serious: "향상 필요",
+  critical: "부족",
 };
 
 const STATUS_VAR: Record<ReturnType<typeof scoreStatus>, string> = {
@@ -98,7 +98,7 @@ export function ResultsView({ session }: { session: ResultsSession }) {
 
       {graded && session.summary && (
         <section className="card" style={{ padding: "1.5rem", marginTop: "1rem" }}>
-          <SectionLabel>Rater's summary</SectionLabel>
+          <SectionLabel>채점자 총평</SectionLabel>
           <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.7 }}>{session.summary}</p>
         </section>
       )}
@@ -116,8 +116,8 @@ export function ResultsView({ session }: { session: ResultsSession }) {
             marginTop: "1rem",
           }}
         >
-          <ListCard title="What held up" items={session.strengths} accent="var(--good)" />
-          <ListCard title="What limited the score" items={session.weaknesses} accent="var(--serious)" />
+          <ListCard title="잘한 점" items={session.strengths} accent="var(--good)" />
+          <ListCard title="점수를 낮춘 점" items={session.weaknesses} accent="var(--serious)" />
         </section>
       )}
 
@@ -138,14 +138,14 @@ export function ResultsView({ session }: { session: ResultsSession }) {
         }}
       >
         <Link href="/exam" className="btn btn-primary">
-          Take it again
+          다시 응시하기
         </Link>
         <Link href="/history" className="btn btn-secondary">
-          All attempts
+          전체 결과 보기
         </Link>
         {session.graderModel && (
           <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginLeft: "auto" }}>
-            Rated by {session.graderModel}
+            채점 모델: {session.graderModel}
           </span>
         )}
       </footer>
@@ -185,8 +185,8 @@ function Header({ session }: { session: ResultsSession }) {
           fontWeight: 650,
         }}
       >
-        Score report · Difficulty {session.difficulty} of 6
-        {session.answerLanguage === "ko" ? " · Answered in Korean" : ""}
+        성적표 · 난이도 {session.difficulty} / 6
+        {session.answerLanguage === "ko" ? " · 한국어 답변" : ""}
       </div>
       <h1
         style={{
@@ -196,16 +196,16 @@ function Header({ session }: { session: ResultsSession }) {
           margin: "0.25rem 0 0.4rem",
         }}
       >
-        {session.examinee || "OPIc mock exam"}
+        {session.examinee || "OPIc 모의고사"}
       </h1>
       <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>
         <LocalTime iso={session.createdAt} options={{ dateStyle: "long", timeStyle: "short" }} /> ·{" "}
-        {session.answers.filter((a) => !a.skipped).length} of {session.answers.length} answered ·{" "}
-        {used} min used of {Math.round(session.timeLimitSec / 60)}
+        {session.answers.length}문항 중 {session.answers.filter((a) => !a.skipped).length}문항 답변 ·{" "}
+        {Math.round(session.timeLimitSec / 60)}분 중 {used}분 사용
       </p>
       {session.owner !== undefined && (
         <p style={{ margin: "0.35rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-          Examinee account: {session.owner ?? "none (saved before accounts existed)"}
+          응시자 계정: {session.owner ?? "없음 (계정 기능 이전에 저장된 응시)"}
         </p>
       )}
     </div>
@@ -223,13 +223,13 @@ function GraderNotice({ message }: { message: string }) {
       }}
     >
       <p style={{ margin: "0 0 0.4rem", fontWeight: 650, fontSize: "0.9375rem" }}>
-        ⚠ The rubric evaluation did not run
+        ⚠ 채점이 진행되지 않았어요
       </p>
       <p style={{ margin: "0 0 0.5rem", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
         {message}
       </p>
       <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-        Your transcripts and the measured speech metrics below were saved and are complete.
+        답변 기록과 아래의 측정 지표는 모두 저장되어 있어요.
       </p>
     </div>
   );
@@ -251,7 +251,7 @@ function LevelHero({ session, level }: { session: ResultsSession; level: string 
         }}
       >
         <div style={{ minWidth: 180 }}>
-          <SectionLabel>Estimated level</SectionLabel>
+          <SectionLabel>예상 등급</SectionLabel>
           <div
             style={{
               fontSize: "4rem",
@@ -284,7 +284,7 @@ function LevelHero({ session, level }: { session: ResultsSession; level: string 
                 background: bandVarForLevel(level),
               }}
             />
-            {BAND_LABEL[band]} band
+            {BAND_LABEL[band]} 구간
           </div>
         </div>
 
@@ -312,7 +312,7 @@ function LevelHero({ session, level }: { session: ResultsSession; level: string 
                   color: "var(--text-muted)",
                 }}
               >
-                Overall
+                종합 점수
               </dt>
               <dd style={{ margin: "0.15rem 0 0", fontSize: "1.375rem", fontWeight: 600 }}>
                 {session.overallScore?.toFixed(1) ?? "—"}
@@ -331,7 +331,7 @@ function LevelHero({ session, level }: { session: ResultsSession; level: string 
                   color: "var(--text-muted)",
                 }}
               >
-                Confidence
+                판정 신뢰도
               </dt>
               <dd style={{ margin: "0.15rem 0 0", fontSize: "0.9375rem", lineHeight: 1.45 }}>
                 {session.confidence
@@ -350,7 +350,7 @@ function LevelHero({ session, level }: { session: ResultsSession; level: string 
 function LevelScale({ rank }: { rank: number }) {
   return (
     <div>
-      <div style={{ display: "flex", gap: 2 }} role="img" aria-label={`Level ${OPIC_LEVELS[rank]} of the nine-point scale`}>
+      <div style={{ display: "flex", gap: 2 }} role="img" aria-label={`9단계 중 ${OPIC_LEVELS[rank]} 등급`}>
         {OPIC_LEVELS.map((lv, i) => {
           const isCurrent = i === rank;
           const reached = i <= rank;
@@ -394,7 +394,7 @@ function RubricPanel({ session }: { session: ResultsSession }) {
 
   return (
     <section className="card" style={{ padding: "1.5rem", marginTop: "1rem" }}>
-      <SectionLabel>Rubric criteria · scored 0 to 5</SectionLabel>
+      <SectionLabel>평가 항목 · 0–5점</SectionLabel>
       <div style={{ display: "grid", gap: "1.125rem" }}>
         {RUBRIC.map((c) => (
           <Meter key={c.key} label={c.label} blurb={c.blurb} value={values[c.key]} />
@@ -423,7 +423,7 @@ function Meter({
       <div>
         <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem" }}>
           <span style={{ fontWeight: 550, fontSize: "0.9375rem" }}>{label}</span>
-          <span style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>Not scored</span>
+          <span style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>채점 안 됨</span>
         </div>
       </div>
     );
@@ -464,7 +464,7 @@ function Meter({
           overflow: "hidden",
         }}
         role="img"
-        aria-label={`${label}: ${value.toFixed(1)} out of 5 — ${SCORE_WORD[status]}`}
+        aria-label={`${label}: 5점 중 ${value.toFixed(1)}점 — ${SCORE_WORD[status]}`}
       >
         <div
           style={{
@@ -499,11 +499,11 @@ function KoreanNotice() {
         lineHeight: 1.6,
       }}
     >
-      <strong style={{ color: "var(--text-primary)" }}>Korean-answer exam.</strong> You answered in
-      Korean; each answer was translated into English and graded on what you said — detail,
-      organization, storytelling and argument. The level below estimates what these answers would
-      earn if said in English as translated. It does not measure your English. Each answer shows
-      your Korean and the English translation, which you can study as a model.
+      <strong style={{ color: "var(--text-primary)" }}>한국어 답변 시험이에요.</strong> 한국어로 답한
+      내용을 영어로 번역한 뒤, 말한 내용(세부 묘사, 구성, 이야기 전개, 논리)을 기준으로 채점했어요.
+      아래 등급은 이 답변을 번역된 영어 그대로 말했을 때 받을 수 있는 등급을 추정한 것으로, 영어
+      실력을 측정한 것은 아니에요. 각 답변에서 한국어 원문과 영어 번역을 볼 수 있으니 모범 답안처럼
+      공부해 보세요.
     </div>
   );
 }
@@ -513,7 +513,7 @@ function MetricsPanel({ metrics, translated = false }: { metrics: SessionMetrics
     {
       label: METRIC_TARGETS.wpm.label,
       value: metrics.avgWpm.toFixed(0),
-      unit: "wpm",
+      unit: "단어/분",
       band: METRIC_TARGETS.wpm.good,
       raw: metrics.avgWpm,
       target: "110–160",
@@ -529,31 +529,31 @@ function MetricsPanel({ metrics, translated = false }: { metrics: SessionMetrics
     {
       label: METRIC_TARGETS.fillerRate.label,
       value: `${(metrics.avgFillerRate * 100).toFixed(1)}%`,
-      unit: "of words",
+      unit: "(전체 단어 대비)",
       band: METRIC_TARGETS.fillerRate.good,
       raw: metrics.avgFillerRate,
-      target: "under 3%",
+      target: "3% 미만",
     },
     {
       label: METRIC_TARGETS.avgAnswerSec.label,
       value: `${metrics.avgAnswerSec}`,
-      unit: "sec avg",
+      unit: "초 (평균)",
       band: METRIC_TARGETS.avgAnswerSec.good,
       raw: metrics.avgAnswerSec,
-      target: "75–150s",
+      target: "75–150초",
     },
     {
       label: METRIC_TARGETS.avgWordsPerSentence.label,
       value: metrics.avgWordsPerSentence.toFixed(0),
-      unit: "words/sentence",
+      unit: "단어/문장",
       band: METRIC_TARGETS.avgWordsPerSentence.good,
       raw: metrics.avgWordsPerSentence,
       target: "12–26",
     },
     {
-      label: "Paragraph-length answers",
+      label: "문단 길이 답변",
       value: `${Math.round(metrics.paragraphLengthRate * 100)}%`,
-      unit: "of answers",
+      unit: "(전체 답변 대비)",
       band: [0.7, 1] as [number, number],
       raw: metrics.paragraphLengthRate,
       target: "70%+",
@@ -569,8 +569,8 @@ function MetricsPanel({ metrics, translated = false }: { metrics: SessionMetrics
     <section className="card" style={{ padding: "1.5rem", marginTop: "1rem" }}>
       <SectionLabel>
         {translated
-          ? "Measured on the English translation of your answers"
-          : "Measured speech · computed from your transcripts, not estimated"}
+          ? "영어 번역본을 기준으로 측정한 지표"
+          : "말하기 측정 지표 · 추정이 아니라 답변 기록에서 계산한 값"}
       </SectionLabel>
 
       <div
@@ -613,7 +613,7 @@ function MetricsPanel({ metrics, translated = false }: { metrics: SessionMetrics
                 }}
               >
                 <span aria-hidden>{ok ? "✓" : "·"}</span>
-                {ok ? "In the Advanced range" : `Target ${t.target}`}
+                {ok ? "Advanced 수준 범위" : `목표 ${t.target}`}
               </div>
             </div>
           );
@@ -629,11 +629,10 @@ function MetricsPanel({ metrics, translated = false }: { metrics: SessionMetrics
           color: "var(--text-muted)",
         }}
       >
-        {metrics.totalWords.toLocaleString()} {translated ? "translated " : ""}words across{" "}
-        {Math.round(metrics.totalSpeakingSec / 60)} minutes of speech, using{" "}
-        {metrics.distinctConnectives} distinct discourse connectives. These are rough indicators,
-        not the score — a fast, varied answer that misses the question still scores low on task
-        completion.
+        {Math.round(metrics.totalSpeakingSec / 60)}분 동안 {translated ? "번역된 " : ""}단어{" "}
+        {metrics.totalWords.toLocaleString()}개를 말했고, 서로 다른 연결어를 {metrics.distinctConnectives}개
+        사용했어요. 이 값들은 참고 지표일 뿐 점수가 아니에요. 빠르고 다양한 단어를 써도 질문에 맞게 답하지
+        않으면 과제 수행 점수는 낮아요.
       </p>
     </section>
   );
@@ -680,7 +679,7 @@ function AdviceCard({ items, level }: { items: string[]; level: string }) {
       className="card"
       style={{ padding: "1.5rem", marginTop: "1rem", borderColor: "var(--seq-250)" }}
     >
-      <SectionLabel>How to move past {level} — in priority order</SectionLabel>
+      <SectionLabel>{level} 다음 등급으로 가려면 — 중요한 순서대로</SectionLabel>
       <ol style={{ margin: 0, paddingLeft: 0, listStyle: "none", display: "grid", gap: "0.875rem" }}>
         {items.map((item, i) => (
           <li key={i} style={{ display: "flex", gap: "0.75rem" }}>
@@ -721,11 +720,11 @@ function AnswerBreakdown({ answers }: { answers: ResultsAnswer[] }) {
           margin: "0 0 0.4rem",
         }}
       >
-        Question-by-question
+        문항별 결과
       </h2>
       <p style={{ margin: "0 0 1.25rem", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-        Every prompt, what you actually said, and what a rater took from it. Open one to read the
-        transcript and corrections.
+        각 질문, 실제로 말한 내용, 채점자의 평가를 볼 수 있어요. 문항을 눌러 답변 기록과 교정 내용을
+        확인하세요.
       </p>
 
       <div style={{ display: "grid", gap: "0.625rem" }}>
@@ -777,9 +776,9 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
             {a.topic ?? "—"}
           </span>
           <span style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)" }}>
-            {TYPE_LABEL[a.questionType as QuestionType] ?? a.questionType} ·{" "}
-            {empty ? "no answer" : `${a.wordCount} words in ${a.durationSec}s`} · {a.playCount}/2
-            plays
+            {TYPE_LABEL_KO[a.questionType as QuestionType] ?? a.questionType} ·{" "}
+            {empty ? "답변 없음" : `${a.durationSec}초 동안 ${a.wordCount}단어`} · 질문 {a.playCount}/2회
+            재생
           </span>
         </span>
 
@@ -823,7 +822,7 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
           paddingTop: "1.125rem",
         }}
       >
-        <SectionLabel>The prompt</SectionLabel>
+        <SectionLabel>질문</SectionLabel>
         <p style={{ margin: "0 0 1.25rem", fontSize: "0.9375rem", lineHeight: 1.65 }}>
           {a.questionText}
         </p>
@@ -831,10 +830,10 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
         {a.originalTranscript != null && (
           <>
             <SectionLabel>
-              What you said in Korean{" "}
+              한국어로 말한 내용{" "}
               {a.transcriptSource !== "none" && (
                 <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>
-                  (transcribed by {a.transcriptSource === "whisper" ? "Whisper" : "the browser"})
+                  ({a.transcriptSource === "whisper" ? "Whisper" : "브라우저"} 음성 인식)
                 </span>
               )}
             </SectionLabel>
@@ -851,16 +850,16 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
                 color: a.originalTranscript.trim() ? "var(--text-primary)" : "var(--text-muted)",
               }}
             >
-              {a.originalTranscript.trim() || "Nothing was transcribed for this question."}
+              {a.originalTranscript.trim() || "이 문항에서는 인식된 내용이 없어요."}
             </blockquote>
           </>
         )}
 
         <SectionLabel>
-          {a.originalTranscript != null ? "English translation (what was graded)" : "What you said"}{" "}
+          {a.originalTranscript != null ? "영어 번역 (채점 대상)" : "내가 말한 내용"}{" "}
           {a.originalTranscript == null && a.transcriptSource !== "none" && (
             <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>
-              (transcribed by {a.transcriptSource === "whisper" ? "Whisper" : "the browser"})
+              ({a.transcriptSource === "whisper" ? "Whisper" : "브라우저"} 음성 인식)
             </span>
           )}
         </SectionLabel>
@@ -879,8 +878,8 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
           {!empty
             ? a.transcript
             : a.durationSec >= 3
-              ? `About ${a.durationSec} seconds of audio were recorded, but they could not be turned into text, so this answer was not graded.`
-              : "No speech was captured for this question."}
+              ? `약 ${a.durationSec}초의 음성이 녹음됐지만 글로 변환되지 않아 이 답변은 채점되지 않았어요.`
+              : "이 문항에서는 녹음된 말이 없어요."}
         </blockquote>
 
         {!empty && (
@@ -898,10 +897,10 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
               <span className="mono" style={{ fontWeight: 650 }}>
                 {a.wpm.toFixed(0)}
               </span>{" "}
-              wpm
+              단어/분
             </span>
             <span>
-              TTR{" "}
+              어휘 다양성(TTR){" "}
               <span className="mono" style={{ fontWeight: 650 }}>
                 {a.ttr.toFixed(2)}
               </span>
@@ -910,14 +909,14 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
               <span className="mono" style={{ fontWeight: 650 }}>
                 {(a.fillerRate * 100).toFixed(1)}%
               </span>{" "}
-              fillers and hedges
+              군말 비율
             </span>
           </div>
         )}
 
         {a.feedback && (
           <>
-            <SectionLabel>Rater's note</SectionLabel>
+            <SectionLabel>채점자 코멘트</SectionLabel>
             <p style={{ margin: "0 0 1.25rem", fontSize: "0.9375rem", lineHeight: 1.7 }}>
               {a.feedback}
             </p>
@@ -926,7 +925,7 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
 
         {a.corrections.length > 0 && (
           <>
-            <SectionLabel>Corrections</SectionLabel>
+            <SectionLabel>교정</SectionLabel>
             <div style={{ display: "grid", gap: "0.75rem" }}>
               {a.corrections.map((c, i) => (
                 <div

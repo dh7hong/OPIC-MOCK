@@ -38,6 +38,20 @@ export const TYPE_LABEL: Record<QuestionType, string> = {
   hypothetical: "Hypothetical situation",
 };
 
+/** Korean names of the question types, for the score report. */
+export const TYPE_LABEL_KO: Record<QuestionType, string> = {
+  "self-intro": "자기소개",
+  description: "묘사",
+  habit: "습관 · 과정",
+  "past-experience": "과거 경험",
+  comparison: "과거와 현재 비교",
+  "roleplay-ask": "롤플레이 — 질문하기",
+  "roleplay-problem": "롤플레이 — 요청하기",
+  "roleplay-alternative": "롤플레이 — 대안 제시",
+  "abstract-issue": "사회적 이슈 · 의견",
+  hypothetical: "가정 상황",
+};
+
 /** Seconds of speech the item is designed to elicit. Guidance, not a cutoff. */
 export const TYPE_TARGET_SEC: Record<QuestionType, number> = {
   "self-intro": 60,

@@ -51,7 +51,7 @@ export function LevelTrend({ points }: { points: Point[] }) {
           marginBottom: "0.5rem",
         }}
       >
-        Estimated level across attempts · oldest first
+        응시별 예상 등급 · 오래된 순
       </figcaption>
 
       <div ref={wrapRef} style={{ width: "100%" }}>
@@ -61,7 +61,7 @@ export function LevelTrend({ points }: { points: Point[] }) {
           height={H}
           style={{ display: "block" }}
           role="img"
-          aria-label={`Level across ${points.length} attempts, ending at ${last.level}`}
+          aria-label={`${points.length}회 응시의 등급 변화, 최근 등급 ${last.level}`}
         >
           {gridRanks.map((r) => (
             <g key={r}>
