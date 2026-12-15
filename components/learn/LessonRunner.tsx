@@ -324,13 +324,30 @@ export function LessonRunner({
           {bySection.A.some((i) => i.kind === "repeat") && (
             <Block
               title="Build a sentence"
-              ko="문장 확장 — 문장이 점점 길어져요. 듣고 따라 말한 뒤, 마지막 문장에서 한 가지를 바꿔 말하세요"
+              ko="문장 확장 — 두 단계로 연습해요: ① 세 문장을 그대로 따라 말하기 → ② 마지막 문장을 한 가지 바꿔 내 이야기로 말하기"
             >
-              <ol className="learn-items">
-                {bySection.A.filter((i) => i.kind === "repeat" || i.kind === "extend").map((it, i) => (
-                  <ItemCard key={it.id} item={it} {...shared} label={it.kind === "extend" ? "★" : String(i + 1)} />
-                ))}
-              </ol>
+              <div className="learn-group">
+                <h3>1단계 · 그대로 따라 말하기</h3>
+                <p className="learn-instruction">
+                  문장을 듣고 바꾸지 말고 똑같이 따라 말하세요. 아래로 갈수록 문장에 단어가 조금씩 붙어서 길어져요.
+                </p>
+                <ol className="learn-items">
+                  {bySection.A.filter((i) => i.kind === "repeat").map((it, i) => (
+                    <ItemCard key={it.id} item={it} {...shared} label={`따라 말하기 ${i + 1}`} />
+                  ))}
+                </ol>
+              </div>
+              {bySection.A.filter((i) => i.kind === "extend").map((it) => (
+                <div key={it.id} className="learn-group">
+                  <h3>2단계 · 한 가지 바꿔 말하기</h3>
+                  <p className="learn-instruction">
+                    이제 마지막 문장을 내 이야기로 바꿔요. 장소, 시간, 음료, 사람, 활동 중 하나 이상을 바꿔서 말하세요.
+                  </p>
+                  <ol className="learn-items">
+                    <ItemCard item={it} {...shared} label="바꿔 말하기" />
+                  </ol>
+                </div>
+              ))}
             </Block>
           )}
           <SectionNext onNext={() => go("B")} label="B · Translate" />
@@ -850,9 +867,6 @@ function Prompt({
         <span className="learn-model">
           <SpeakButton text={item.prompt} compact label={item.prompt} />
           <strong lang="en">{item.prompt}</strong>
-        </span>
-        <span className="learn-instruction learn-extend-tip">
-          한 가지를 바꿔 말해 보세요 — 장소, 시간, 음료, 사람, 활동 등을 바꿔 내 이야기로 만들어 보세요.
         </span>
       </span>
     );

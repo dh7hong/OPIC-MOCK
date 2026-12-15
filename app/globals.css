@@ -869,10 +869,6 @@ a.learn-lesson:hover {
   font-weight: 600;
   color: var(--text-secondary);
 }
-.learn-extend-tip {
-  display: block;
-  margin-top: 0.35rem;
-}
 .learn-said {
   margin-left: 0.5rem;
   font-weight: 400;
