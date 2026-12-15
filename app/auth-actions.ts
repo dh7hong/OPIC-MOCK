@@ -11,7 +11,6 @@ import {
   hashPassword,
   normalizeEmail,
   safeEqual,
-  safeNext,
   startSession,
   verifyPassword,
 } from "@/lib/auth";
@@ -66,7 +65,6 @@ export async function login(_prev: AuthFormState, form: FormData): Promise<AuthF
 
   const email = normalizeEmail(String(form.get("email") ?? ""));
   const password = String(form.get("password") ?? "");
-  const next = safeNext(form.get("next"));
 
   if (!email || !password) {
     return { error: "Enter your email and password.", email };
@@ -107,7 +105,8 @@ export async function login(_prev: AuthFormState, form: FormData): Promise<AuthF
 
   failures.delete(`e:${email}`);
   await startSession(user.id);
-  redirect(next);
+  // Every sign-in and sign-up lands on the home page.
+  redirect("/");
 }
 
 export async function signup(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
@@ -117,7 +116,6 @@ export async function signup(_prev: AuthFormState, form: FormData): Promise<Auth
   const email = normalizeEmail(String(form.get("email") ?? ""));
   const password = String(form.get("password") ?? "");
   const confirm = String(form.get("confirm") ?? "");
-  const next = safeNext(form.get("next"), "/exam");
 
   const fieldErrors: NonNullable<AuthFormState>["fieldErrors"] = {};
   if (!name) fieldErrors.name = "Enter your name.";
@@ -150,7 +148,8 @@ export async function signup(_prev: AuthFormState, form: FormData): Promise<Auth
   }
 
   await startSession(userId);
-  redirect(next);
+  // Every sign-in and sign-up lands on the home page.
+  redirect("/");
 }
 
 export async function logout(): Promise<void> {

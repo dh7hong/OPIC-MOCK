@@ -13,6 +13,6 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   const destination = safeNext(next);
-  if (await getCurrentUser()) redirect(destination);
+  if (await getCurrentUser()) redirect("/");
   return <AuthForm mode="login" next={destination} />;
 }
