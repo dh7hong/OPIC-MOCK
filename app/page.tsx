@@ -69,6 +69,9 @@ export default async function Home() {
               <Link href="/exam/korean" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
                 Answer in Korean
               </Link>
+              <Link href="/learn" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
+                Beginner course
+              </Link>
               <Link href="/history" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
                 {user.role === "admin" ? "View all results" : "View my results"}
               </Link>
@@ -136,6 +139,10 @@ export default async function Home() {
           {
             title: "Optional: answer in Korean",
             body: "A separate practice exam with the same English questions, answered in Korean. Your answers are translated into English and graded on what you said, with the translation shown as a model to study.",
+          },
+          {
+            title: "New to English? Start with the beginner course",
+            body: "A 36-lesson course for complete beginners, with Korean explanations: sentence patterns, speaking drills, listening, OPIc-style answers, and common mistakes, each answer checked as you speak. Sign up to open it.",
           },
           {
             title: "Every sitting saved, privately",

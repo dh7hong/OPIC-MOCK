@@ -1,0 +1,896 @@
+"use client";
+
+import Link from "next/link";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+
+import { useRecorder } from "@/components/useRecorder";
+import { SpeakButton } from "@/components/learn/SpeakButton";
+import { getDevice, type DeviceInfo } from "@/lib/device";
+import type { CheckResult, ItemProgress, Mark, PublicItem, Reveal } from "@/lib/learn/types";
+
+// ---------------------------------------------------------------------------
+// Props
+// ---------------------------------------------------------------------------
+
+export interface LessonView {
+  number: number;
+  grammarNote: string;
+  board: { pattern: string; ko: string; en: string }[];
+  build: string[];
+  homework: string[];
+}
+
+type SectionKey = "A" | "B" | "C" | "D" | "E";
+
+const SECTIONS: { key: SectionKey; label: string; ko: string }[] = [
+  { key: "A", label: "Patterns", ko: "문장 패턴" },
+  { key: "B", label: "Translate", ko: "순간 영작" },
+  { key: "C", label: "Listen & talk", ko: "듣기·회화" },
+  { key: "D", label: "OPIc answer", ko: "오픽 답변" },
+  { key: "E", label: "Fix mistakes", ko: "교정·숙제" },
+];
+
+function sectionOf(item: PublicItem): SectionKey {
+  if (item.id.startsWith("R")) return "A";
+  return item.id[0] as SectionKey;
+}
+
+const DONE: ReadonlySet<string> = new Set(["independent", "hint"]);
+
+// ---------------------------------------------------------------------------
+// One shared microphone for the whole lesson
+// ---------------------------------------------------------------------------
+
+type Lang = "en" | "ko";
+const TRANSCRIBE_TIMEOUT_MS = 20_000;
+
+interface Voice {
+  /** The item currently recording or being transcribed. */
+  activeId: string | null;
+  recording: boolean;
+  transcribing: boolean;
+  elapsedSec: number;
+  level: number;
+  liveText: string;
+  error: string | null;
+  begin: (id: string, lang: Lang) => Promise<void>;
+  finish: () => Promise<string>;
+}
+
+const VoiceContext = createContext<Voice | null>(null);
+
+function useVoiceController(): Voice {
+  const [device, setDevice] = useState<DeviceInfo>({ ios: false, android: false, mobile: false });
+  const [whisper, setWhisper] = useState<boolean | null>(null);
+  useEffect(() => {
+    setDevice(getDevice());
+    fetch("/api/transcribe")
+      .then((r) => (r.ok ? r.json() : { available: false }))
+      .then((d: { available?: boolean }) => setWhisper(Boolean(d.available)))
+      .catch(() => setWhisper(false));
+  }, []);
+
+  // The recorder reads its options when recognition starts, so a getter lets
+  // one recorder switch between English answers and Korean meanings.
+  const langRef = useRef<Lang>("en");
+  const options = useMemo(
+    () => ({
+      liveTranscription: !device.mobile || whisper === false,
+      holdStream: !device.ios,
+      get lang() {
+        return langRef.current === "ko" ? "ko-KR" : "en-US";
+      },
+    }),
+    [device, whisper],
+  );
+  const recorder = useRecorder(options);
+
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const begin = useCallback(
+    async (id: string, lang: Lang) => {
+      setError(null);
+      langRef.current = lang;
+      setActiveId(id);
+      try {
+        await recorder.start();
+      } catch (e) {
+        setActiveId(null);
+        setError(
+          e instanceof Error && e.message
+            ? e.message
+            : "The microphone could not be opened. Allow microphone access, or type your answer.",
+        );
+      }
+    },
+    [recorder],
+  );
+
+  const finish = useCallback(async (): Promise<string> => {
+    const result = await recorder.stop();
+    let text = result.transcript;
+    if (whisper && result.blob && result.blob.size > 0) {
+      setTranscribing(true);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TRANSCRIBE_TIMEOUT_MS);
+      try {
+        const type = result.blob.type;
+        const ext = type.includes("mp4") || type.includes("aac") ? "mp4" : type.includes("ogg") ? "ogg" : "webm";
+        const fd = new FormData();
+        fd.append("audio", result.blob, `answer.${ext}`);
+        fd.append("language", langRef.current);
+        const res = await fetch("/api/transcribe", { method: "POST", body: fd, signal: controller.signal });
+        const data = (await res.json()) as { text?: string };
+        if (data.text?.trim()) text = data.text.trim();
+      } catch {
+        /* keep the browser's own transcript */
+      } finally {
+        clearTimeout(timer);
+        setTranscribing(false);
+      }
+    }
+    setActiveId(null);
+    return text.trim();
+  }, [recorder, whisper]);
+
+  return {
+    activeId,
+    recording: recorder.phase === "recording",
+    transcribing,
+    elapsedSec: recorder.elapsedSec,
+    level: recorder.level,
+    liveText: `${recorder.finalText} ${recorder.interim}`.trim(),
+    error: error ?? recorder.error,
+    begin,
+    finish,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Talking to the server
+// ---------------------------------------------------------------------------
+
+async function post<T>(body: Record<string, unknown>): Promise<T> {
+  const res = await fetch("/api/learn", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (res.status === 401) {
+    window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+    throw new Error("Signed out.");
+  }
+  if (!res.ok) throw new Error(data.error ?? `Request failed (error ${res.status}).`);
+  return data;
+}
+
+// ---------------------------------------------------------------------------
+// The lesson
+// ---------------------------------------------------------------------------
+
+export function LessonRunner({
+  lesson,
+  items,
+  initialProgress,
+  next,
+}: {
+  lesson: LessonView;
+  items: PublicItem[];
+  initialProgress: ItemProgress[];
+  next: { number: number; title: string } | null;
+}) {
+  const voice = useVoiceController();
+  const [section, setSection] = useState<SectionKey>("A");
+  const [progress, setProgress] = useState<Record<string, ItemProgress>>(() =>
+    Object.fromEntries(initialProgress.map((p) => [p.itemId, p])),
+  );
+
+  // Open the tab from the address bar (#B), and keep it there for reloads.
+  useEffect(() => {
+    const h = window.location.hash.slice(1).toUpperCase();
+    if (SECTIONS.some((s) => s.key === h)) setSection(h as SectionKey);
+  }, []);
+  const go = (key: SectionKey) => {
+    setSection(key);
+    history.replaceState(null, "", `#${key}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const record = useCallback((itemId: string, mark: Mark | "done", answer: string) => {
+    setProgress((prev) => {
+      const old = prev[itemId];
+      const rank = (m?: string) => (m === "independent" ? 2 : m === "hint" ? 1 : m === "retry" ? 0 : -1);
+      const best = old && rank(old.mark) > rank(mark) ? old.mark : mark;
+      return { ...prev, [itemId]: { itemId, mark: best, attempts: (old?.attempts ?? 0) + 1, lastAnswer: answer } };
+    });
+  }, []);
+
+  const bySection = useMemo(() => {
+    const map: Record<SectionKey, PublicItem[]> = { A: [], B: [], C: [], D: [], E: [] };
+    for (const it of items) map[sectionOf(it)].push(it);
+    return map;
+  }, [items]);
+
+  const counts = (key: SectionKey) => {
+    const core = bySection[key].filter((i) => !i.extra);
+    return { done: core.filter((i) => DONE.has(progress[i.id]?.mark ?? "")).length, total: core.length };
+  };
+
+  const shared = { lesson: lesson.number, progress, onResult: record };
+
+  return (
+    <VoiceContext.Provider value={voice}>
+      <nav className="learn-tabs" aria-label="Lesson sections">
+        {SECTIONS.map((s) => {
+          const c = counts(s.key);
+          return (
+            <button
+              key={s.key}
+              type="button"
+              className={`learn-tab${section === s.key ? " learn-tab-active" : ""}`}
+              aria-current={section === s.key ? "step" : undefined}
+              onClick={() => go(s.key)}
+            >
+              <span className="learn-tab-key">{s.key}</span>
+              <span className="learn-tab-label">
+                {s.label}
+                <small>{s.ko}</small>
+              </span>
+              <span className="learn-tab-count">
+                {c.done}/{c.total}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {voice.error && (
+        <p className="learn-alert" role="alert">
+          {voice.error}
+        </p>
+      )}
+
+      {section === "A" && (
+        <div className="learn-stack">
+          {bySection.A.some((i) => i.id.startsWith("R")) && (
+            <Block title="Review" ko="복습 — 지난 시간 문장을 영어로 말해 보세요">
+              <ItemList items={bySection.A.filter((i) => i.id.startsWith("R"))} {...shared} />
+            </Block>
+          )}
+
+          <Block title="Patterns" ko="예문을 듣고 두 번 따라 말하세요">
+            {lesson.grammarNote && <p className="learn-note">{lesson.grammarNote}</p>}
+            <div className="learn-table-wrap">
+              <table className="learn-table">
+                <thead>
+                  <tr>
+                    <th>Pattern</th>
+                    <th>뜻</th>
+                    <th>Model sentence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lesson.board.map((row) => (
+                    <tr key={row.en}>
+                      <td className="learn-pattern">{row.pattern}</td>
+                      <td>{row.ko}</td>
+                      <td>
+                        <span className="learn-model">
+                          <SpeakButton text={row.en} compact label={row.en} />
+                          {row.en}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Block>
+
+          <Block title="Change the sentence" ko="문장 바꾸기 — 한국어를 보고 영어로 말하세요">
+            <ItemList items={bySection.A.filter((i) => !i.id.startsWith("R"))} {...shared} />
+          </Block>
+
+          {lesson.build.length > 0 && (
+            <Block title="Build a sentence" ko="문장 확장 — 따라 말한 뒤 마지막 문장에서 한 가지를 바꿔 말하세요">
+              <ol className="learn-build">
+                {lesson.build.map((s) => (
+                  <li key={s}>
+                    <SpeakButton text={s} compact label={s} />
+                    {s}
+                  </li>
+                ))}
+              </ol>
+            </Block>
+          )}
+          <SectionNext onNext={() => go("B")} label="B · Translate" />
+        </div>
+      )}
+
+      {section === "B" && (
+        <div className="learn-stack">
+          <Block title="Oral translation" ko="순간 영작 — 쓰지 말고 먼저 말로 해 보세요. 5–15초 안에 답해 보세요">
+            <Tally items={bySection.B} progress={progress} />
+            <ItemList items={bySection.B} {...shared} extraLabel="추가 연습 B11–B30" />
+          </Block>
+          <SectionNext onNext={() => go("C")} label="C · Listen & talk" />
+        </div>
+      )}
+
+      {section === "C" && (
+        <div className="learn-stack">
+          <Block title="Listening" ko="듣기 — 영어 문장을 듣고 한국어로 뜻을 말하세요. 그다음 영어로 두 번 따라 말하세요">
+            <ItemList items={bySection.C.filter((i) => i.kind === "listen")} {...shared} />
+          </Block>
+          <Block title="Conversation" ko="회화 — 질문을 듣고 본인 이야기로 완전한 문장을 말하세요. 잘 안 들리면 질문 보기를 누르세요">
+            <ItemList items={bySection.C.filter((i) => i.kind === "converse")} {...shared} extraLabel="추가 질문" />
+          </Block>
+          <SectionNext onNext={() => go("D")} label="D · OPIc answer" />
+        </div>
+      )}
+
+      {section === "D" && (
+        <div className="learn-stack">
+          {groupSpeaking(bySection.D).map((group, i) => (
+            <SpeakingQuestion key={group.id} id={group.id} steps={group.steps} optional={i > 0} {...shared} />
+          ))}
+          <SectionNext onNext={() => go("E")} label="E · Fix mistakes" />
+        </div>
+      )}
+
+      {section === "E" && (
+        <div className="learn-stack">
+          <Block title="Fix mistakes" ko="틀린 문장 고치기 — 어디가 틀렸는지 생각하고 바른 문장을 말하세요">
+            <ItemList items={bySection.E} {...shared} extraLabel="추가 연습 E04–E08" />
+          </Block>
+          <Homework lesson={lesson.number} lines={lesson.homework} progress={progress} onToggle={record} />
+          <div className="learn-finish">
+            <Link href="/learn" className="btn btn-secondary">
+              Course map
+            </Link>
+            {next && (
+              <Link href={`/learn/${next.number}`} className="btn btn-primary">
+                Next: Lesson {next.number} — {next.title}
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+    </VoiceContext.Provider>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Layout pieces
+// ---------------------------------------------------------------------------
+
+function Block({ title, ko, children }: { title: string; ko: string; children: React.ReactNode }) {
+  return (
+    <section className="card learn-block">
+      <h2>{title}</h2>
+      <p className="learn-instruction">{ko}</p>
+      {children}
+    </section>
+  );
+}
+
+function SectionNext({ onNext, label }: { onNext: () => void; label: string }) {
+  return (
+    <div className="learn-finish">
+      <button type="button" className="btn btn-primary" onClick={onNext}>
+        Next: {label} →
+      </button>
+    </div>
+  );
+}
+
+function Tally({ items, progress }: { items: PublicItem[]; progress: Record<string, ItemProgress> }) {
+  const core = items.filter((i) => !i.extra);
+  const n = (m: string) => core.filter((i) => progress[i.id]?.mark === m).length;
+  return (
+    <p className="learn-tally">
+      <span>혼자 답함 {n("independent")}</span>
+      <span>힌트 {n("hint")}</span>
+      <span>다시 연습 {n("retry")}</span>
+      <span style={{ color: "var(--text-muted)" }}>of {core.length} core</span>
+    </p>
+  );
+}
+
+interface Shared {
+  lesson: number;
+  progress: Record<string, ItemProgress>;
+  onResult: (itemId: string, mark: Mark, answer: string) => void;
+}
+
+function ItemList({ items, extraLabel, ...shared }: Shared & { items: PublicItem[]; extraLabel?: string }) {
+  const core = items.filter((i) => !i.extra);
+  const extra = items.filter((i) => i.extra);
+  const [showExtra, setShowExtra] = useState(() => extra.some((i) => shared.progress[i.id]));
+  return (
+    <>
+      <ol className="learn-items">
+        {core.map((it) => (
+          <ItemCard key={it.id} item={it} {...shared} />
+        ))}
+      </ol>
+      {extra.length > 0 &&
+        (showExtra ? (
+          <>
+            <p className="learn-extra-label">{extraLabel ?? "추가 연습"}</p>
+            <ol className="learn-items">
+              {extra.map((it) => (
+                <ItemCard key={it.id} item={it} {...shared} />
+              ))}
+            </ol>
+          </>
+        ) : (
+          <button type="button" className="btn btn-secondary" onClick={() => setShowExtra(true)}>
+            {extraLabel ?? "추가 연습"} ({extra.length})
+          </button>
+        ))}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// One exercise
+// ---------------------------------------------------------------------------
+
+type Outcome = (CheckResult & { revealed?: false }) | { revealed: true; reveal: Reveal; mark: Mark };
+
+const MARK_LABEL: Record<string, string> = {
+  independent: "혼자 ✓",
+  hint: "힌트 ✓",
+  retry: "다시 연습",
+};
+
+function ItemCard({
+  item,
+  lesson,
+  progress,
+  onResult,
+  label,
+  hidePrompt,
+  multiline,
+  before,
+}: Shared & {
+  item: PublicItem;
+  /** Replaces the item id in the header (speaking steps). */
+  label?: string;
+  /** Speaking steps show the question once, above all three tries. */
+  hidePrompt?: boolean;
+  multiline?: boolean;
+  /** Shown above the answer box, e.g. the student's keywords. */
+  before?: React.ReactNode;
+}) {
+  const voice = useContext(VoiceContext)!;
+  const [text, setText] = useState("");
+  const [mode, setMode] = useState<"text" | "voice">("text");
+  const [usedHint, setUsedHint] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [showQuestion, setShowQuestion] = useState(false);
+
+  const lang: Lang = item.kind === "listen" ? "ko" : "en";
+  const mine = voice.activeId === item.id;
+  const otherBusy = voice.activeId !== null && !mine;
+  const saved = progress[item.id];
+
+  const check = async (answer: string, how: "text" | "voice") => {
+    if (!answer.trim()) {
+      setError(how === "voice" ? "말한 내용이 인식되지 않았어요. 마이크 가까이에서 다시 말하거나 입력해 주세요." : "답을 입력해 주세요.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await post<CheckResult>({
+        action: "check",
+        lesson,
+        itemId: item.id,
+        answer,
+        mode: how,
+        usedHint,
+      });
+      setOutcome(r);
+      onResult(item.id, r.mark, answer);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not check the answer.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleVoice = async () => {
+    if (mine && voice.recording) {
+      const said = await voice.finish();
+      setText(said);
+      setMode("voice");
+      await check(said, "voice");
+    } else {
+      setError(null);
+      await voice.begin(item.id, lang);
+    }
+  };
+
+  const askHint = async () => {
+    try {
+      const r = await post<{ hint: string }>({ action: "hint", lesson, itemId: item.id });
+      setHint(r.hint);
+      setUsedHint(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not get a hint.");
+    }
+  };
+
+  const giveUp = async () => {
+    try {
+      const r = await post<{ reveal: Reveal; mark: Mark }>({ action: "reveal", lesson, itemId: item.id });
+      setOutcome({ revealed: true, reveal: r.reveal, mark: r.mark });
+      onResult(item.id, "retry", "");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not show the answer.");
+    }
+  };
+
+  const again = () => {
+    setOutcome(null);
+    setText("");
+    setHint(null);
+    setError(null);
+    // Having seen the answer, a right answer now counts as helped.
+    setUsedHint(true);
+  };
+
+  const answerLabel =
+    item.kind === "speak" ? "모범 답변" : item.kind === "converse" ? "예시 답변" : item.kind === "listen" ? "뜻" : "정답";
+
+  return (
+    <li className={`learn-item${outcome ? ` learn-item-${outcome.revealed ? "revealed" : outcome.verdict}` : ""}`}>
+      <div className="learn-item-head">
+        <span className="learn-id">{label ?? item.id}</span>
+        {!hidePrompt && <Prompt item={item} showQuestion={showQuestion} setShowQuestion={setShowQuestion} />}
+        {saved && saved.mark !== "done" && (
+          <span className={`learn-mark learn-mark-${saved.mark}`}>{MARK_LABEL[saved.mark]}</span>
+        )}
+      </div>
+
+      {before}
+
+      {!outcome && (
+        <div className="learn-answer">
+          {multiline ? (
+            <textarea
+              value={text}
+              rows={3}
+              placeholder="Say your answer, or type it here"
+              onChange={(e) => {
+                setText(e.target.value);
+                setMode("text");
+              }}
+              disabled={busy || mine}
+            />
+          ) : (
+            <input
+              type="text"
+              value={text}
+              lang={lang}
+              autoComplete="off"
+              placeholder={item.kind === "listen" ? "한국어 뜻을 말하거나 적어 보세요" : "Say it, or type it in English"}
+              onChange={(e) => {
+                setText(e.target.value);
+                setMode("text");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) void check(text, mode);
+              }}
+              disabled={busy || mine}
+            />
+          )}
+          <div className="learn-actions">
+            <button
+              type="button"
+              className={`btn ${mine && voice.recording ? "btn-danger" : "btn-primary"}`}
+              onClick={toggleVoice}
+              disabled={busy || otherBusy || (mine && voice.transcribing)}
+            >
+              {mine && voice.transcribing
+                ? "Listening back…"
+                : mine && voice.recording
+                  ? `■ Done (${voice.elapsedSec}s)`
+                  : item.kind === "listen"
+                    ? "🎤 뜻 말하기"
+                    : "🎤 Speak"}
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => check(text, mode)} disabled={busy || mine || !text.trim()}>
+              {busy ? "Checking…" : "Check"}
+            </button>
+            {item.kind !== "speak" && !hint && (
+              <button type="button" className="btn btn-ghost" onClick={askHint} disabled={busy}>
+                Hint
+              </button>
+            )}
+            <button type="button" className="btn btn-ghost" onClick={giveUp} disabled={busy || mine}>
+              Show answer
+            </button>
+          </div>
+          {mine && voice.recording && (
+            <p className="learn-live" aria-live="polite">
+              <span className="learn-level" style={{ transform: `scaleX(${Math.max(0.05, voice.level)})` }} />
+              {voice.liveText || "Listening… 말해 보세요"}
+            </p>
+          )}
+          {hint && <p className="learn-hint">Hint · 힌트: {hint}</p>}
+        </div>
+      )}
+
+      {error && <p className="learn-alert" role="alert">{error}</p>}
+
+      {outcome && (
+        <div className="learn-result">
+          {!outcome.revealed && (
+            <>
+              <p className="learn-verdict">
+                {outcome.verdict === "correct" ? "✓ 맞았어요" : outcome.verdict === "close" ? "거의 맞았어요" : "다시 해 봐요"}
+                {text && <span className="learn-said">“{text}”</span>}
+              </p>
+              {outcome.feedback && <p>{outcome.feedback}</p>}
+              {outcome.corrected && (
+                <p>
+                  고친 문장: <strong lang={lang}>{outcome.corrected}</strong>
+                </p>
+              )}
+            </>
+          )}
+          <p className="learn-key">
+            <span>{answerLabel}</span>
+            {item.kind === "listen" ? (
+              <>
+                <span className="learn-model">
+                  <SpeakButton text={outcome.reveal.note ?? ""} compact label="Listen again" />
+                  <strong>{outcome.reveal.note}</strong>
+                </span>
+                <span>{outcome.reveal.answer}</span>
+              </>
+            ) : (
+              <span className="learn-model">
+                <SpeakButton text={outcome.reveal.answer} compact label="Listen" />
+                <strong>{outcome.reveal.answer}</strong>
+              </span>
+            )}
+          </p>
+          {item.kind === "fix" && outcome.reveal.note && <p className="learn-note">{outcome.reveal.note}</p>}
+          {item.kind === "listen" ? (
+            <p className="learn-instruction">영어 문장을 두 번 따라 말해 보세요.</p>
+          ) : item.kind === "speak" || item.kind === "converse" ? (
+            <p className="learn-instruction">예문을 외우지 말고 본인 이야기로 바꿔 말해 보세요.</p>
+          ) : outcome.revealed || (!outcome.revealed && outcome.verdict !== "correct") ? (
+            <p className="learn-instruction">정답을 듣고 두 번 따라 말한 뒤, 혼자 다시 말해 보세요.</p>
+          ) : null}
+          <div className="learn-actions">
+            <button type="button" className="btn btn-secondary" onClick={again}>
+              Try again
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Prompt({
+  item,
+  showQuestion,
+  setShowQuestion,
+}: {
+  item: PublicItem;
+  showQuestion: boolean;
+  setShowQuestion: (v: boolean) => void;
+}) {
+  if (item.kind === "listen") {
+    return (
+      <span className="learn-prompt learn-prompt-row">
+        <SpeakButton text={item.audio ?? ""} label="Listen" />
+        <SpeakButton text={item.audio ?? ""} label="Slowly" slow />
+      </span>
+    );
+  }
+  if (item.kind === "converse") {
+    return (
+      <span className="learn-prompt learn-prompt-row">
+        <SpeakButton text={item.prompt} label="Question" />
+        {showQuestion ? (
+          <span lang="en">{item.prompt}</span>
+        ) : (
+          <button type="button" className="btn btn-ghost learn-show" onClick={() => setShowQuestion(true)}>
+            질문 보기
+          </button>
+        )}
+      </span>
+    );
+  }
+  if (item.kind === "fix") {
+    return (
+      <span className="learn-prompt learn-prompt-row">
+        <SpeakButton text={item.prompt} compact label={item.prompt} />
+        <span lang="en" className="learn-wrong">
+          {item.prompt}
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span className="learn-prompt" lang="ko">
+      {item.prompt}
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Section D: first try, with keywords, without notes
+// ---------------------------------------------------------------------------
+
+function groupSpeaking(items: PublicItem[]) {
+  const groups: { id: string; steps: PublicItem[] }[] = [];
+  for (const it of items) {
+    const id = it.id.split(":")[0];
+    const g = groups.find((x) => x.id === id) ?? (groups.push({ id, steps: [] }), groups[groups.length - 1]);
+    g.steps.push(it);
+  }
+  return groups;
+}
+
+const STEP_INFO: Record<string, { label: string; ko: string }> = {
+  first: { label: "1 · First try", ko: "아는 만큼 말해 보세요. 모범 답변은 답한 뒤에 볼 수 있어요." },
+  keywords: { label: "2 · With keywords", ko: "모범 답변을 참고해 핵심 단어 세 개를 고르고, 그 단어를 보며 다시 말하세요." },
+  nonotes: { label: "3 · Without notes", ko: "메모 없이 다시 말하세요. 20–30초부터 시작해 보세요." },
+};
+
+function SpeakingQuestion({
+  id,
+  steps,
+  optional,
+  ...shared
+}: Shared & { id: string; steps: PublicItem[]; optional: boolean }) {
+  const question = steps[0]?.prompt ?? "";
+  const storageKey = `opic-learn-keywords-${shared.lesson}-${id}`;
+  const [keywords, setKeywords] = useState<string[]>(["", "", ""]);
+  const [showText, setShowText] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+      if (Array.isArray(saved)) setKeywords([0, 1, 2].map((i) => String(saved[i] ?? "")));
+    } catch {
+      /* ignore */
+    }
+  }, [storageKey]);
+
+  const setKeyword = (i: number, v: string) => {
+    const next = keywords.map((k, j) => (j === i ? v : k));
+    setKeywords(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+
+  // Each try opens once the one before it has been attempted.
+  const tried = (step: PublicItem) => Boolean(shared.progress[step.id]);
+  const visible = steps.filter((_, i) => i === 0 || tried(steps[i - 1]));
+
+  return (
+    <section className="card learn-block">
+      <h2>
+        {id} · Speaking question{optional ? " (extra)" : ""}
+      </h2>
+      <p className="learn-instruction">질문을 듣고 아는 만큼 영어로 말하세요. 예문을 외우지 말고 본인 이야기로 답하세요.</p>
+      <p className="learn-prompt-row" style={{ margin: "0 0 1rem" }}>
+        <SpeakButton text={question} label="Play question" />
+        {showText ? (
+          <strong lang="en">{question}</strong>
+        ) : (
+          <button type="button" className="btn btn-ghost learn-show" onClick={() => setShowText(true)}>
+            질문 보기
+          </button>
+        )}
+      </p>
+      <ol className="learn-items">
+        {visible.map((step) => {
+          const key = step.id.split(":")[1];
+          const info = STEP_INFO[key];
+          return (
+            <ItemCard
+              key={step.id}
+              item={step}
+              label={info.label}
+              hidePrompt
+              multiline
+              {...shared}
+              before={
+                <>
+                  <p className="learn-instruction" style={{ margin: "0.25rem 0 0.5rem" }}>
+                    {info.ko}
+                  </p>
+                  {key === "keywords" && (
+                    <div className="learn-keywords">
+                      {keywords.map((k, i) => (
+                        <input
+                          key={i}
+                          type="text"
+                          value={k}
+                          placeholder={`Keyword ${i + 1}`}
+                          aria-label={`Keyword ${i + 1}`}
+                          onChange={(e) => setKeyword(i, e.target.value)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </>
+              }
+            />
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Homework
+// ---------------------------------------------------------------------------
+
+function Homework({
+  lesson,
+  lines,
+  progress,
+  onToggle,
+}: {
+  lesson: number;
+  lines: string[];
+  progress: Record<string, ItemProgress>;
+  onToggle: (itemId: string, mark: Mark | "done", answer: string) => void;
+}) {
+  const [done, setDone] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(lines.map((_, i) => [`HW${i + 1}`, progress[`HW${i + 1}`]?.mark === "done"])),
+  );
+  const [error, setError] = useState<string | null>(null);
+
+  const toggle = async (id: string, value: boolean) => {
+    setDone((d) => ({ ...d, [id]: value }));
+    try {
+      await post({ action: "homework", lesson, itemId: id, done: value });
+      if (value) onToggle(id, "done", "");
+    } catch (e) {
+      setDone((d) => ({ ...d, [id]: !value }));
+      setError(e instanceof Error ? e.message : "Could not save.");
+    }
+  };
+
+  if (lines.length === 0) return null;
+  return (
+    <Block title="Homework" ko="숙제 — 다음 수업 전에 해 보세요">
+      <ul className="learn-homework">
+        {lines.map((line, i) => {
+          const id = `HW${i + 1}`;
+          return (
+            <li key={id}>
+              <label>
+                <input type="checkbox" checked={done[id] ?? false} onChange={(e) => toggle(id, e.target.checked)} />
+                <span>{line}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {error && <p className="learn-alert">{error}</p>}
+    </Block>
+  );
+}

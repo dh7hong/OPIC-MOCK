@@ -1,0 +1,406 @@
+{
+  "number": 3,
+  "week": 1,
+  "title": "Questions and self-introduction",
+  "titleKo": "기초 질문과 자기소개",
+  "objective": "Recognize WH questions and ask simple questions independently.",
+  "objectiveKo": "의문사를 듣고 필요한 정보를 답한다.",
+  "grammarNote": "what/where/when/who/why/how를 구별합니다. be 질문은 be + 주어, 일반동사 질문은 do/does + 주어 + 동사원형입니다.",
+  "review": [
+    {
+      "ko": "저는 매일 커피를 마셔요.",
+      "en": "I drink coffee every day."
+    },
+    {
+      "ko": "저는 아침에 아침을 먹어요.",
+      "en": "I eat breakfast in the morning."
+    },
+    {
+      "ko": "저는 저녁에 커피를 마시지 않아요.",
+      "en": "I don't drink coffee in the evening."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "What is [...]?",
+      "ko": "이름이 무엇인가요?",
+      "en": "What is your name?"
+    },
+    {
+      "pattern": "Where do you [...]?",
+      "ko": "어디에서 사나요?",
+      "en": "Where do you live?"
+    },
+    {
+      "pattern": "When do you [...]?",
+      "ko": "언제 일어나나요?",
+      "en": "When do you wake up?"
+    },
+    {
+      "pattern": "Why do you [...]?",
+      "ko": "왜 커피를 좋아하나요?",
+      "en": "Why do you like coffee?"
+    },
+    {
+      "pattern": "I like it because [...].",
+      "ko": "저는 재미있기 때문에 좋아해요.",
+      "en": "I like it because it's fun."
+    }
+  ],
+  "build": [
+    "I live in Seoul.",
+    "I live in Seoul with my family.",
+    "I live in Seoul with my family, and I study English at night."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "직업이 무엇인가요?",
+      "en": "What is your job?"
+    },
+    {
+      "id": "A02",
+      "ko": "취미가 무엇인가요?",
+      "en": "What is your hobby?"
+    },
+    {
+      "id": "A03",
+      "ko": "어디에서 공부하나요?",
+      "en": "Where do you study?"
+    },
+    {
+      "id": "A04",
+      "ko": "어디에서 운동하나요?",
+      "en": "Where do you exercise?"
+    },
+    {
+      "id": "A05",
+      "ko": "언제 운동하나요?",
+      "en": "When do you exercise?"
+    },
+    {
+      "id": "A06",
+      "ko": "언제 일하나요?",
+      "en": "When do you work?"
+    },
+    {
+      "id": "A07",
+      "ko": "왜 운동하나요?",
+      "en": "Why do you exercise?"
+    },
+    {
+      "id": "A08",
+      "ko": "왜 음악을 듣나요?",
+      "en": "Why do you listen to music?"
+    },
+    {
+      "id": "A09",
+      "ko": "저는 맛있기 때문에 좋아해요.",
+      "en": "I like it because it's delicious."
+    },
+    {
+      "id": "A10",
+      "ko": "저는 편리하기 때문에 좋아해요.",
+      "en": "I like it because it's convenient."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "이름이 무엇인가요?",
+      "en": "What is your name?"
+    },
+    {
+      "id": "B02",
+      "ko": "어디에서 사나요?",
+      "en": "Where do you live?"
+    },
+    {
+      "id": "B03",
+      "ko": "언제 일어나나요?",
+      "en": "When do you wake up?"
+    },
+    {
+      "id": "B04",
+      "ko": "왜 커피를 좋아하나요?",
+      "en": "Why do you like coffee?"
+    },
+    {
+      "id": "B05",
+      "ko": "저는 재미있기 때문에 좋아해요.",
+      "en": "I like it because it's fun."
+    },
+    {
+      "id": "B06",
+      "ko": "가장 좋아하는 음식이 무엇인가요?",
+      "en": "What is your favorite food?"
+    },
+    {
+      "id": "B07",
+      "ko": "어디에서 일하나요?",
+      "en": "Where do you work?"
+    },
+    {
+      "id": "B08",
+      "ko": "언제 자나요?",
+      "en": "When do you go to bed?"
+    },
+    {
+      "id": "B09",
+      "ko": "왜 영어를 공부하나요?",
+      "en": "Why do you study English?"
+    },
+    {
+      "id": "B10",
+      "ko": "저는 편안하기 때문에 좋아해요.",
+      "en": "I like it because it's relaxing."
+    },
+    {
+      "id": "B11",
+      "ko": "직업이 무엇인가요?",
+      "en": "What is your job?"
+    },
+    {
+      "id": "B12",
+      "ko": "어디에서 공부하나요?",
+      "en": "Where do you study?"
+    },
+    {
+      "id": "B13",
+      "ko": "언제 운동하나요?",
+      "en": "When do you exercise?"
+    },
+    {
+      "id": "B14",
+      "ko": "왜 운동하나요?",
+      "en": "Why do you exercise?"
+    },
+    {
+      "id": "B15",
+      "ko": "저는 맛있기 때문에 좋아해요.",
+      "en": "I like it because it's delicious."
+    },
+    {
+      "id": "B16",
+      "ko": "취미가 무엇인가요?",
+      "en": "What is your hobby?"
+    },
+    {
+      "id": "B17",
+      "ko": "어디에서 운동하나요?",
+      "en": "Where do you exercise?"
+    },
+    {
+      "id": "B18",
+      "ko": "언제 일하나요?",
+      "en": "When do you work?"
+    },
+    {
+      "id": "B19",
+      "ko": "왜 음악을 듣나요?",
+      "en": "Why do you listen to music?"
+    },
+    {
+      "id": "B20",
+      "ko": "저는 편리하기 때문에 좋아해요.",
+      "en": "I like it because it's convenient."
+    },
+    {
+      "id": "B21",
+      "ko": "가장 좋아하는 색이 무엇인가요?",
+      "en": "What is your favorite color?"
+    },
+    {
+      "id": "B22",
+      "ko": "어디에서 쇼핑하나요?",
+      "en": "Where do you shop?"
+    },
+    {
+      "id": "B23",
+      "ko": "언제 영어를 공부하나요?",
+      "en": "When do you study English?"
+    },
+    {
+      "id": "B24",
+      "ko": "왜 요리하나요?",
+      "en": "Why do you cook?"
+    },
+    {
+      "id": "B25",
+      "ko": "저는 쉽기 때문에 좋아해요.",
+      "en": "I like it because it's easy."
+    },
+    {
+      "id": "B26",
+      "ko": "전화번호가 무엇인가요?",
+      "en": "What is your phone number?"
+    },
+    {
+      "id": "B27",
+      "ko": "어디에서 점심을 먹나요?",
+      "en": "Where do you eat lunch?"
+    },
+    {
+      "id": "B28",
+      "ko": "언제 저녁을 먹나요?",
+      "en": "When do you eat dinner?"
+    },
+    {
+      "id": "B29",
+      "ko": "왜 일찍 일어나나요?",
+      "en": "Why do you wake up early?"
+    },
+    {
+      "id": "B30",
+      "ko": "저는 유용하기 때문에 좋아해요.",
+      "en": "I like it because it's useful."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "What is your phone number?",
+      "ko": "전화번호가 무엇인가요?"
+    },
+    {
+      "id": "C02",
+      "en": "Where do you eat lunch?",
+      "ko": "어디에서 점심을 먹나요?"
+    },
+    {
+      "id": "C03",
+      "en": "When do you eat dinner?",
+      "ko": "언제 저녁을 먹나요?"
+    },
+    {
+      "id": "C04",
+      "en": "Why do you wake up early?",
+      "ko": "왜 일찍 일어나나요?"
+    },
+    {
+      "id": "C05",
+      "en": "I like it because it's useful.",
+      "ko": "저는 유용하기 때문에 좋아해요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "Ask me my name.",
+      "example": "What is your name?"
+    },
+    {
+      "id": "C07",
+      "question": "Ask me my favorite food.",
+      "example": "What is your favorite food?"
+    },
+    {
+      "id": "C08",
+      "question": "Ask where I live.",
+      "example": "Where do you live?"
+    },
+    {
+      "id": "C09",
+      "question": "Ask where I work.",
+      "example": "Where do you work?"
+    },
+    {
+      "id": "C10",
+      "question": "Ask when I wake up.",
+      "example": "When do you wake up?"
+    },
+    {
+      "id": "C11",
+      "question": "Ask when I go to bed.",
+      "example": "When do you go to bed?"
+    },
+    {
+      "id": "C12",
+      "question": "Ask why I like coffee.",
+      "example": "Why do you like coffee?"
+    },
+    {
+      "id": "C13",
+      "question": "Ask why I study English.",
+      "example": "Why do you study English?"
+    },
+    {
+      "id": "C14",
+      "question": "Why do you like your hobby?",
+      "example": "I like it because it's fun."
+    },
+    {
+      "id": "C15",
+      "question": "Why do you like this café?",
+      "example": "I like it because it's relaxing."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Please introduce yourself and tell me what you enjoy.",
+      "model": "Hi, my name is Jisoo. I live in Incheon. I am a student. I like music because it's relaxing. I study English at night."
+    },
+    {
+      "id": "D02",
+      "question": "Why are you learning English?",
+      "model": "I want to learn English because it's useful. I want to travel. I study English at home every day."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "Where you live?",
+      "correct": "Where do you live?",
+      "explanation": "일반동사 의문문에 do를 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "What is your hobby is?",
+      "correct": "What is your hobby?",
+      "explanation": "be동사를 두 번 쓰지 않아요."
+    },
+    {
+      "id": "E03",
+      "wrong": "What you like?",
+      "correct": "What do you like?",
+      "explanation": "일반동사 질문에는 do가 필요해요."
+    },
+    {
+      "id": "E04",
+      "wrong": "Do you tired?",
+      "correct": "Are you tired?",
+      "explanation": "형용사 상태를 묻는 질문에는 be동사를 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "Where are you work?",
+      "correct": "Where do you work?",
+      "explanation": "work는 일반동사이므로 do를 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "What does she likes?",
+      "correct": "What does she like?",
+      "explanation": "does 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "How often you exercise?",
+      "correct": "How often do you exercise?",
+      "explanation": "빈도를 묻는 일반동사 질문에도 do가 필요해요."
+    },
+    {
+      "id": "E08",
+      "wrong": "Who you live with?",
+      "correct": "Who do you live with?",
+      "explanation": "일반동사 질문에는 do를 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

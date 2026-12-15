@@ -79,6 +79,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <span className="nav-user hide-narrow" title={user.email}>
                   {user.role === "admin" ? "Admin" : user.name || user.email}
                 </span>
+                <Link href="/learn" className="nav-link">
+                  Learn
+                </Link>
                 <Link href="/history" className="nav-link">
                   {user.role === "admin" ? "All results" : "My results"}
                 </Link>

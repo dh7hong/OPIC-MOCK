@@ -17,3 +17,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# Curriculum source documents (the importer reads them; they are not committed)
+/curriculum*.docx

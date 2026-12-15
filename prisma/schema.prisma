@@ -22,6 +22,7 @@ model User {
   sessions        AuthSession[]
   examSessions    ExamSession[]
   issuedQuestions IssuedQuestion[]
+  learnProgress   LearnProgress[]
 }
 
 /// Every question a user has been given, recorded when the set is prepared
@@ -158,4 +159,31 @@ model Answer {
 
   @@unique([sessionId, index])
   @@index([sessionId])
+}
+
+/// Beginner course: where a student stands on one exercise of one lesson.
+/// One row per user, lesson and item; each attempt updates it.
+model LearnProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lesson Int
+  /// Exercise id from the workbook, e.g. "B07", "D01:nonotes", or "HW2" for homework.
+  itemId String
+
+  /// independent | hint | retry, from the latest attempt; "done" for homework.
+  mark     String
+  /// The best mark ever reached, so a later slip does not undo progress.
+  bestMark String
+  attempts Int    @default(0)
+
+  lastAnswer   String  @default("")
+  lastVerdict  String?
+  lastFeedback String?
+
+  @@unique([userId, lesson, itemId])
+  @@index([userId, lesson])
 }

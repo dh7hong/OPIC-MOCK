@@ -1,0 +1,90 @@
+/**
+ * The beginner course. Lesson data is generated from the curriculum's Word
+ * editions by scripts/import-curriculum.py into lib/learn/data.
+ */
+
+/** Everything in one lesson, answers included. Server only: see content.ts. */
+export interface Lesson {
+  number: number;
+  week: number;
+  title: string;
+  titleKo: string;
+  objective: string;
+  objectiveKo: string;
+  /** The teacher's Korean grammar explanation for the board. */
+  grammarNote: string;
+  /** Last lesson's sentences, said again at the start. */
+  review: { ko: string; en: string }[];
+  board: { pattern: string; ko: string; en: string }[];
+  /** One sentence grown in three steps. */
+  build: string[];
+  a: { id: string; ko: string; en: string }[];
+  b: { id: string; ko: string; en: string }[];
+  listening: { id: string; en: string; ko: string }[];
+  conversation: { id: string; question: string; example: string }[];
+  speaking: { id: string; question: string; model: string }[];
+  mistakes: { id: string; wrong: string; correct: string; explanation: string }[];
+  homework: string[];
+}
+
+export interface CourseWeek {
+  week: number;
+  lessons: { number: number; title: string; available: boolean }[];
+}
+
+/**
+ * The kinds of exercise, and what the student is asked to produce:
+ *  translate   Korean prompt -> English sentence (A, B, and the review)
+ *  listen      English heard  -> its Korean meaning (C01-C05)
+ *  converse    English question -> a true English answer about themselves (C06-C15)
+ *  speak       OPIc question  -> a short spoken answer (D)
+ *  fix         wrong sentence -> the corrected sentence (E)
+ */
+export type ItemKind = "translate" | "listen" | "converse" | "speak" | "fix";
+
+/**
+ * One exercise as the browser sees it: the prompt only. The answer, model and
+ * explanation stay on the server until the student has tried the item.
+ */
+export interface PublicItem {
+  /** Unique within the lesson, e.g. "A03", "B12", "C02", "D01:nonotes". */
+  id: string;
+  kind: ItemKind;
+  /** Korean prompt (translate), wrong sentence (fix), or question (converse, speak). */
+  prompt: string;
+  /** For listen: the English sentence, which the browser reads aloud. Shown only after answering. */
+  audio?: string;
+  /** Extension exercise rather than core. */
+  extra?: boolean;
+}
+
+/** What the server reveals after an attempt. */
+export interface Reveal {
+  /** The expected answer, example response, or model answer. */
+  answer: string;
+  /** listen: the sentence heard. fix: the Korean explanation. */
+  note?: string;
+}
+
+/** independent = right with no help; hint = right after a hint; retry = wrong or revealed. */
+export type Mark = "independent" | "hint" | "retry";
+
+export type Verdict = "correct" | "close" | "incorrect";
+
+export interface CheckResult {
+  verdict: Verdict;
+  /** Short Korean feedback for a beginner. Empty for an exact match. */
+  feedback: string;
+  /** The student's own sentence, corrected, when it had an error. */
+  corrected?: string;
+  reveal: Reveal;
+  mark: Mark;
+}
+
+/** One saved row of progress, as sent to the lesson page. */
+export interface ItemProgress {
+  itemId: string;
+  mark: Mark | "done";
+  attempts: number;
+  lastAnswer: string;
+}
