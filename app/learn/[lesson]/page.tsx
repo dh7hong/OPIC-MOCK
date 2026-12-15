@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { LessonRunner } from "@/components/learn/LessonRunner";
 import { requireUser } from "@/lib/auth";
 import { COURSE, getLesson, publicItems } from "@/lib/learn/content";
+import { LESSON_NOTES } from "@/lib/learn/notes";
 import { lessonProgress } from "@/lib/learn/progress";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +60,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           build: lesson.build,
           homework: lesson.homework,
           ...(lesson.mock ? { mockName: lesson.mock.name } : {}),
+          ...(LESSON_NOTES[lesson.number] ? { notes: LESSON_NOTES[lesson.number] } : {}),
         }}
         items={publicItems(lesson)}
         initialProgress={progress}

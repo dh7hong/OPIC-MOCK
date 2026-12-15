@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRecorder } from "@/components/useRecorder";
 import { SpeakButton } from "@/components/learn/SpeakButton";
 import { getDevice, type DeviceInfo } from "@/lib/device";
+import type { LessonNotes } from "@/lib/learn/notes";
 import type { CheckResult, ItemProgress, Mark, PublicItem, Reveal } from "@/lib/learn/types";
 
 // ---------------------------------------------------------------------------
@@ -20,6 +21,8 @@ export interface LessonView {
   homework: string[];
   /** Lessons that open with a mock exam: its title. */
   mockName?: string;
+  /** Hand-written notes tying the lesson goal to the board (lib/learn/notes.ts). */
+  notes?: LessonNotes;
 }
 
 type SectionKey = "M" | "A" | "B" | "C" | "D" | "E";
@@ -289,32 +292,30 @@ export function LessonRunner({
           )}
 
           <Block title="Patterns" ko="예문을 듣고 두 번 따라 말하세요">
-            {lesson.grammarNote && <p className="learn-note">{lesson.grammarNote}</p>}
-            <div className="learn-table-wrap">
-              <table className="learn-table">
-                <thead>
-                  <tr>
-                    <th>Pattern</th>
-                    <th>뜻</th>
-                    <th>Model sentence</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lesson.board.map((row) => (
-                    <tr key={row.en}>
-                      <td className="learn-pattern">{row.pattern}</td>
-                      <td>{row.ko}</td>
-                      <td>
-                        <span className="learn-model">
-                          <SpeakButton text={row.en} compact label={row.en} />
-                          {row.en}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {lesson.notes ? (
+              <>
+                <p className="learn-note">{lesson.notes.intro}</p>
+                {lesson.notes.groups.map((g) => (
+                  <div key={g.title} className="learn-group">
+                    <h3>{g.title}</h3>
+                    <p className="learn-instruction">{g.note}</p>
+                    <PatternTable rows={g.rows.map((i) => lesson.board[i]).filter(Boolean)} />
+                    {g.avoid && (
+                      <p className="learn-avoid">
+                        <span className="learn-wrong" lang="en">✗ {g.avoid.wrong}</span>
+                        <span aria-hidden="true">→</span>
+                        <strong lang="en">✓ {g.avoid.right}</strong>
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </>
+            ) : (
+              <>
+                {lesson.grammarNote && <p className="learn-note">{lesson.grammarNote}</p>}
+                <PatternTable rows={lesson.board} />
+              </>
+            )}
           </Block>
 
           <Block title="Change the sentence" ko="문장 바꾸기 — 한국어를 보고 영어로 말하세요">
@@ -401,6 +402,38 @@ function Block({ title, ko, children }: { title: string; ko: string; children: R
       <p className="learn-instruction">{ko}</p>
       {children}
     </section>
+  );
+}
+
+function PatternTable({ rows }: { rows: LessonView["board"] }) {
+  return (
+    <div className="learn-table-wrap">
+      <table className="learn-table">
+        <thead>
+          <tr>
+            <th>뜻</th>
+            <th>영어 문장</th>
+            <th>패턴</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.en}>
+              <td>{row.ko}</td>
+              <td>
+                <span className="learn-model">
+                  <SpeakButton text={row.en} compact label={row.en} />
+                  <strong lang="en">{row.en}</strong>
+                </span>
+              </td>
+              <td className="learn-pattern" lang="en">
+                {row.pattern}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
