@@ -1,0 +1,406 @@
+{
+  "number": 23,
+  "week": 8,
+  "title": "Past versus present",
+  "titleKo": "과거와 현재 비교",
+  "objective": "Use used to, now, compared to the past and has become.",
+  "objectiveKo": "과거 습관과 현재의 변화를 설명한다.",
+  "grammarNote": "used to + 원형은 과거 습관, nowadays/these days는 현재를 표현합니다. become의 현재완료는 과거부터 현재까지의 변화를 설명합니다.",
+  "review": [
+    {
+      "ko": "이 카페는 저 카페보다 저렴해요.",
+      "en": "This café is cheaper than that one."
+    },
+    {
+      "ko": "지하철은 버스보다 빨라요.",
+      "en": "The subway is faster than the bus."
+    },
+    {
+      "ko": "저는 헬스장 운동보다 홈트레이닝을 더 좋아해요.",
+      "en": "I prefer working out at home to going to the gym."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I used to [...].",
+      "ko": "예전에는 저는 게임을 했어요.",
+      "en": "I used to play games."
+    },
+    {
+      "pattern": "These days, I [...].",
+      "ko": "요즘 저는 운동해요.",
+      "en": "These days, I exercise."
+    },
+    {
+      "pattern": "In the past, I didn't have [...].",
+      "ko": "예전에는 스마트폰이 없었어요.",
+      "en": "In the past, I didn't have a smartphone."
+    },
+    {
+      "pattern": "Now I can [...].",
+      "ko": "이제는 언제든지 음악을 들을 수 있어요.",
+      "en": "Now I can listen to music anytime."
+    },
+    {
+      "pattern": "[...] has become more convenient.",
+      "ko": "쇼핑이 더 편리해졌어요.",
+      "en": "Shopping has become more convenient."
+    }
+  ],
+  "build": [
+    "I used to read books.",
+    "I used to read paper books, but now I read e-books.",
+    "Reading has become more convenient because I can use my phone."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "예전에는 저는 버스를 탔어요.",
+      "en": "I used to take the bus."
+    },
+    {
+      "id": "A02",
+      "ko": "예전에는 저는 집에서 공부했어요.",
+      "en": "I used to study at home."
+    },
+    {
+      "id": "A03",
+      "ko": "요즘 저는 지하철을 타요.",
+      "en": "These days, I take the subway."
+    },
+    {
+      "id": "A04",
+      "ko": "요즘 저는 온라인으로 공부해요.",
+      "en": "These days, I study online."
+    },
+    {
+      "id": "A05",
+      "ko": "예전에는 노트북이 없었어요.",
+      "en": "In the past, I didn't have a laptop."
+    },
+    {
+      "id": "A06",
+      "ko": "예전에는 인터넷이 없었어요.",
+      "en": "In the past, I didn't have internet access."
+    },
+    {
+      "id": "A07",
+      "ko": "이제는 쉽게 연락할 수 있어요.",
+      "en": "Now I can contact people easily."
+    },
+    {
+      "id": "A08",
+      "ko": "이제는 집에서 일할 수 있어요.",
+      "en": "Now I can work from home."
+    },
+    {
+      "id": "A09",
+      "ko": "음악 듣기가 더 편리해졌어요.",
+      "en": "Listening to music has become more convenient."
+    },
+    {
+      "id": "A10",
+      "ko": "은행 업무가 더 편리해졌어요.",
+      "en": "Banking has become more convenient."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "예전에는 저는 게임을 했어요.",
+      "en": "I used to play games."
+    },
+    {
+      "id": "B02",
+      "ko": "요즘 저는 운동해요.",
+      "en": "These days, I exercise."
+    },
+    {
+      "id": "B03",
+      "ko": "예전에는 스마트폰이 없었어요.",
+      "en": "In the past, I didn't have a smartphone."
+    },
+    {
+      "id": "B04",
+      "ko": "이제는 언제든지 음악을 들을 수 있어요.",
+      "en": "Now I can listen to music anytime."
+    },
+    {
+      "id": "B05",
+      "ko": "쇼핑이 더 편리해졌어요.",
+      "en": "Shopping has become more convenient."
+    },
+    {
+      "id": "B06",
+      "ko": "예전에는 저는 CD로 음악을 들었어요.",
+      "en": "I used to listen to music on CDs."
+    },
+    {
+      "id": "B07",
+      "ko": "요즘 저는 휴대폰으로 음악을 들어요.",
+      "en": "These days, I listen to music on my phone."
+    },
+    {
+      "id": "B08",
+      "ko": "예전에는 자동차가 없었어요.",
+      "en": "In the past, I didn't have a car."
+    },
+    {
+      "id": "B09",
+      "ko": "이제는 온라인으로 공부할 수 있어요.",
+      "en": "Now I can study online."
+    },
+    {
+      "id": "B10",
+      "ko": "교통이 더 편리해졌어요.",
+      "en": "Transportation has become more convenient."
+    },
+    {
+      "id": "B11",
+      "ko": "예전에는 저는 버스를 탔어요.",
+      "en": "I used to take the bus."
+    },
+    {
+      "id": "B12",
+      "ko": "요즘 저는 지하철을 타요.",
+      "en": "These days, I take the subway."
+    },
+    {
+      "id": "B13",
+      "ko": "예전에는 노트북이 없었어요.",
+      "en": "In the past, I didn't have a laptop."
+    },
+    {
+      "id": "B14",
+      "ko": "이제는 쉽게 연락할 수 있어요.",
+      "en": "Now I can contact people easily."
+    },
+    {
+      "id": "B15",
+      "ko": "음악 듣기가 더 편리해졌어요.",
+      "en": "Listening to music has become more convenient."
+    },
+    {
+      "id": "B16",
+      "ko": "예전에는 저는 집에서 공부했어요.",
+      "en": "I used to study at home."
+    },
+    {
+      "id": "B17",
+      "ko": "요즘 저는 온라인으로 공부해요.",
+      "en": "These days, I study online."
+    },
+    {
+      "id": "B18",
+      "ko": "예전에는 인터넷이 없었어요.",
+      "en": "In the past, I didn't have internet access."
+    },
+    {
+      "id": "B19",
+      "ko": "이제는 집에서 일할 수 있어요.",
+      "en": "Now I can work from home."
+    },
+    {
+      "id": "B20",
+      "ko": "은행 업무가 더 편리해졌어요.",
+      "en": "Banking has become more convenient."
+    },
+    {
+      "id": "B21",
+      "ko": "예전에는 저는 늦게 잤어요.",
+      "en": "I used to go to bed late."
+    },
+    {
+      "id": "B22",
+      "ko": "요즘 저는 일찍 자요.",
+      "en": "These days, I go to bed early."
+    },
+    {
+      "id": "B23",
+      "ko": "예전에는 시간이 많이 없었어요.",
+      "en": "In the past, I didn't have much time."
+    },
+    {
+      "id": "B24",
+      "ko": "이제는 휴대폰으로 결제할 수 있어요.",
+      "en": "Now I can pay with my phone."
+    },
+    {
+      "id": "B25",
+      "ko": "공부가 더 편리해졌어요.",
+      "en": "Studying has become more convenient."
+    },
+    {
+      "id": "B26",
+      "ko": "예전에는 저는 친구에게 편지를 썼어요.",
+      "en": "I used to write letters to friends."
+    },
+    {
+      "id": "B27",
+      "ko": "요즘 저는 메시지를 보내요.",
+      "en": "These days, I send messages."
+    },
+    {
+      "id": "B28",
+      "ko": "예전에는 운동 기구가 없었어요.",
+      "en": "In the past, I didn't have exercise equipment."
+    },
+    {
+      "id": "B29",
+      "ko": "이제는 길을 쉽게 찾을 수 있어요.",
+      "en": "Now I can find my way easily."
+    },
+    {
+      "id": "B30",
+      "ko": "여행이 더 편리해졌어요.",
+      "en": "Traveling has become more convenient."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I used to write letters to friends.",
+      "ko": "예전에는 저는 친구에게 편지를 썼어요."
+    },
+    {
+      "id": "C02",
+      "en": "These days, I send messages.",
+      "ko": "요즘 저는 메시지를 보내요."
+    },
+    {
+      "id": "C03",
+      "en": "In the past, I didn't have exercise equipment.",
+      "ko": "예전에는 운동 기구가 없었어요."
+    },
+    {
+      "id": "C04",
+      "en": "Now I can find my way easily.",
+      "ko": "이제는 길을 쉽게 찾을 수 있어요."
+    },
+    {
+      "id": "C05",
+      "en": "Traveling has become more convenient.",
+      "ko": "여행이 더 편리해졌어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What did you use to do in your free time?",
+      "example": "I used to play games."
+    },
+    {
+      "id": "C07",
+      "question": "How did you use to listen to music?",
+      "example": "I used to listen to music on CDs."
+    },
+    {
+      "id": "C08",
+      "question": "What do you do these days?",
+      "example": "These days, I exercise."
+    },
+    {
+      "id": "C09",
+      "question": "How do you listen to music now?",
+      "example": "These days, I listen to music on my phone."
+    },
+    {
+      "id": "C10",
+      "question": "What didn't you have in the past?",
+      "example": "In the past, I didn't have a smartphone."
+    },
+    {
+      "id": "C11",
+      "question": "Did you have a smartphone when you were younger?",
+      "example": "In the past, I didn't have a car."
+    },
+    {
+      "id": "C12",
+      "question": "What can you do now that you couldn't before?",
+      "example": "Now I can listen to music anytime."
+    },
+    {
+      "id": "C13",
+      "question": "How can you study now?",
+      "example": "Now I can study online."
+    },
+    {
+      "id": "C14",
+      "question": "What has become more convenient over time?",
+      "example": "Shopping has become more convenient."
+    },
+    {
+      "id": "C15",
+      "question": "How has shopping changed?",
+      "example": "Transportation has become more convenient."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "How has the way you listen to music changed over the years?",
+      "model": "When I was younger, I used to listen to music on CDs. I had to buy albums or use my computer. These days, I listen on my smartphone. I can choose almost any song whenever I want. Listening to music has become much more convenient."
+    },
+    {
+      "id": "D02",
+      "question": "How have your daily habits changed?",
+      "model": "I used to go to bed late and play games at night. I didn't exercise very often. Nowadays, I go to the gym after work and try to sleep early. I feel healthier than before."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I used to went there.",
+      "correct": "I used to go there.",
+      "explanation": "used to 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "Now it more convenient.",
+      "correct": "Now it is more convenient.",
+      "explanation": "형용사 앞에 be동사가 필요해요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I used to playing games.",
+      "correct": "I used to play games.",
+      "explanation": "used to 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "In the past I live in Busan. (no longer)",
+      "correct": "In the past I lived in Busan.",
+      "explanation": "이전 거주지는 과거형으로 말해요."
+    },
+    {
+      "id": "E05",
+      "wrong": "These days I am use my phone.",
+      "correct": "These days I use my phone.",
+      "explanation": "현재 습관에는 일반동사 use를 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "It has became easier.",
+      "correct": "It has become easier.",
+      "explanation": "has 뒤에는 과거분사 become을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "Compared the past, it is cheaper.",
+      "correct": "Compared to the past, it is cheaper.",
+      "explanation": "compared to를 함께 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I didn't used to exercise.",
+      "correct": "I didn't use to exercise.",
+      "explanation": "didn't 뒤에는 use to를 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

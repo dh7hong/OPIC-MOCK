@@ -1,0 +1,406 @@
+{
+  "number": 11,
+  "week": 4,
+  "title": "Connecting ideas and reasons",
+  "titleKo": "문장 연결과 이유 설명",
+  "objective": "Connect clauses using because, so, but, and and also.",
+  "objectiveKo": "이유, 결과, 대조를 연결한다.",
+  "grammarNote": "because는 이유, so는 결과, but은 대조, and는 추가를 나타냅니다. 이유와 결과를 뒤섞지 않도록 연습합니다.",
+  "review": [
+    {
+      "ko": "저는 내일 공부할 예정이에요.",
+      "en": "I'm going to study tomorrow."
+    },
+    {
+      "ko": "저는 이번 주말에 쉬고 싶어요.",
+      "en": "I want to relax this weekend."
+    },
+    {
+      "ko": "저는 다음 주에 여행할 예정이 아니에요.",
+      "en": "I'm not going to travel next week."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I stayed home because [...].",
+      "ko": "저는 피곤했기 때문에 집에 있었어요.",
+      "en": "I stayed home because I was tired."
+    },
+    {
+      "pattern": "I was hungry, so I [...].",
+      "ko": "저는 배고파서 샌드위치를 샀어요.",
+      "en": "I was hungry, so I bought a sandwich."
+    },
+    {
+      "pattern": "I like coffee, but [...].",
+      "ko": "저는 커피를 좋아하지만 밤에는 마시지 않아요.",
+      "en": "I like coffee, but I don't drink it at night."
+    },
+    {
+      "pattern": "I like [...], and I also like music.",
+      "ko": "저는 영화를 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like movies, and I also like music."
+    },
+    {
+      "pattern": "For example, I [...].",
+      "ko": "예를 들어, 저는 매일 산책해요.",
+      "en": "For example, I take a walk every day."
+    }
+  ],
+  "build": [
+    "I was tired.",
+    "I was tired, so I went home.",
+    "I went home early because I was tired, but I still cooked dinner."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 아팠기 때문에 집에 있었어요.",
+      "en": "I stayed home because I was sick."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 날씨가 추웠기 때문에 집에 있었어요.",
+      "en": "I stayed home because it was cold."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 배고파서 피자를 주문했어요.",
+      "en": "I was hungry, so I ordered pizza."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 배고파서 식당에 갔어요.",
+      "en": "I was hungry, so I went to a restaurant."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 커피를 좋아하지만 너무 많이 마시지 않아요.",
+      "en": "I like coffee, but I don't drink too much."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 커피를 좋아하지만 요즘 줄이고 있어요.",
+      "en": "I like coffee, but I'm cutting back these days."
+    },
+    {
+      "id": "A07",
+      "ko": "저는 독서를 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like reading, and I also like music."
+    },
+    {
+      "id": "A08",
+      "ko": "저는 요리를 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like cooking, and I also like music."
+    },
+    {
+      "id": "A09",
+      "ko": "예를 들어, 저는 아침에 커피를 마셔요.",
+      "en": "For example, I drink coffee in the morning."
+    },
+    {
+      "id": "A10",
+      "ko": "예를 들어, 저는 밤에 공부해요.",
+      "en": "For example, I study at night."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 피곤했기 때문에 집에 있었어요.",
+      "en": "I stayed home because I was tired."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 배고파서 샌드위치를 샀어요.",
+      "en": "I was hungry, so I bought a sandwich."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 커피를 좋아하지만 밤에는 마시지 않아요.",
+      "en": "I like coffee, but I don't drink it at night."
+    },
+    {
+      "id": "B04",
+      "ko": "저는 영화를 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like movies, and I also like music."
+    },
+    {
+      "id": "B05",
+      "ko": "예를 들어, 저는 매일 산책해요.",
+      "en": "For example, I take a walk every day."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 비가 왔기 때문에 집에 있었어요.",
+      "en": "I stayed home because it rained."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 배고파서 저녁을 만들었어요.",
+      "en": "I was hungry, so I made dinner."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 커피를 좋아하지만 차는 좋아하지 않아요.",
+      "en": "I like coffee, but I don't like tea."
+    },
+    {
+      "id": "B09",
+      "ko": "저는 운동을 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like exercise, and I also like music."
+    },
+    {
+      "id": "B10",
+      "ko": "예를 들어, 저는 주말에 영화를 봐요.",
+      "en": "For example, I watch movies on weekends."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 아팠기 때문에 집에 있었어요.",
+      "en": "I stayed home because I was sick."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 배고파서 피자를 주문했어요.",
+      "en": "I was hungry, so I ordered pizza."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 커피를 좋아하지만 너무 많이 마시지 않아요.",
+      "en": "I like coffee, but I don't drink too much."
+    },
+    {
+      "id": "B14",
+      "ko": "저는 독서를 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like reading, and I also like music."
+    },
+    {
+      "id": "B15",
+      "ko": "예를 들어, 저는 아침에 커피를 마셔요.",
+      "en": "For example, I drink coffee in the morning."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 날씨가 추웠기 때문에 집에 있었어요.",
+      "en": "I stayed home because it was cold."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 배고파서 식당에 갔어요.",
+      "en": "I was hungry, so I went to a restaurant."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 커피를 좋아하지만 요즘 줄이고 있어요.",
+      "en": "I like coffee, but I'm cutting back these days."
+    },
+    {
+      "id": "B19",
+      "ko": "저는 요리를 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like cooking, and I also like music."
+    },
+    {
+      "id": "B20",
+      "ko": "예를 들어, 저는 밤에 공부해요.",
+      "en": "For example, I study at night."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 쉬고 싶었기 때문에 집에 있었어요.",
+      "en": "I stayed home because I wanted to rest."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 배고파서 간식을 먹었어요.",
+      "en": "I was hungry, so I had a snack."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 커피를 좋아하지만 비싼 커피는 사지 않아요.",
+      "en": "I like coffee, but I don't buy expensive coffee."
+    },
+    {
+      "id": "B24",
+      "ko": "저는 여행을 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like traveling, and I also like music."
+    },
+    {
+      "id": "B25",
+      "ko": "예를 들어, 저는 친구와 운동해요.",
+      "en": "For example, I exercise with a friend."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 일이 많았기 때문에 집에 있었어요.",
+      "en": "I stayed home because I had a lot of work."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 배고파서 친구와 점심을 먹었어요.",
+      "en": "I was hungry, so I ate lunch with a friend."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 커피를 좋아하지만 가끔 물을 마셔요.",
+      "en": "I like coffee, but I sometimes drink water."
+    },
+    {
+      "id": "B29",
+      "ko": "저는 사진 찍기를 좋아해요, 그리고 음악도 좋아해요.",
+      "en": "I like taking pictures, and I also like music."
+    },
+    {
+      "id": "B30",
+      "ko": "예를 들어, 저는 집에서 요리해요.",
+      "en": "For example, I cook at home."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I stayed home because I had a lot of work.",
+      "ko": "저는 일이 많았기 때문에 집에 있었어요."
+    },
+    {
+      "id": "C02",
+      "en": "I was hungry, so I ate lunch with a friend.",
+      "ko": "저는 배고파서 친구와 점심을 먹었어요."
+    },
+    {
+      "id": "C03",
+      "en": "I like coffee, but I sometimes drink water.",
+      "ko": "저는 커피를 좋아하지만 가끔 물을 마셔요."
+    },
+    {
+      "id": "C04",
+      "en": "I like taking pictures, and I also like music.",
+      "ko": "저는 사진 찍기를 좋아해요, 그리고 음악도 좋아해요."
+    },
+    {
+      "id": "C05",
+      "en": "For example, I cook at home.",
+      "ko": "예를 들어, 저는 집에서 요리해요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "Why did you stay home?",
+      "example": "I stayed home because I was tired."
+    },
+    {
+      "id": "C07",
+      "question": "Why did you stay home on a rainy day?",
+      "example": "I stayed home because it rained."
+    },
+    {
+      "id": "C08",
+      "question": "What did you do when you were hungry?",
+      "example": "I was hungry, so I bought a sandwich."
+    },
+    {
+      "id": "C09",
+      "question": "What did you do when you were hungry at home?",
+      "example": "I was hungry, so I made dinner."
+    },
+    {
+      "id": "C10",
+      "question": "What is one limitation about coffee for you?",
+      "example": "I like coffee, but I don't drink it at night."
+    },
+    {
+      "id": "C11",
+      "question": "What don't you like to drink?",
+      "example": "I like coffee, but I don't like tea."
+    },
+    {
+      "id": "C12",
+      "question": "What else do you like besides music?",
+      "example": "I like movies, and I also like music."
+    },
+    {
+      "id": "C13",
+      "question": "What other hobby do you enjoy?",
+      "example": "I like exercise, and I also like music."
+    },
+    {
+      "id": "C14",
+      "question": "Give an example of your routine.",
+      "example": "For example, I take a walk every day."
+    },
+    {
+      "id": "C15",
+      "question": "Give an example of your weekend activities.",
+      "example": "For example, I watch movies on weekends."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Why do you enjoy listening to music?",
+      "model": "I enjoy music because it helps me relax. I usually listen to pop music at home. I like ballads, too, but I don't listen to them at the gym. At the gym, I prefer fast music."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about a day when your plans changed.",
+      "model": "Yesterday, it rained, so I stayed home. I wanted to go out, but the weather was bad. I cooked dinner and watched a movie instead. It was a nice evening."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I was tired, because I go home. (intended: going home was the result)",
+      "correct": "I was tired, so I went home.",
+      "explanation": "피곤해서 집에 간 결과는 so와 과거형 went로 표현해요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I like it because delicious.",
+      "correct": "I like it because it is delicious.",
+      "explanation": "because 뒤에는 주어와 동사가 필요해요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I like it because of it is cheap.",
+      "correct": "I like it because it is cheap.",
+      "explanation": "because 뒤에는 절, because of 뒤에는 명사를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I was hungry so I eat. (past)",
+      "correct": "I was hungry, so I ate.",
+      "explanation": "과거 결과에도 과거형을 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I like music and I also likes movies.",
+      "correct": "I like music, and I also like movies.",
+      "explanation": "I 뒤에는 동사원형을 써요. and는 정보를 추가해요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I also is tired.",
+      "correct": "I am also tired.",
+      "explanation": "I와 함께 am을 쓰고 also는 보통 be동사 뒤에 둬요."
+    },
+    {
+      "id": "E07",
+      "wrong": "Because I was sick, so I stayed home.",
+      "correct": "Because I was sick, I stayed home.",
+      "explanation": "because와 so를 같은 원인-결과 구조에 중복 사용하지 않아요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I like it because cheap.",
+      "correct": "I like it because it's cheap.",
+      "explanation": "because 뒤에는 주어와 동사가 필요해요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

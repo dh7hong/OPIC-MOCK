@@ -58,6 +58,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           board: lesson.board,
           build: lesson.build,
           homework: lesson.homework,
+          ...(lesson.mock ? { mockName: lesson.mock.name } : {}),
         }}
         items={publicItems(lesson)}
         initialProgress={progress}

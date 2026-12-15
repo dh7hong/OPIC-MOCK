@@ -1,0 +1,406 @@
+{
+  "number": 30,
+  "week": 10,
+  "title": "Unexpected topics",
+  "titleKo": "돌발 주제 대응",
+  "objective": "Recognize common unfamiliar topics and use relevant simple language.",
+  "objectiveKo": "돌발 주제에서 아는 표현으로 답한다.",
+  "grammarNote": "",
+  "review": [
+    {
+      "ko": "저는 금요일에 객실을 예약했어요.",
+      "en": "I booked a room for Friday."
+    },
+    {
+      "ko": "그런데 그날 갈 수 없어요.",
+      "en": "Unfortunately, I can't go that day."
+    },
+    {
+      "ko": "토요일로 변경할 수 있을까요?",
+      "en": "Could we change it to Saturday?"
+    }
+  ],
+  "board": [
+    {
+      "pattern": "The weather is [...] these days.",
+      "ko": "요즘 날씨가 따뜻해요.",
+      "en": "The weather is warm these days."
+    },
+    {
+      "pattern": "I usually use [...].",
+      "ko": "저는 보통 대중교통을 이용해요.",
+      "en": "I usually use public transportation."
+    },
+    {
+      "pattern": "I recycle [...].",
+      "ko": "저는 종이를 분리배출해요.",
+      "en": "I recycle paper."
+    },
+    {
+      "pattern": "To stay healthy, I [...].",
+      "ko": "건강을 위해 저는 규칙적으로 운동해요.",
+      "en": "To stay healthy, I exercise regularly."
+    },
+    {
+      "pattern": "Thanks to my phone, I can [...].",
+      "ko": "휴대폰 덕분에 저는 친구에게 연락할 수 있어요.",
+      "en": "Thanks to my phone, I can contact my friends."
+    }
+  ],
+  "build": [
+    "I recycle.",
+    "I recycle paper and plastic at home.",
+    "I also bring my own shopping bag because I want to reduce waste."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "요즘 날씨가 더워요.",
+      "en": "The weather is hot these days."
+    },
+    {
+      "id": "A02",
+      "ko": "요즘 날씨가 습해요.",
+      "en": "The weather is humid these days."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 보통 지하철을 이용해요.",
+      "en": "I usually use the subway."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 보통 버스를 이용해요.",
+      "en": "I usually use the bus."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 유리병을 분리배출해요.",
+      "en": "I recycle glass bottles."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 캔을 분리배출해요.",
+      "en": "I recycle cans."
+    },
+    {
+      "id": "A07",
+      "ko": "건강을 위해 저는 물을 많이 마셔요.",
+      "en": "To stay healthy, I drink plenty of water."
+    },
+    {
+      "id": "A08",
+      "ko": "건강을 위해 저는 충분히 자요.",
+      "en": "To stay healthy, I get enough sleep."
+    },
+    {
+      "id": "A09",
+      "ko": "휴대폰 덕분에 저는 길을 찾을 수 있어요.",
+      "en": "Thanks to my phone, I can find directions."
+    },
+    {
+      "id": "A10",
+      "ko": "휴대폰 덕분에 저는 음식을 주문할 수 있어요.",
+      "en": "Thanks to my phone, I can order food."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "요즘 날씨가 따뜻해요.",
+      "en": "The weather is warm these days."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 보통 대중교통을 이용해요.",
+      "en": "I usually use public transportation."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 종이를 분리배출해요.",
+      "en": "I recycle paper."
+    },
+    {
+      "id": "B04",
+      "ko": "건강을 위해 저는 규칙적으로 운동해요.",
+      "en": "To stay healthy, I exercise regularly."
+    },
+    {
+      "id": "B05",
+      "ko": "휴대폰 덕분에 저는 친구에게 연락할 수 있어요.",
+      "en": "Thanks to my phone, I can contact my friends."
+    },
+    {
+      "id": "B06",
+      "ko": "요즘 날씨가 추워요.",
+      "en": "The weather is cold these days."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 보통 휴대폰 인터넷을 이용해요.",
+      "en": "I usually use mobile internet."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 플라스틱을 분리배출해요.",
+      "en": "I recycle plastic."
+    },
+    {
+      "id": "B09",
+      "ko": "건강을 위해 저는 채소를 먹어요.",
+      "en": "To stay healthy, I eat vegetables."
+    },
+    {
+      "id": "B10",
+      "ko": "휴대폰 덕분에 저는 정보를 검색할 수 있어요.",
+      "en": "Thanks to my phone, I can look up information."
+    },
+    {
+      "id": "B11",
+      "ko": "요즘 날씨가 더워요.",
+      "en": "The weather is hot these days."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 보통 지하철을 이용해요.",
+      "en": "I usually use the subway."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 유리병을 분리배출해요.",
+      "en": "I recycle glass bottles."
+    },
+    {
+      "id": "B14",
+      "ko": "건강을 위해 저는 물을 많이 마셔요.",
+      "en": "To stay healthy, I drink plenty of water."
+    },
+    {
+      "id": "B15",
+      "ko": "휴대폰 덕분에 저는 길을 찾을 수 있어요.",
+      "en": "Thanks to my phone, I can find directions."
+    },
+    {
+      "id": "B16",
+      "ko": "요즘 날씨가 습해요.",
+      "en": "The weather is humid these days."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 보통 버스를 이용해요.",
+      "en": "I usually use the bus."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 캔을 분리배출해요.",
+      "en": "I recycle cans."
+    },
+    {
+      "id": "B19",
+      "ko": "건강을 위해 저는 충분히 자요.",
+      "en": "To stay healthy, I get enough sleep."
+    },
+    {
+      "id": "B20",
+      "ko": "휴대폰 덕분에 저는 음식을 주문할 수 있어요.",
+      "en": "Thanks to my phone, I can order food."
+    },
+    {
+      "id": "B21",
+      "ko": "요즘 날씨가 바람이 많이 불어요.",
+      "en": "The weather is windy these days."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 보통 온라인 뱅킹을 이용해요.",
+      "en": "I usually use online banking."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 골판지를 분리배출해요.",
+      "en": "I recycle cardboard."
+    },
+    {
+      "id": "B24",
+      "ko": "건강을 위해 저는 매일 걸어요.",
+      "en": "To stay healthy, I walk every day."
+    },
+    {
+      "id": "B25",
+      "ko": "휴대폰 덕분에 저는 영어를 공부할 수 있어요.",
+      "en": "Thanks to my phone, I can study English."
+    },
+    {
+      "id": "B26",
+      "ko": "요즘 날씨가 변덕스러워요.",
+      "en": "The weather is unpredictable these days."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 보통 배달 앱을 이용해요.",
+      "en": "I usually use delivery apps."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 신문지를 분리배출해요.",
+      "en": "I recycle newspapers."
+    },
+    {
+      "id": "B29",
+      "ko": "건강을 위해 저는 과식을 피하려고 해요.",
+      "en": "To stay healthy, I try not to overeat."
+    },
+    {
+      "id": "B30",
+      "ko": "휴대폰 덕분에 저는 계좌를 확인할 수 있어요.",
+      "en": "Thanks to my phone, I can check my bank account."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "The weather is unpredictable these days.",
+      "ko": "요즘 날씨가 변덕스러워요."
+    },
+    {
+      "id": "C02",
+      "en": "I usually use delivery apps.",
+      "ko": "저는 보통 배달 앱을 이용해요."
+    },
+    {
+      "id": "C03",
+      "en": "I recycle newspapers.",
+      "ko": "저는 신문지를 분리배출해요."
+    },
+    {
+      "id": "C04",
+      "en": "To stay healthy, I try not to overeat.",
+      "ko": "건강을 위해 저는 과식을 피하려고 해요."
+    },
+    {
+      "id": "C05",
+      "en": "Thanks to my phone, I can check my bank account.",
+      "ko": "휴대폰 덕분에 저는 계좌를 확인할 수 있어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What is the weather like these days?",
+      "example": "The weather is warm these days."
+    },
+    {
+      "id": "C07",
+      "question": "Is the weather cold these days?",
+      "example": "The weather is cold these days."
+    },
+    {
+      "id": "C08",
+      "question": "What form of transportation do you use?",
+      "example": "I usually use public transportation."
+    },
+    {
+      "id": "C09",
+      "question": "How do you access the internet?",
+      "example": "I usually use mobile internet."
+    },
+    {
+      "id": "C10",
+      "question": "What do you recycle?",
+      "example": "I recycle paper."
+    },
+    {
+      "id": "C11",
+      "question": "What else do you recycle?",
+      "example": "I recycle plastic."
+    },
+    {
+      "id": "C12",
+      "question": "What do you do to stay healthy?",
+      "example": "To stay healthy, I exercise regularly."
+    },
+    {
+      "id": "C13",
+      "question": "What do you eat to stay healthy?",
+      "example": "To stay healthy, I eat vegetables."
+    },
+    {
+      "id": "C14",
+      "question": "What can you do using your smartphone?",
+      "example": "Thanks to my phone, I can contact my friends."
+    },
+    {
+      "id": "C15",
+      "question": "How do you find information?",
+      "example": "Thanks to my phone, I can look up information."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about the weather in your country and your favorite season.",
+      "model": "In Korea, we have four seasons. Summer is hot and humid, and winter is cold. My favorite season is spring because the weather is warm. I enjoy walking in the park when the flowers bloom."
+    },
+    {
+      "id": "D02",
+      "question": "What do you do to help protect the environment?",
+      "model": "I recycle paper, plastic and cans at home. I also try to use public transportation instead of driving. When I go shopping, I bring my own bag. These are small things, but I think they can help."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "The weather is rain.",
+      "correct": "It's raining.",
+      "explanation": "비가 내리는 중이면 it's raining이라고 해요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I use my phone for find information.",
+      "correct": "I use my phone to find information.",
+      "explanation": "목적을 말할 때 to + 동사를 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I take subway to work.",
+      "correct": "I take the subway to work.",
+      "explanation": "교통수단으로 the subway를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "It is very hotly today.",
+      "correct": "It is very hot today.",
+      "explanation": "be동사 뒤에는 형용사 hot을 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I recycle bottles because it help the environment.",
+      "correct": "I recycle bottles because it helps the environment.",
+      "explanation": "it 뒤에는 helps를 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I use the internet every days.",
+      "correct": "I use the internet every day.",
+      "explanation": "every day에서 day는 단수예요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I went to hospital yesterday. (US English)",
+      "correct": "I went to the hospital yesterday.",
+      "explanation": "미국 영어에서는 보통 the hospital이라고 해요."
+    },
+    {
+      "id": "E08",
+      "wrong": "The bus was late so I take a taxi. (past)",
+      "correct": "The bus was late, so I took a taxi.",
+      "explanation": "과거에는 took를 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

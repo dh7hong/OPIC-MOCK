@@ -1,0 +1,406 @@
+{
+  "number": 31,
+  "week": 11,
+  "title": "Background survey and topic selection",
+  "titleKo": "배경 설문과 주제 선택",
+  "objective": "Choose truthful familiar topics and prepare flexible personal details.",
+  "objectiveKo": "실제 생활에 맞는 주제를 고른다.",
+  "grammarNote": "",
+  "review": [
+    {
+      "ko": "요즘 날씨가 따뜻해요.",
+      "en": "The weather is warm these days."
+    },
+    {
+      "ko": "저는 보통 대중교통을 이용해요.",
+      "en": "I usually use public transportation."
+    },
+    {
+      "ko": "저는 종이를 분리배출해요.",
+      "en": "I recycle paper."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "In my free time, I [...].",
+      "ko": "저는 여가 시간에 음악을 들어요.",
+      "en": "In my free time, I listen to music."
+    },
+    {
+      "pattern": "I often go to [...].",
+      "ko": "저는 공원에 자주 가요.",
+      "en": "I often go to the park."
+    },
+    {
+      "pattern": "I've [...] before.",
+      "ko": "저는 국내 여행을 한 경험이 있어요.",
+      "en": "I've traveled within Korea before."
+    },
+    {
+      "pattern": "I don't [...] very often.",
+      "ko": "저는 캠핑을 별로 하지 않아요.",
+      "en": "I don't go camping very often."
+    },
+    {
+      "pattern": "A topic I feel comfortable talking about is [...].",
+      "ko": "제가 이야기하기 편한 주제는 음악이에요.",
+      "en": "A topic I feel comfortable talking about is music."
+    }
+  ],
+  "build": [
+    "I like walking.",
+    "I walk in the park on weekends.",
+    "Last weekend, I walked with my friend and took pictures of the lake."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 여가 시간에 산책해요.",
+      "en": "In my free time, I take walks."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 여가 시간에 카페에 가요.",
+      "en": "In my free time, I go to cafés."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 헬스장에 자주 가요.",
+      "en": "I often go to the gym."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 영화관에 자주 가요.",
+      "en": "I often go to the movie theater."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 호텔에 묵은 경험이 있어요.",
+      "en": "I've stayed at a hotel before."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 공원에서 운동한 경험이 있어요.",
+      "en": "I've exercised in a park before."
+    },
+    {
+      "id": "A07",
+      "ko": "저는 해외여행을 별로 하지 않아요.",
+      "en": "I don't travel abroad very often."
+    },
+    {
+      "id": "A08",
+      "ko": "저는 달리기를 별로 하지 않아요.",
+      "en": "I don't go running very often."
+    },
+    {
+      "id": "A09",
+      "ko": "제가 이야기하기 편한 주제는 동네예요.",
+      "en": "A topic I feel comfortable talking about is my neighborhood."
+    },
+    {
+      "id": "A10",
+      "ko": "제가 이야기하기 편한 주제는 운동이에요.",
+      "en": "A topic I feel comfortable talking about is exercise."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 여가 시간에 음악을 들어요.",
+      "en": "In my free time, I listen to music."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 공원에 자주 가요.",
+      "en": "I often go to the park."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 국내 여행을 한 경험이 있어요.",
+      "en": "I've traveled within Korea before."
+    },
+    {
+      "id": "B04",
+      "ko": "저는 캠핑을 별로 하지 않아요.",
+      "en": "I don't go camping very often."
+    },
+    {
+      "id": "B05",
+      "ko": "제가 이야기하기 편한 주제는 음악이에요.",
+      "en": "A topic I feel comfortable talking about is music."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 여가 시간에 영화를 봐요.",
+      "en": "In my free time, I watch movies."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 카페에 자주 가요.",
+      "en": "I often go to a café."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 콘서트에 간 경험이 있어요.",
+      "en": "I've been to a concert before."
+    },
+    {
+      "id": "B09",
+      "ko": "저는 수영을 별로 하지 않아요.",
+      "en": "I don't swim very often."
+    },
+    {
+      "id": "B10",
+      "ko": "제가 이야기하기 편한 주제는 집이에요.",
+      "en": "A topic I feel comfortable talking about is my home."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 여가 시간에 산책해요.",
+      "en": "In my free time, I take walks."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 헬스장에 자주 가요.",
+      "en": "I often go to the gym."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 호텔에 묵은 경험이 있어요.",
+      "en": "I've stayed at a hotel before."
+    },
+    {
+      "id": "B14",
+      "ko": "저는 해외여행을 별로 하지 않아요.",
+      "en": "I don't travel abroad very often."
+    },
+    {
+      "id": "B15",
+      "ko": "제가 이야기하기 편한 주제는 동네예요.",
+      "en": "A topic I feel comfortable talking about is my neighborhood."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 여가 시간에 카페에 가요.",
+      "en": "In my free time, I go to cafés."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 영화관에 자주 가요.",
+      "en": "I often go to the movie theater."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 공원에서 운동한 경험이 있어요.",
+      "en": "I've exercised in a park before."
+    },
+    {
+      "id": "B19",
+      "ko": "저는 달리기를 별로 하지 않아요.",
+      "en": "I don't go running very often."
+    },
+    {
+      "id": "B20",
+      "ko": "제가 이야기하기 편한 주제는 운동이에요.",
+      "en": "A topic I feel comfortable talking about is exercise."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 여가 시간에 책을 읽어요.",
+      "en": "In my free time, I read books."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 쇼핑몰에 자주 가요.",
+      "en": "I often go to the mall."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 온라인으로 쇼핑한 경험이 있어요.",
+      "en": "I've shopped online before."
+    },
+    {
+      "id": "B24",
+      "ko": "저는 쇼핑을 별로 하지 않아요.",
+      "en": "I don't go shopping very often."
+    },
+    {
+      "id": "B25",
+      "ko": "제가 이야기하기 편한 주제는 카페예요.",
+      "en": "A topic I feel comfortable talking about is cafés."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 여가 시간에 요리해요.",
+      "en": "In my free time, I cook."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 도서관에 자주 가요.",
+      "en": "I often go to the library."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 친구와 캠핑한 경험이 있어요.",
+      "en": "I've gone camping with friends before."
+    },
+    {
+      "id": "B29",
+      "ko": "저는 게임을 별로 하지 않아요.",
+      "en": "I don't play games very often."
+    },
+    {
+      "id": "B30",
+      "ko": "제가 이야기하기 편한 주제는 여행이에요.",
+      "en": "A topic I feel comfortable talking about is travel."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "In my free time, I cook.",
+      "ko": "저는 여가 시간에 요리해요."
+    },
+    {
+      "id": "C02",
+      "en": "I often go to the library.",
+      "ko": "저는 도서관에 자주 가요."
+    },
+    {
+      "id": "C03",
+      "en": "I've gone camping with friends before.",
+      "ko": "저는 친구와 캠핑한 경험이 있어요."
+    },
+    {
+      "id": "C04",
+      "en": "I don't play games very often.",
+      "ko": "저는 게임을 별로 하지 않아요."
+    },
+    {
+      "id": "C05",
+      "en": "A topic I feel comfortable talking about is travel.",
+      "ko": "제가 이야기하기 편한 주제는 여행이에요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What do you do in your free time?",
+      "example": "In my free time, I listen to music."
+    },
+    {
+      "id": "C07",
+      "question": "What do you enjoy watching?",
+      "example": "In my free time, I watch movies."
+    },
+    {
+      "id": "C08",
+      "question": "What places do you often visit?",
+      "example": "I often go to the park."
+    },
+    {
+      "id": "C09",
+      "question": "Where do you go for coffee?",
+      "example": "I often go to a café."
+    },
+    {
+      "id": "C10",
+      "question": "What travel experience have you had?",
+      "example": "I've traveled within Korea before."
+    },
+    {
+      "id": "C11",
+      "question": "Have you attended a concert?",
+      "example": "I've been to a concert before."
+    },
+    {
+      "id": "C12",
+      "question": "What activity do you rarely do?",
+      "example": "I don't go camping very often."
+    },
+    {
+      "id": "C13",
+      "question": "Do you often swim?",
+      "example": "I don't swim very often."
+    },
+    {
+      "id": "C14",
+      "question": "Which topic can you talk about comfortably?",
+      "example": "A topic I feel comfortable talking about is music."
+    },
+    {
+      "id": "C15",
+      "question": "What other topic can you describe?",
+      "example": "A topic I feel comfortable talking about is my home."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "What do you do in your free time? Tell me about two activities.",
+      "model": "I usually listen to music at home after work. I like pop music because it helps me relax. On weekends, I often go to a café near my apartment. I order coffee and read a book."
+    },
+    {
+      "id": "D02",
+      "question": "Describe a place you visit regularly and explain why you go there.",
+      "model": "I visit the park near my home three times a week. It is quiet and has a walking path. I go there to exercise and enjoy the fresh air. Last Sunday, I went there with my sister."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "My hobby is listen music.",
+      "correct": "My hobby is listening to music.",
+      "explanation": "취미를 명사처럼 말할 때 동명사를 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I have went camping before.",
+      "correct": "I've gone camping before.",
+      "explanation": "have 뒤에 과거분사 gone을 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I am live alone.",
+      "correct": "I live alone.",
+      "explanation": "일반동사 앞에 am을 붙이지 않아요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I like to watch movies in weekends.",
+      "correct": "I like to watch movies on weekends.",
+      "explanation": "주말은 on weekends라고 해요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I go to walk every day.",
+      "correct": "I go for a walk every day.",
+      "explanation": "산책하다는 go for a walk예요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I have a two hobbies.",
+      "correct": "I have two hobbies.",
+      "explanation": "two 앞에 a를 붙이지 않아요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I usually travels in Korea.",
+      "correct": "I usually travel in Korea.",
+      "explanation": "I 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "My favorite place is park.",
+      "correct": "My favorite place is the park.",
+      "explanation": "특정한 장소는 the park라고 할 수 있어요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

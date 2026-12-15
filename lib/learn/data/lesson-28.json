@@ -1,0 +1,406 @@
+{
+  "number": 28,
+  "week": 10,
+  "title": "Complaints and refunds",
+  "titleKo": "불만과 환불 요청",
+  "objective": "State a purchase, describe the problem and ask for two solutions politely.",
+  "objectiveKo": "문제와 해결책을 정중하게 말한다.",
+  "grammarNote": "",
+  "review": [
+    {
+      "ko": "이 제품은 검은색으로 나오나요?",
+      "en": "Does this product come in black?"
+    },
+    {
+      "ko": "배송비는 얼마인가요?",
+      "en": "How much is delivery?"
+    },
+    {
+      "ko": "제가 셔츠를 입어 볼 수 있나요?",
+      "en": "Can I try on the shirt?"
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I bought [...] yesterday.",
+      "ko": "저는 어제 헤드폰을 샀어요.",
+      "en": "I bought headphones yesterday."
+    },
+    {
+      "pattern": "However, [...].",
+      "ko": "그런데 제품이 작동하지 않아요.",
+      "en": "However, the product doesn't work."
+    },
+    {
+      "pattern": "Could I [...]?",
+      "ko": "제가 새 제품으로 교환할 수 있을까요?",
+      "en": "Could I exchange it for a new one?"
+    },
+    {
+      "pattern": "Is it possible to [...]?",
+      "ko": "교체품을 보내 주시는 것이 가능한가요?",
+      "en": "Is it possible to send me a replacement?"
+    },
+    {
+      "pattern": "Please let me know [...].",
+      "ko": "다음에 어떻게 해야 하는지 알려주세요.",
+      "en": "Please let me know what I should do next."
+    }
+  ],
+  "build": [
+    "It doesn't work.",
+    "I bought these headphones yesterday, but they don't work.",
+    "Could I exchange them for a new pair? If not, could I get a refund?"
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 어제 휴대폰을 샀어요.",
+      "en": "I bought a phone yesterday."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 어제 셔츠를 샀어요.",
+      "en": "I bought a shirt yesterday."
+    },
+    {
+      "id": "A03",
+      "ko": "그런데 색상이 달라요.",
+      "en": "However, the color is different."
+    },
+    {
+      "id": "A04",
+      "ko": "그런데 화면이 깨져 있어요.",
+      "en": "However, the screen is cracked."
+    },
+    {
+      "id": "A05",
+      "ko": "제가 수리를 받을 수 있을까요?",
+      "en": "Could I have it repaired?"
+    },
+    {
+      "id": "A06",
+      "ko": "제가 다른 사이즈로 바꿀 수 있을까요?",
+      "en": "Could I exchange it for a different size?"
+    },
+    {
+      "id": "A07",
+      "ko": "오늘 처리해 주시는 것이 가능한가요?",
+      "en": "Is it possible to process it today?"
+    },
+    {
+      "id": "A08",
+      "ko": "배송비를 환불해 주시는 것이 가능한가요?",
+      "en": "Is it possible to refund the shipping fee?"
+    },
+    {
+      "id": "A09",
+      "ko": "어떤 서류가 필요한지 알려주세요.",
+      "en": "Please let me know what documents I need."
+    },
+    {
+      "id": "A10",
+      "ko": "영수증이 필요한지 알려주세요.",
+      "en": "Please let me know whether I need a receipt."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 어제 헤드폰을 샀어요.",
+      "en": "I bought headphones yesterday."
+    },
+    {
+      "id": "B02",
+      "ko": "그런데 제품이 작동하지 않아요.",
+      "en": "However, the product doesn't work."
+    },
+    {
+      "id": "B03",
+      "ko": "제가 새 제품으로 교환할 수 있을까요?",
+      "en": "Could I exchange it for a new one?"
+    },
+    {
+      "id": "B04",
+      "ko": "교체품을 보내 주시는 것이 가능한가요?",
+      "en": "Is it possible to send me a replacement?"
+    },
+    {
+      "id": "B05",
+      "ko": "다음에 어떻게 해야 하는지 알려주세요.",
+      "en": "Please let me know what I should do next."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 어제 신발을 샀어요.",
+      "en": "I bought shoes yesterday."
+    },
+    {
+      "id": "B07",
+      "ko": "그런데 사이즈가 잘못됐어요.",
+      "en": "However, the size is wrong."
+    },
+    {
+      "id": "B08",
+      "ko": "제가 환불받을 수 있을까요?",
+      "en": "Could I get a refund?"
+    },
+    {
+      "id": "B09",
+      "ko": "제 카드로 환불해 주시는 것이 가능한가요?",
+      "en": "Is it possible to issue a refund to my card?"
+    },
+    {
+      "id": "B10",
+      "ko": "언제 환불받을 수 있는지 알려주세요.",
+      "en": "Please let me know when I can get my refund."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 어제 휴대폰을 샀어요.",
+      "en": "I bought a phone yesterday."
+    },
+    {
+      "id": "B12",
+      "ko": "그런데 색상이 달라요.",
+      "en": "However, the color is different."
+    },
+    {
+      "id": "B13",
+      "ko": "제가 수리를 받을 수 있을까요?",
+      "en": "Could I have it repaired?"
+    },
+    {
+      "id": "B14",
+      "ko": "오늘 처리해 주시는 것이 가능한가요?",
+      "en": "Is it possible to process it today?"
+    },
+    {
+      "id": "B15",
+      "ko": "어떤 서류가 필요한지 알려주세요.",
+      "en": "Please let me know what documents I need."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 어제 셔츠를 샀어요.",
+      "en": "I bought a shirt yesterday."
+    },
+    {
+      "id": "B17",
+      "ko": "그런데 화면이 깨져 있어요.",
+      "en": "However, the screen is cracked."
+    },
+    {
+      "id": "B18",
+      "ko": "제가 다른 사이즈로 바꿀 수 있을까요?",
+      "en": "Could I exchange it for a different size?"
+    },
+    {
+      "id": "B19",
+      "ko": "배송비를 환불해 주시는 것이 가능한가요?",
+      "en": "Is it possible to refund the shipping fee?"
+    },
+    {
+      "id": "B20",
+      "ko": "영수증이 필요한지 알려주세요.",
+      "en": "Please let me know whether I need a receipt."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 어제 가방을 샀어요.",
+      "en": "I bought a bag yesterday."
+    },
+    {
+      "id": "B22",
+      "ko": "그런데 부품이 빠져 있어요.",
+      "en": "However, a part is missing."
+    },
+    {
+      "id": "B23",
+      "ko": "제가 다른 색상으로 바꿀 수 있을까요?",
+      "en": "Could I exchange it for a different color?"
+    },
+    {
+      "id": "B24",
+      "ko": "매장에서 교환하는 것이 가능한가요?",
+      "en": "Is it possible to exchange it at the store?"
+    },
+    {
+      "id": "B25",
+      "ko": "교환이 가능한지 알려주세요.",
+      "en": "Please let me know whether an exchange is possible."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 어제 믹서기를 샀어요.",
+      "en": "I bought a blender yesterday."
+    },
+    {
+      "id": "B27",
+      "ko": "그런데 주문한 상품이 아니에요.",
+      "en": "However, it's not the item I ordered."
+    },
+    {
+      "id": "B28",
+      "ko": "제가 매장에 반품할 수 있을까요?",
+      "en": "Could I return it to the store?"
+    },
+    {
+      "id": "B29",
+      "ko": "수리 일정을 잡는 것이 가능한가요?",
+      "en": "Is it possible to schedule a repair?"
+    },
+    {
+      "id": "B30",
+      "ko": "어디로 보내야 하는지 알려주세요.",
+      "en": "Please let me know where I should send it."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I bought a blender yesterday.",
+      "ko": "저는 어제 믹서기를 샀어요."
+    },
+    {
+      "id": "C02",
+      "en": "However, it's not the item I ordered.",
+      "ko": "그런데 주문한 상품이 아니에요."
+    },
+    {
+      "id": "C03",
+      "en": "Could I return it to the store?",
+      "ko": "제가 매장에 반품할 수 있을까요?"
+    },
+    {
+      "id": "C04",
+      "en": "Is it possible to schedule a repair?",
+      "ko": "수리 일정을 잡는 것이 가능한가요?"
+    },
+    {
+      "id": "C05",
+      "en": "Please let me know where I should send it.",
+      "ko": "어디로 보내야 하는지 알려주세요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "Tell the clerk what you bought yesterday.",
+      "example": "I bought headphones yesterday."
+    },
+    {
+      "id": "C07",
+      "question": "Tell the clerk you bought shoes.",
+      "example": "I bought shoes yesterday."
+    },
+    {
+      "id": "C08",
+      "question": "Explain that the product doesn't work.",
+      "example": "However, the product doesn't work."
+    },
+    {
+      "id": "C09",
+      "question": "Explain that the size is wrong.",
+      "example": "However, the size is wrong."
+    },
+    {
+      "id": "C10",
+      "question": "Ask for an exchange.",
+      "example": "Could I exchange it for a new one?"
+    },
+    {
+      "id": "C11",
+      "question": "Ask for a refund.",
+      "example": "Could I get a refund?"
+    },
+    {
+      "id": "C12",
+      "question": "Ask whether a replacement can be sent.",
+      "example": "Is it possible to send me a replacement?"
+    },
+    {
+      "id": "C13",
+      "question": "Ask whether the refund can go to your card.",
+      "example": "Is it possible to issue a refund to my card?"
+    },
+    {
+      "id": "C14",
+      "question": "Ask what you should do next.",
+      "example": "Please let me know what I should do next."
+    },
+    {
+      "id": "C15",
+      "question": "Ask when you can receive the refund.",
+      "example": "Please let me know when I can get my refund."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "You bought headphones, but one side does not work. Call and suggest two solutions.",
+      "model": "Hello, I bought headphones from your store yesterday. Unfortunately, the left side doesn't work. Could I exchange them for a new pair? If that's not possible, could I get a refund? I still have the receipt. Please let me know what I should do next. Thank you."
+    },
+    {
+      "id": "D02",
+      "question": "Your online clothing order arrived in the wrong size. Call the seller.",
+      "model": "Hi, I received my shirt today, but I ordered a medium and received a small. Could you send me the correct size? If it is out of stock, I'd like a refund. Could you also tell me how to return this item?"
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I want exchange it.",
+      "correct": "I'd like to exchange it.",
+      "explanation": "want/would like 뒤 to를 써요. 요청은 I'd like가 공손해요."
+    },
+    {
+      "id": "E02",
+      "wrong": "It don't work.",
+      "correct": "It doesn't work.",
+      "explanation": "it에는 doesn't를 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I buy this yesterday.",
+      "correct": "I bought this yesterday.",
+      "explanation": "과거 구매에는 bought를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "The screen is broke.",
+      "correct": "The screen is broken.",
+      "explanation": "고장 난 상태는 broken이에요."
+    },
+    {
+      "id": "E05",
+      "wrong": "Can you refund to me?",
+      "correct": "Can you give me a refund?",
+      "explanation": "give + 사람 + a refund로 요청해요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I'd like to exchanging it.",
+      "correct": "I'd like to exchange it.",
+      "explanation": "to부정사에는 동사원형을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "It has a problem with screen.",
+      "correct": "It has a problem with the screen.",
+      "explanation": "특정 제품의 화면은 the screen이에요."
+    },
+    {
+      "id": "E08",
+      "wrong": "If it's not possible, I can get a refund? (direct question)",
+      "correct": "If that's not possible, can I get a refund?",
+      "explanation": "직접 질문에서는 can을 주어 앞으로 보내요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

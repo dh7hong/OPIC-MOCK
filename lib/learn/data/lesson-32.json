@@ -1,0 +1,473 @@
+{
+  "number": 32,
+  "week": 11,
+  "title": "Full practice examination A",
+  "titleKo": "실전 모의고사 A",
+  "objective": "Complete an audio-only practice interview and identify weak functions.",
+  "objectiveKo": "모의시험으로 약점을 진단한다.",
+  "grammarNote": "",
+  "review": [],
+  "board": [
+    {
+      "pattern": "I like [...].",
+      "ko": "저는 음악 듣기를 좋아해요.",
+      "en": "I like listening to music."
+    },
+    {
+      "pattern": "There is [...] near my home.",
+      "ko": "제 집 근처에 공원이 있어요.",
+      "en": "There is a park near my home."
+    },
+    {
+      "pattern": "The last time I went out, I [...].",
+      "ko": "지난번에 저는 커피를 샀어요.",
+      "en": "The last time I went out, I bought coffee."
+    },
+    {
+      "pattern": "In the past, I [...].",
+      "ko": "예전에는 운동을 하지 않았어요.",
+      "en": "In the past, I didn't exercise."
+    },
+    {
+      "pattern": "Would it be possible to [...]?",
+      "ko": "환불받는 것이 가능할까요?",
+      "en": "Would it be possible to get a refund?"
+    }
+  ],
+  "build": [
+    "I went out.",
+    "I went out with my friend last Saturday.",
+    "We watched a movie and had dinner together, so I had a great time."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 산책하기를 좋아해요.",
+      "en": "I like taking walks."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 책 읽기를 좋아해요.",
+      "en": "I like reading books."
+    },
+    {
+      "id": "A03",
+      "ko": "제 집 근처에 마트가 있어요.",
+      "en": "There is a supermarket near my home."
+    },
+    {
+      "id": "A04",
+      "ko": "제 집 근처에 지하철역이 있어요.",
+      "en": "There is a subway station near my home."
+    },
+    {
+      "id": "A05",
+      "ko": "지난번에 저는 영화를 봤어요.",
+      "en": "The last time I went out, I watched a movie."
+    },
+    {
+      "id": "A06",
+      "ko": "지난번에 저는 공원에서 걸었어요.",
+      "en": "The last time I went out, I walked in the park."
+    },
+    {
+      "id": "A07",
+      "ko": "예전에는 CD로 음악을 들었어요.",
+      "en": "In the past, I listened to CDs."
+    },
+    {
+      "id": "A08",
+      "ko": "예전에는 일찍 잤어요.",
+      "en": "In the past, I went to bed early."
+    },
+    {
+      "id": "A09",
+      "ko": "다른 제품으로 교환하는 것이 가능할까요?",
+      "en": "Would it be possible to exchange it for another product?"
+    },
+    {
+      "id": "A10",
+      "ko": "예약을 하는 것이 가능할까요?",
+      "en": "Would it be possible to make a reservation?"
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 음악 듣기를 좋아해요.",
+      "en": "I like listening to music."
+    },
+    {
+      "id": "B02",
+      "ko": "제 집 근처에 공원이 있어요.",
+      "en": "There is a park near my home."
+    },
+    {
+      "id": "B03",
+      "ko": "지난번에 저는 커피를 샀어요.",
+      "en": "The last time I went out, I bought coffee."
+    },
+    {
+      "id": "B04",
+      "ko": "예전에는 운동을 하지 않았어요.",
+      "en": "In the past, I didn't exercise."
+    },
+    {
+      "id": "B05",
+      "ko": "환불받는 것이 가능할까요?",
+      "en": "Would it be possible to get a refund?"
+    },
+    {
+      "id": "B06",
+      "ko": "저는 영화 보기를 좋아해요.",
+      "en": "I like watching movies."
+    },
+    {
+      "id": "B07",
+      "ko": "제 집 근처에 카페가 있어요.",
+      "en": "There is a café near my home."
+    },
+    {
+      "id": "B08",
+      "ko": "지난번에 저는 친구를 만났어요.",
+      "en": "The last time I went out, I met a friend."
+    },
+    {
+      "id": "B09",
+      "ko": "예전에는 버스를 탔어요.",
+      "en": "In the past, I took the bus."
+    },
+    {
+      "id": "B10",
+      "ko": "날짜를 변경하는 것이 가능할까요?",
+      "en": "Would it be possible to change the date?"
+    },
+    {
+      "id": "B11",
+      "ko": "저는 산책하기를 좋아해요.",
+      "en": "I like taking walks."
+    },
+    {
+      "id": "B12",
+      "ko": "제 집 근처에 마트가 있어요.",
+      "en": "There is a supermarket near my home."
+    },
+    {
+      "id": "B13",
+      "ko": "지난번에 저는 영화를 봤어요.",
+      "en": "The last time I went out, I watched a movie."
+    },
+    {
+      "id": "B14",
+      "ko": "예전에는 CD로 음악을 들었어요.",
+      "en": "In the past, I listened to CDs."
+    },
+    {
+      "id": "B15",
+      "ko": "다른 제품으로 교환하는 것이 가능할까요?",
+      "en": "Would it be possible to exchange it for another product?"
+    },
+    {
+      "id": "B16",
+      "ko": "저는 책 읽기를 좋아해요.",
+      "en": "I like reading books."
+    },
+    {
+      "id": "B17",
+      "ko": "제 집 근처에 지하철역이 있어요.",
+      "en": "There is a subway station near my home."
+    },
+    {
+      "id": "B18",
+      "ko": "지난번에 저는 공원에서 걸었어요.",
+      "en": "The last time I went out, I walked in the park."
+    },
+    {
+      "id": "B19",
+      "ko": "예전에는 일찍 잤어요.",
+      "en": "In the past, I went to bed early."
+    },
+    {
+      "id": "B20",
+      "ko": "예약을 하는 것이 가능할까요?",
+      "en": "Would it be possible to make a reservation?"
+    },
+    {
+      "id": "B21",
+      "ko": "저는 여행하기를 좋아해요.",
+      "en": "I like traveling."
+    },
+    {
+      "id": "B22",
+      "ko": "제 집 근처에 약국이 있어요.",
+      "en": "There is a pharmacy near my home."
+    },
+    {
+      "id": "B23",
+      "ko": "지난번에 저는 옷을 샀어요.",
+      "en": "The last time I went out, I bought clothes."
+    },
+    {
+      "id": "B24",
+      "ko": "예전에는 친구와 더 자주 만났어요.",
+      "en": "In the past, I met my friends more often."
+    },
+    {
+      "id": "B25",
+      "ko": "직원과 이야기하는 것이 가능할까요?",
+      "en": "Would it be possible to speak to a staff member?"
+    },
+    {
+      "id": "B26",
+      "ko": "저는 요리하기를 좋아해요.",
+      "en": "I like cooking."
+    },
+    {
+      "id": "B27",
+      "ko": "제 집 근처에 식당이 있어요.",
+      "en": "There is a restaurant near my home."
+    },
+    {
+      "id": "B28",
+      "ko": "지난번에 저는 저녁을 먹었어요.",
+      "en": "The last time I went out, I ate dinner."
+    },
+    {
+      "id": "B29",
+      "ko": "예전에는 작은 집에 살았어요.",
+      "en": "In the past, I lived in a small house."
+    },
+    {
+      "id": "B30",
+      "ko": "늦게 체크아웃하는 것이 가능할까요?",
+      "en": "Would it be possible to check out late?"
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I like cooking.",
+      "ko": "저는 요리하기를 좋아해요."
+    },
+    {
+      "id": "C02",
+      "en": "There is a restaurant near my home.",
+      "ko": "제 집 근처에 식당이 있어요."
+    },
+    {
+      "id": "C03",
+      "en": "The last time I went out, I ate dinner.",
+      "ko": "지난번에 저는 저녁을 먹었어요."
+    },
+    {
+      "id": "C04",
+      "en": "In the past, I lived in a small house.",
+      "ko": "예전에는 작은 집에 살았어요."
+    },
+    {
+      "id": "C05",
+      "en": "Would it be possible to check out late?",
+      "ko": "늦게 체크아웃하는 것이 가능할까요?"
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What do you like doing?",
+      "example": "I like listening to music."
+    },
+    {
+      "id": "C07",
+      "question": "Do you enjoy watching films?",
+      "example": "I like watching movies."
+    },
+    {
+      "id": "C08",
+      "question": "What is near your home?",
+      "example": "There is a park near my home."
+    },
+    {
+      "id": "C09",
+      "question": "Is there a café nearby?",
+      "example": "There is a café near my home."
+    },
+    {
+      "id": "C10",
+      "question": "What did you do the last time you went out?",
+      "example": "The last time I went out, I bought coffee."
+    },
+    {
+      "id": "C11",
+      "question": "Who did you meet last time?",
+      "example": "The last time I went out, I met a friend."
+    },
+    {
+      "id": "C12",
+      "question": "What did you do differently in the past?",
+      "example": "In the past, I didn't exercise."
+    },
+    {
+      "id": "C13",
+      "question": "How did you travel in the past?",
+      "example": "In the past, I took the bus."
+    },
+    {
+      "id": "C14",
+      "question": "Ask for a refund.",
+      "example": "Would it be possible to get a refund?"
+    },
+    {
+      "id": "C15",
+      "question": "Ask to change the date.",
+      "example": "Would it be possible to change the date?"
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about a recent enjoyable weekend.",
+      "model": "Last Saturday, I met my friend at a café. We drank coffee and talked for a long time. After that, we watched a movie. It was funny, so we laughed a lot. I had a great time."
+    },
+    {
+      "id": "D02",
+      "question": "You received a defective item. Call and suggest two solutions.",
+      "model": "Hello, I bought a phone charger from your store, but it doesn't work. Could I exchange it for a new one? If that's not possible, could I get a refund? I can bring the receipt. Thank you."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "Last Saturday I meet my friend.",
+      "correct": "Last Saturday I met my friend.",
+      "explanation": "과거 이야기는 과거형으로 유지해요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I can get refund?",
+      "correct": "Can I get a refund?",
+      "explanation": "조동사를 앞으로 보내고 a refund라고 해요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I live at Seoul.",
+      "correct": "I live in Seoul.",
+      "explanation": "도시 앞에는 in을 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "There is three rooms.",
+      "correct": "There are three rooms.",
+      "explanation": "복수 명사에는 are를 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I was very exciting about the trip.",
+      "correct": "I was very excited about the trip.",
+      "explanation": "사람의 감정은 excited예요."
+    },
+    {
+      "id": "E06",
+      "wrong": "How much the ticket costs?",
+      "correct": "How much does the ticket cost?",
+      "explanation": "직접 질문은 does + 동사원형을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I prefer walking than driving.",
+      "correct": "I prefer walking to driving.",
+      "explanation": "prefer A to B 구조예요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I didn't took a bus.",
+      "correct": "I didn't take a bus.",
+      "explanation": "didn't 뒤에는 동사원형을 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ],
+  "mock": {
+    "name": "Mock examination A — Familiar topics",
+    "questions": [
+      {
+        "id": "A01",
+        "question": "Please tell me a little bit about yourself.",
+        "model": "Hello, my name is Jisoo. I live in Seoul and work at an office. I enjoy listening to music and walking in the park. On weekends, I usually meet my friends or relax at home."
+      },
+      {
+        "id": "A02",
+        "question": "Describe your home. What does it look like?",
+        "model": "I live in a small apartment. There are two bedrooms and a living room. My bedroom has a bed and a desk next to the window. It is quiet and comfortable, so I like spending time there."
+      },
+      {
+        "id": "A03",
+        "question": "What do you usually do when you are at home?",
+        "model": "When I come home from work, I usually take a shower and cook dinner. After dinner, I watch TV or listen to music. On weekends, I clean my room and sometimes invite a friend over."
+      },
+      {
+        "id": "A04",
+        "question": "Tell me about something interesting that happened at your home recently.",
+        "model": "Last weekend, I invited my friends to my apartment. We cooked pasta together, but I accidentally added too much salt. We laughed and ordered pizza instead. We still had a great time."
+      },
+      {
+        "id": "A05",
+        "question": "What kind of music do you like? Why do you like it?",
+        "model": "I like pop music and ballads. Pop music gives me energy, especially when I exercise. When I feel tired, I listen to slow songs because they help me relax."
+      },
+      {
+        "id": "A06",
+        "question": "When and where do you usually listen to music?",
+        "model": "I listen to music almost every day. In the morning, I listen on the subway. After work, I play music while cooking. I also listen to music at the gym because it makes exercise more enjoyable."
+      },
+      {
+        "id": "A07",
+        "question": "Tell me about a memorable experience related to music.",
+        "model": "Last year, I went to a concert with my friend. We had waited a long time to see our favorite singer. When the singer performed our favorite song, everyone sang along. I was really excited and happy."
+      },
+      {
+        "id": "A08",
+        "question": "Describe your neighborhood. What places are near your home?",
+        "model": "My neighborhood is quiet and convenient. There is a park across from my apartment. A supermarket and a subway station are within walking distance. I can buy groceries and go to work easily."
+      },
+      {
+        "id": "A09",
+        "question": "What do you usually do in your neighborhood on weekends?",
+        "model": "I usually walk around the park on Saturday morning. After that, I buy a coffee from a small café. Sometimes I meet my friends at a restaurant nearby. On Sunday, I go to the supermarket."
+      },
+      {
+        "id": "A10",
+        "question": "How has your neighborhood changed since you moved there?",
+        "model": "When I first moved here, there were only a few cafés. Now there are many restaurants and stores. The subway station has also become busier. It is more convenient now, but sometimes I miss how quiet it used to be."
+      },
+      {
+        "id": "A11",
+        "question": "You want to join a gym. Call and ask three or four questions.",
+        "model": "Hello, I'm interested in joining your gym. How much is a monthly membership? What time do you open and close? Do you offer personal training? Is there a fee for lockers? Thank you."
+      },
+      {
+        "id": "A12",
+        "question": "The gym has changed its hours. Explain your problem and suggest two solutions.",
+        "model": "Hello, I joined your gym last month, but I heard that it now closes at nine. I finish work at eight thirty, so I can't exercise long enough. Could you extend the hours? If not, could I transfer to another branch? Thank you for your help."
+      },
+      {
+        "id": "A13",
+        "question": "Tell me about a time when you had a problem with a service or reservation.",
+        "model": "Last month, I booked a table at a restaurant. When I arrived, the staff couldn't find my reservation. I showed them my confirmation message. They found another table after a few minutes. I was relieved."
+      },
+      {
+        "id": "A14",
+        "question": "How has technology changed how you communicate with other people?",
+        "model": "In the past, I usually called my friends or met them in person. Nowadays, I send messages and make video calls on my phone. It's easy to contact friends who live far away. I still prefer meeting people in person when possible."
+      },
+      {
+        "id": "A15",
+        "question": "Do you think people spend too much time on smartphones? Explain.",
+        "model": "I think many people spend too much time on their phones. For example, I sometimes watch videos for hours without noticing. Phones are useful, but they can distract us from work and family. I think we should take regular breaks."
+      }
+    ]
+  }
+}

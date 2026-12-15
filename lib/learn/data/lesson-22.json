@@ -1,0 +1,406 @@
+{
+  "number": 22,
+  "week": 8,
+  "title": "Comparing places and activities",
+  "titleKo": "장소와 활동 비교",
+  "objective": "Use comparative adjectives, than, prefer and reasons.",
+  "objectiveKo": "비교급과 선호의 이유를 말한다.",
+  "grammarNote": "짧은 형용사에는 -er, 긴 형용사에는 more를 주로 사용합니다. than으로 비교 대상을 명시합니다. good→better입니다.",
+  "review": [
+    {
+      "ko": "처음에 저는 긴장됐어요.",
+      "en": "At first, I felt nervous."
+    },
+    {
+      "ko": "저는 친구가 찾아왔기 때문에 놀랐어요.",
+      "en": "I was surprised because my friend showed up."
+    },
+    {
+      "ko": "그 일은 저를 행복하게 만들었어요.",
+      "en": "That experience made me happy."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "This café is [...] than that one.",
+      "ko": "이 카페는 저 카페보다 저렴해요.",
+      "en": "This café is cheaper than that one."
+    },
+    {
+      "pattern": "The subway is [...] than the bus.",
+      "ko": "지하철은 버스보다 빨라요.",
+      "en": "The subway is faster than the bus."
+    },
+    {
+      "pattern": "I prefer [...].",
+      "ko": "저는 헬스장 운동보다 홈트레이닝을 더 좋아해요.",
+      "en": "I prefer working out at home to going to the gym."
+    },
+    {
+      "pattern": "One advantage of [...] is the price.",
+      "ko": "온라인 쇼핑의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of online shopping is the price."
+    },
+    {
+      "pattern": "However, [...] also has disadvantages.",
+      "ko": "온라인 쇼핑은 반면에 단점도 있어요.",
+      "en": "However, online shopping also has disadvantages."
+    }
+  ],
+  "build": [
+    "The subway is fast.",
+    "The subway is faster than the bus.",
+    "I prefer the subway because it is usually more predictable."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "이 카페는 저 카페보다 커요.",
+      "en": "This café is bigger than that one."
+    },
+    {
+      "id": "A02",
+      "ko": "이 카페는 저 카페보다 작아요.",
+      "en": "This café is smaller than that one."
+    },
+    {
+      "id": "A03",
+      "ko": "지하철은 버스보다 더 붐벼요.",
+      "en": "The subway is more crowded than the bus."
+    },
+    {
+      "id": "A04",
+      "ko": "지하철은 버스보다 더 편안해요.",
+      "en": "The subway is more comfortable than the bus."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 온라인 쇼핑보다 직접 쇼핑을 더 좋아해요.",
+      "en": "I prefer shopping in person to shopping online."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 영화보다 음악을 더 좋아해요.",
+      "en": "I prefer music to movies."
+    },
+    {
+      "id": "A07",
+      "ko": "동네 식당의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of local restaurants is the price."
+    },
+    {
+      "id": "A08",
+      "ko": "중고 제품의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of secondhand products is the price."
+    },
+    {
+      "id": "A09",
+      "ko": "자동차 이용은 반면에 단점도 있어요.",
+      "en": "However, driving also has disadvantages."
+    },
+    {
+      "id": "A10",
+      "ko": "재택근무는 반면에 단점도 있어요.",
+      "en": "However, working from home also has disadvantages."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "이 카페는 저 카페보다 저렴해요.",
+      "en": "This café is cheaper than that one."
+    },
+    {
+      "id": "B02",
+      "ko": "지하철은 버스보다 빨라요.",
+      "en": "The subway is faster than the bus."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 헬스장 운동보다 홈트레이닝을 더 좋아해요.",
+      "en": "I prefer working out at home to going to the gym."
+    },
+    {
+      "id": "B04",
+      "ko": "온라인 쇼핑의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of online shopping is the price."
+    },
+    {
+      "id": "B05",
+      "ko": "온라인 쇼핑은 반면에 단점도 있어요.",
+      "en": "However, online shopping also has disadvantages."
+    },
+    {
+      "id": "B06",
+      "ko": "이 카페는 저 카페보다 조용해요.",
+      "en": "This café is quieter than that one."
+    },
+    {
+      "id": "B07",
+      "ko": "지하철은 버스보다 편리해요.",
+      "en": "The subway is more convenient than the bus."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 겨울보다 여름을 더 좋아해요.",
+      "en": "I prefer summer to winter."
+    },
+    {
+      "id": "B09",
+      "ko": "대중교통의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of public transportation is the price."
+    },
+    {
+      "id": "B10",
+      "ko": "도시 생활은 반면에 단점도 있어요.",
+      "en": "However, city life also has disadvantages."
+    },
+    {
+      "id": "B11",
+      "ko": "이 카페는 저 카페보다 커요.",
+      "en": "This café is bigger than that one."
+    },
+    {
+      "id": "B12",
+      "ko": "지하철은 버스보다 더 붐벼요.",
+      "en": "The subway is more crowded than the bus."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 온라인 쇼핑보다 직접 쇼핑을 더 좋아해요.",
+      "en": "I prefer shopping in person to shopping online."
+    },
+    {
+      "id": "B14",
+      "ko": "동네 식당의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of local restaurants is the price."
+    },
+    {
+      "id": "B15",
+      "ko": "자동차 이용은 반면에 단점도 있어요.",
+      "en": "However, driving also has disadvantages."
+    },
+    {
+      "id": "B16",
+      "ko": "이 카페는 저 카페보다 작아요.",
+      "en": "This café is smaller than that one."
+    },
+    {
+      "id": "B17",
+      "ko": "지하철은 버스보다 더 편안해요.",
+      "en": "The subway is more comfortable than the bus."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 영화보다 음악을 더 좋아해요.",
+      "en": "I prefer music to movies."
+    },
+    {
+      "id": "B19",
+      "ko": "중고 제품의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of secondhand products is the price."
+    },
+    {
+      "id": "B20",
+      "ko": "재택근무는 반면에 단점도 있어요.",
+      "en": "However, working from home also has disadvantages."
+    },
+    {
+      "id": "B21",
+      "ko": "이 카페는 저 카페보다 더 편안해요.",
+      "en": "This café is more comfortable than that one."
+    },
+    {
+      "id": "B22",
+      "ko": "지하철은 버스보다 더 예측하기 쉬워요.",
+      "en": "The subway is more predictable than the bus."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 차보다 커피를 더 좋아해요.",
+      "en": "I prefer coffee to tea."
+    },
+    {
+      "id": "B24",
+      "ko": "버스의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of taking the bus is the price."
+    },
+    {
+      "id": "B25",
+      "ko": "헬스장 운동은 반면에 단점도 있어요.",
+      "en": "However, working out at a gym also has disadvantages."
+    },
+    {
+      "id": "B26",
+      "ko": "이 카페는 저 카페보다 더 인기가 많아요.",
+      "en": "This café is more popular than that one."
+    },
+    {
+      "id": "B27",
+      "ko": "지하철은 버스보다 더 효율적이에요.",
+      "en": "The subway is more efficient than the bus."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 도시보다 시골을 더 좋아해요.",
+      "en": "I prefer the countryside to the city."
+    },
+    {
+      "id": "B29",
+      "ko": "집에서 요리하는 것의 장점 중 하나는 가격이에요.",
+      "en": "One advantage of cooking at home is the price."
+    },
+    {
+      "id": "B30",
+      "ko": "스마트폰 사용은 반면에 단점도 있어요.",
+      "en": "However, using a smartphone also has disadvantages."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "This café is more popular than that one.",
+      "ko": "이 카페는 저 카페보다 더 인기가 많아요."
+    },
+    {
+      "id": "C02",
+      "en": "The subway is more efficient than the bus.",
+      "ko": "지하철은 버스보다 더 효율적이에요."
+    },
+    {
+      "id": "C03",
+      "en": "I prefer the countryside to the city.",
+      "ko": "저는 도시보다 시골을 더 좋아해요."
+    },
+    {
+      "id": "C04",
+      "en": "One advantage of cooking at home is the price.",
+      "ko": "집에서 요리하는 것의 장점 중 하나는 가격이에요."
+    },
+    {
+      "id": "C05",
+      "en": "However, using a smartphone also has disadvantages.",
+      "ko": "스마트폰 사용은 반면에 단점도 있어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "How is this café different from that one?",
+      "example": "This café is cheaper than that one."
+    },
+    {
+      "id": "C07",
+      "question": "Which café is quieter?",
+      "example": "This café is quieter than that one."
+    },
+    {
+      "id": "C08",
+      "question": "How does the subway compare to the bus?",
+      "example": "The subway is faster than the bus."
+    },
+    {
+      "id": "C09",
+      "question": "Which is more convenient?",
+      "example": "The subway is more convenient than the bus."
+    },
+    {
+      "id": "C10",
+      "question": "Which do you prefer, exercising at home or at a gym?",
+      "example": "I prefer working out at home to going to the gym."
+    },
+    {
+      "id": "C11",
+      "question": "Do you prefer summer or winter?",
+      "example": "I prefer summer to winter."
+    },
+    {
+      "id": "C12",
+      "question": "What is one advantage of online shopping?",
+      "example": "One advantage of online shopping is the price."
+    },
+    {
+      "id": "C13",
+      "question": "What is one advantage of public transportation?",
+      "example": "One advantage of public transportation is the price."
+    },
+    {
+      "id": "C14",
+      "question": "What has disadvantages despite its benefits?",
+      "example": "However, online shopping also has disadvantages."
+    },
+    {
+      "id": "C15",
+      "question": "Does city life have disadvantages?",
+      "example": "However, city life also has disadvantages."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Compare shopping online and shopping in person.",
+      "model": "Shopping online is usually more convenient because I can compare prices at home. However, I can't try on clothes before buying them. Shopping in person takes more time, but I can see the products. I prefer online shopping for books and in-person shopping for clothes."
+    },
+    {
+      "id": "D02",
+      "question": "Compare two places you like to visit.",
+      "model": "I often visit a local café and a park. The café is quieter and more comfortable when it rains. The park is bigger, and I can exercise there. I prefer the park when the weather is nice."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "This is more cheaper.",
+      "correct": "This is cheaper.",
+      "explanation": "-er 비교급에는 more를 함께 쓰지 않아요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I prefer coffee than tea.",
+      "correct": "I prefer coffee to tea.",
+      "explanation": "prefer A to B 구조예요."
+    },
+    {
+      "id": "E03",
+      "wrong": "My room is more big.",
+      "correct": "My room is bigger.",
+      "explanation": "big의 비교급은 bigger예요."
+    },
+    {
+      "id": "E04",
+      "wrong": "This café is better then that one.",
+      "correct": "This café is better than that one.",
+      "explanation": "비교에는 than을 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "The bus is more fast than walking.",
+      "correct": "The bus is faster than walking.",
+      "explanation": "fast의 비교급은 faster예요."
+    },
+    {
+      "id": "E06",
+      "wrong": "This is the most cheapest option.",
+      "correct": "This is the cheapest option.",
+      "explanation": "최상급 cheapest에 most를 중복하지 않아요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I like tea more that coffee.",
+      "correct": "I like tea more than coffee.",
+      "explanation": "비교에는 more than을 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "The park is as quiet than my room.",
+      "correct": "The park is as quiet as my room.",
+      "explanation": "동등 비교는 as + 형용사 + as예요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "number": 5,
+  "week": 2,
+  "title": "Home and family",
+  "titleKo": "집과 가족",
+  "objective": "Use there is/are, have/has and location prepositions.",
+  "objectiveKo": "존재와 위치를 표현한다.",
+  "grammarNote": "There is + 단수, There are + 복수. have/has는 소유·관계, in/on/next to는 위치 표현에 사용합니다.",
+  "review": [
+    {
+      "ko": "저는 여섯 시에 일어나요.",
+      "en": "I wake up at six."
+    },
+    {
+      "ko": "저는 아침에 보통 샤워해요.",
+      "en": "I usually take a shower in the morning."
+    },
+    {
+      "ko": "퇴근 후에 저는 집에 가요.",
+      "en": "After work, I go home."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "There is [...] in my room.",
+      "ko": "제 방에는 침대가 있어요.",
+      "en": "There is a bed in my room."
+    },
+    {
+      "pattern": "There are [...] in my home.",
+      "ko": "우리 집에는 침실 두 개가 있어요.",
+      "en": "There are two bedrooms in my home."
+    },
+    {
+      "pattern": "I live with [...].",
+      "ko": "저는 가족과 함께 살아요.",
+      "en": "I live with my family."
+    },
+    {
+      "pattern": "[...].",
+      "ko": "책상은 창문 옆에 있어요.",
+      "en": "The desk is next to the window."
+    },
+    {
+      "pattern": "My home is [...].",
+      "ko": "제 집은 작아요.",
+      "en": "My home is small."
+    }
+  ],
+  "build": [
+    "There is a bed.",
+    "There is a bed in my room.",
+    "There is a bed next to my desk, and my room is quiet."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "제 방에는 의자가 있어요.",
+      "en": "There is a chair in my room."
+    },
+    {
+      "id": "A02",
+      "ko": "제 방에는 창문이 있어요.",
+      "en": "There is a window in my room."
+    },
+    {
+      "id": "A03",
+      "ko": "우리 집에는 창문 세 개가 있어요.",
+      "en": "There are three windows in my home."
+    },
+    {
+      "id": "A04",
+      "ko": "우리 집에는 방 네 개가 있어요.",
+      "en": "There are four rooms in my home."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 친구와 함께 살아요.",
+      "en": "I live with a friend."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 여동생과 함께 살아요.",
+      "en": "I live with my younger sister."
+    },
+    {
+      "id": "A07",
+      "ko": "침대는 책상 옆에 있어요.",
+      "en": "The bed is next to the desk."
+    },
+    {
+      "id": "A08",
+      "ko": "의자는 식탁 옆에 있어요.",
+      "en": "The chair is next to the dining table."
+    },
+    {
+      "id": "A09",
+      "ko": "제 집은 깨끗해요.",
+      "en": "My home is clean."
+    },
+    {
+      "id": "A10",
+      "ko": "제 집은 조용해요.",
+      "en": "My home is quiet."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "제 방에는 침대가 있어요.",
+      "en": "There is a bed in my room."
+    },
+    {
+      "id": "B02",
+      "ko": "우리 집에는 침실 두 개가 있어요.",
+      "en": "There are two bedrooms in my home."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 가족과 함께 살아요.",
+      "en": "I live with my family."
+    },
+    {
+      "id": "B04",
+      "ko": "책상은 창문 옆에 있어요.",
+      "en": "The desk is next to the window."
+    },
+    {
+      "id": "B05",
+      "ko": "제 집은 작아요.",
+      "en": "My home is small."
+    },
+    {
+      "id": "B06",
+      "ko": "제 방에는 책상이 있어요.",
+      "en": "There is a desk in my room."
+    },
+    {
+      "id": "B07",
+      "ko": "우리 집에는 화장실 두 개가 있어요.",
+      "en": "There are two bathrooms in my home."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 부모님과 함께 살아요.",
+      "en": "I live with my parents."
+    },
+    {
+      "id": "B09",
+      "ko": "소파는 TV 옆에 있어요.",
+      "en": "The sofa is next to the TV."
+    },
+    {
+      "id": "B10",
+      "ko": "제 집은 편안해요.",
+      "en": "My home is comfortable."
+    },
+    {
+      "id": "B11",
+      "ko": "제 방에는 의자가 있어요.",
+      "en": "There is a chair in my room."
+    },
+    {
+      "id": "B12",
+      "ko": "우리 집에는 창문 세 개가 있어요.",
+      "en": "There are three windows in my home."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 친구와 함께 살아요.",
+      "en": "I live with a friend."
+    },
+    {
+      "id": "B14",
+      "ko": "침대는 책상 옆에 있어요.",
+      "en": "The bed is next to the desk."
+    },
+    {
+      "id": "B15",
+      "ko": "제 집은 깨끗해요.",
+      "en": "My home is clean."
+    },
+    {
+      "id": "B16",
+      "ko": "제 방에는 창문이 있어요.",
+      "en": "There is a window in my room."
+    },
+    {
+      "id": "B17",
+      "ko": "우리 집에는 방 네 개가 있어요.",
+      "en": "There are four rooms in my home."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 여동생과 함께 살아요.",
+      "en": "I live with my younger sister."
+    },
+    {
+      "id": "B19",
+      "ko": "의자는 식탁 옆에 있어요.",
+      "en": "The chair is next to the dining table."
+    },
+    {
+      "id": "B20",
+      "ko": "제 집은 조용해요.",
+      "en": "My home is quiet."
+    },
+    {
+      "id": "B21",
+      "ko": "제 방에는 옷장이 있어요.",
+      "en": "There is a closet in my room."
+    },
+    {
+      "id": "B22",
+      "ko": "우리 집에는 의자 네 개가 있어요.",
+      "en": "There are four chairs in my home."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 형과 함께 살아요.",
+      "en": "I live with my older brother."
+    },
+    {
+      "id": "B24",
+      "ko": "냉장고는 싱크대 옆에 있어요.",
+      "en": "The refrigerator is next to the sink."
+    },
+    {
+      "id": "B25",
+      "ko": "제 집은 아늑해요.",
+      "en": "My home is cozy."
+    },
+    {
+      "id": "B26",
+      "ko": "제 방에는 거울이 있어요.",
+      "en": "There is a mirror in my room."
+    },
+    {
+      "id": "B27",
+      "ko": "우리 집에는 책상 두 개가 있어요.",
+      "en": "There are two desks in my home."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 배우자와 함께 살아요.",
+      "en": "I live with my spouse."
+    },
+    {
+      "id": "B29",
+      "ko": "가방은 문 옆에 있어요.",
+      "en": "The bag is next to the door."
+    },
+    {
+      "id": "B30",
+      "ko": "제 집은 밝아요.",
+      "en": "My home is bright."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "There is a mirror in my room.",
+      "ko": "제 방에는 거울이 있어요."
+    },
+    {
+      "id": "C02",
+      "en": "There are two desks in my home.",
+      "ko": "우리 집에는 책상 두 개가 있어요."
+    },
+    {
+      "id": "C03",
+      "en": "I live with my spouse.",
+      "ko": "저는 배우자와 함께 살아요."
+    },
+    {
+      "id": "C04",
+      "en": "The bag is next to the door.",
+      "ko": "가방은 문 옆에 있어요."
+    },
+    {
+      "id": "C05",
+      "en": "My home is bright.",
+      "ko": "제 집은 밝아요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What is in your room?",
+      "example": "There is a bed in my room."
+    },
+    {
+      "id": "C07",
+      "question": "What furniture is in your room?",
+      "example": "There is a desk in my room."
+    },
+    {
+      "id": "C08",
+      "question": "How many bedrooms are in your home?",
+      "example": "There are two bedrooms in my home."
+    },
+    {
+      "id": "C09",
+      "question": "How many bathrooms are there?",
+      "example": "There are two bathrooms in my home."
+    },
+    {
+      "id": "C10",
+      "question": "Who do you live with?",
+      "example": "I live with my family."
+    },
+    {
+      "id": "C11",
+      "question": "Do you live with your parents?",
+      "example": "I live with my parents."
+    },
+    {
+      "id": "C12",
+      "question": "Where is the desk?",
+      "example": "The desk is next to the window."
+    },
+    {
+      "id": "C13",
+      "question": "Where is the sofa?",
+      "example": "The sofa is next to the TV."
+    },
+    {
+      "id": "C14",
+      "question": "What is your home like?",
+      "example": "My home is small."
+    },
+    {
+      "id": "C15",
+      "question": "Is your home comfortable?",
+      "example": "My home is comfortable."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Describe your home and your favorite room.",
+      "model": "I live in an apartment with my family. There are two bedrooms and a living room. My favorite room is my bedroom. There is a bed and a desk in it. It is cozy and quiet."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about the people you live with.",
+      "model": "I live with my parents and my sister. My mother likes cooking. My father likes reading. My sister studies English. We usually eat dinner together."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "There have two rooms.",
+      "correct": "There are two rooms.",
+      "explanation": "존재를 표현할 때 there is/are를 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "My desk is next the window.",
+      "correct": "My desk is next to the window.",
+      "explanation": "next to는 함께 쓰는 표현이에요."
+    },
+    {
+      "id": "E03",
+      "wrong": "There is two chairs.",
+      "correct": "There are two chairs.",
+      "explanation": "복수 명사에는 there are를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "There are a bed.",
+      "correct": "There is a bed.",
+      "explanation": "단수 명사에는 there is를 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "My mother have a car.",
+      "correct": "My mother has a car.",
+      "explanation": "3인칭 단수는 has예요."
+    },
+    {
+      "id": "E06",
+      "wrong": "The book is in the desk. (on top)",
+      "correct": "The book is on the desk.",
+      "explanation": "책상 위에 있다는 뜻은 on이에요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I live my parents.",
+      "correct": "I live with my parents.",
+      "explanation": "함께 산다는 의미에는 with를 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "My room small.",
+      "correct": "My room is small.",
+      "explanation": "형용사 앞에 be동사가 필요해요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

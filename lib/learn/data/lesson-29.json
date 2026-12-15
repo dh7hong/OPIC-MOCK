@@ -1,0 +1,406 @@
+{
+  "number": 29,
+  "week": 10,
+  "title": "Cancellations and alternatives",
+  "titleKo": "예약 변경 및 대안 제시",
+  "objective": "Explain a change, propose two alternatives and confirm a new arrangement.",
+  "objectiveKo": "변경 사유와 두 가지 대안을 제시한다.",
+  "grammarNote": "",
+  "review": [
+    {
+      "ko": "저는 어제 헤드폰을 샀어요.",
+      "en": "I bought headphones yesterday."
+    },
+    {
+      "ko": "그런데 제품이 작동하지 않아요.",
+      "en": "However, the product doesn't work."
+    },
+    {
+      "ko": "제가 새 제품으로 교환할 수 있을까요?",
+      "en": "Could I exchange it for a new one?"
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I booked [...].",
+      "ko": "저는 금요일에 객실을 예약했어요.",
+      "en": "I booked a room for Friday."
+    },
+    {
+      "pattern": "Unfortunately, I can't [...].",
+      "ko": "그런데 그날 갈 수 없어요.",
+      "en": "Unfortunately, I can't go that day."
+    },
+    {
+      "pattern": "Could we change it to [...]?",
+      "ko": "토요일로 변경할 수 있을까요?",
+      "en": "Could we change it to Saturday?"
+    },
+    {
+      "pattern": "If that's not possible, could I [...]?",
+      "ko": "만약 안 된다면 예약을 취소할 수 있을까요?",
+      "en": "If that's not possible, could I cancel the booking?"
+    },
+    {
+      "pattern": "Please confirm [...].",
+      "ko": "새 날짜를 확인해 주세요.",
+      "en": "Please confirm the new date."
+    }
+  ],
+  "build": [
+    "I can't come.",
+    "I can't come on Friday because I have to work.",
+    "Could we move the reservation to Saturday? If not, could we try next week?"
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 오전 열 시에 상담을 예약했어요.",
+      "en": "I booked an appointment for ten a.m.."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 토요일 투어를 예약했어요.",
+      "en": "I booked a Saturday tour."
+    },
+    {
+      "id": "A03",
+      "ko": "그런데 예약을 지킬 수 없어요.",
+      "en": "Unfortunately, I can't keep my reservation."
+    },
+    {
+      "id": "A04",
+      "ko": "그런데 여행할 수 없어요.",
+      "en": "Unfortunately, I can't travel."
+    },
+    {
+      "id": "A05",
+      "ko": "다음 주로 변경할 수 있을까요?",
+      "en": "Could we change it to next week?"
+    },
+    {
+      "id": "A06",
+      "ko": "오후 세 시로 변경할 수 있을까요?",
+      "en": "Could we change it to three p.m.?"
+    },
+    {
+      "id": "A07",
+      "ko": "만약 안 된다면 다른 시간을 선택할 수 있을까요?",
+      "en": "If that's not possible, could I choose another time?"
+    },
+    {
+      "id": "A08",
+      "ko": "만약 안 된다면 환불받을 수 있을까요?",
+      "en": "If that's not possible, could I get a refund?"
+    },
+    {
+      "id": "A09",
+      "ko": "변경된 예약을 확인해 주세요.",
+      "en": "Please confirm the updated reservation."
+    },
+    {
+      "id": "A10",
+      "ko": "환불 금액을 확인해 주세요.",
+      "en": "Please confirm the refund amount."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 금요일에 객실을 예약했어요.",
+      "en": "I booked a room for Friday."
+    },
+    {
+      "id": "B02",
+      "ko": "그런데 그날 갈 수 없어요.",
+      "en": "Unfortunately, I can't go that day."
+    },
+    {
+      "id": "B03",
+      "ko": "토요일로 변경할 수 있을까요?",
+      "en": "Could we change it to Saturday?"
+    },
+    {
+      "id": "B04",
+      "ko": "만약 안 된다면 예약을 취소할 수 있을까요?",
+      "en": "If that's not possible, could I cancel the booking?"
+    },
+    {
+      "id": "B05",
+      "ko": "새 날짜를 확인해 주세요.",
+      "en": "Please confirm the new date."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 두 명이 앉을 테이블을 예약했어요.",
+      "en": "I booked a table for two."
+    },
+    {
+      "id": "B07",
+      "ko": "그런데 제시간에 도착할 수 없어요.",
+      "en": "Unfortunately, I can't arrive on time."
+    },
+    {
+      "id": "B08",
+      "ko": "더 늦은 시간으로 변경할 수 있을까요?",
+      "en": "Could we change it to a later time?"
+    },
+    {
+      "id": "B09",
+      "ko": "만약 안 된다면 크레딧으로 받을 수 있을까요?",
+      "en": "If that's not possible, could I get a credit?"
+    },
+    {
+      "id": "B10",
+      "ko": "새 시간을 확인해 주세요.",
+      "en": "Please confirm the new time."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 오전 열 시에 상담을 예약했어요.",
+      "en": "I booked an appointment for ten a.m.."
+    },
+    {
+      "id": "B12",
+      "ko": "그런데 예약을 지킬 수 없어요.",
+      "en": "Unfortunately, I can't keep my reservation."
+    },
+    {
+      "id": "B13",
+      "ko": "다음 주로 변경할 수 있을까요?",
+      "en": "Could we change it to next week?"
+    },
+    {
+      "id": "B14",
+      "ko": "만약 안 된다면 다른 시간을 선택할 수 있을까요?",
+      "en": "If that's not possible, could I choose another time?"
+    },
+    {
+      "id": "B15",
+      "ko": "변경된 예약을 확인해 주세요.",
+      "en": "Please confirm the updated reservation."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 토요일 투어를 예약했어요.",
+      "en": "I booked a Saturday tour."
+    },
+    {
+      "id": "B17",
+      "ko": "그런데 여행할 수 없어요.",
+      "en": "Unfortunately, I can't travel."
+    },
+    {
+      "id": "B18",
+      "ko": "오후 세 시로 변경할 수 있을까요?",
+      "en": "Could we change it to three p.m.?"
+    },
+    {
+      "id": "B19",
+      "ko": "만약 안 된다면 환불받을 수 있을까요?",
+      "en": "If that's not possible, could I get a refund?"
+    },
+    {
+      "id": "B20",
+      "ko": "환불 금액을 확인해 주세요.",
+      "en": "Please confirm the refund amount."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 영화표 두 장을 예약했어요.",
+      "en": "I booked two movie tickets."
+    },
+    {
+      "id": "B22",
+      "ko": "그런데 수업에 참석할 수 없어요.",
+      "en": "Unfortunately, I can't attend the class."
+    },
+    {
+      "id": "B23",
+      "ko": "다른 날짜로 변경할 수 있을까요?",
+      "en": "Could we change it to another date?"
+    },
+    {
+      "id": "B24",
+      "ko": "만약 안 된다면 대기 명단에 이름을 올릴 수 있을까요?",
+      "en": "If that's not possible, could I join the waiting list?"
+    },
+    {
+      "id": "B25",
+      "ko": "취소 여부를 확인해 주세요.",
+      "en": "Please confirm the cancellation."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 기차표를 예약했어요.",
+      "en": "I booked a train ticket."
+    },
+    {
+      "id": "B27",
+      "ko": "그런데 오전에 갈 수 없어요.",
+      "en": "Unfortunately, I can't come in the morning."
+    },
+    {
+      "id": "B28",
+      "ko": "일요일 아침으로 변경할 수 있을까요?",
+      "en": "Could we change it to Sunday morning?"
+    },
+    {
+      "id": "B29",
+      "ko": "만약 안 된다면 다른 지점에 예약할 수 있을까요?",
+      "en": "If that's not possible, could I book at another branch?"
+    },
+    {
+      "id": "B30",
+      "ko": "예약 번호를 확인해 주세요.",
+      "en": "Please confirm the booking number."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I booked a train ticket.",
+      "ko": "저는 기차표를 예약했어요."
+    },
+    {
+      "id": "C02",
+      "en": "Unfortunately, I can't come in the morning.",
+      "ko": "그런데 오전에 갈 수 없어요."
+    },
+    {
+      "id": "C03",
+      "en": "Could we change it to Sunday morning?",
+      "ko": "일요일 아침으로 변경할 수 있을까요?"
+    },
+    {
+      "id": "C04",
+      "en": "If that's not possible, could I book at another branch?",
+      "ko": "만약 안 된다면 다른 지점에 예약할 수 있을까요?"
+    },
+    {
+      "id": "C05",
+      "en": "Please confirm the booking number.",
+      "ko": "예약 번호를 확인해 주세요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "Explain what you booked.",
+      "example": "I booked a room for Friday."
+    },
+    {
+      "id": "C07",
+      "question": "Explain you booked a table.",
+      "example": "I booked a table for two."
+    },
+    {
+      "id": "C08",
+      "question": "Explain why you cannot attend.",
+      "example": "Unfortunately, I can't go that day."
+    },
+    {
+      "id": "C09",
+      "question": "Explain why you cannot arrive on time.",
+      "example": "Unfortunately, I can't arrive on time."
+    },
+    {
+      "id": "C10",
+      "question": "Suggest Saturday instead.",
+      "example": "Could we change it to Saturday?"
+    },
+    {
+      "id": "C11",
+      "question": "Suggest a later time.",
+      "example": "Could we change it to a later time?"
+    },
+    {
+      "id": "C12",
+      "question": "Suggest canceling the booking.",
+      "example": "If that's not possible, could I cancel the booking?"
+    },
+    {
+      "id": "C13",
+      "question": "Suggest getting a credit.",
+      "example": "If that's not possible, could I get a credit?"
+    },
+    {
+      "id": "C14",
+      "question": "Ask to confirm the new date.",
+      "example": "Please confirm the new date."
+    },
+    {
+      "id": "C15",
+      "question": "Ask to confirm the new time.",
+      "example": "Please confirm the new time."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "You cannot attend a hotel reservation on Friday. Call and suggest alternatives.",
+      "model": "Hello, I booked a room for Friday, but I can't travel that day because of work. Could we change it to Saturday? If no rooms are available, could I move the booking to next weekend instead? Please tell me if there is a change fee. Thank you."
+    },
+    {
+      "id": "D02",
+      "question": "You will miss a medical appointment. Call and make another arrangement.",
+      "model": "Hello, I have an appointment at ten this morning, but I can't arrive on time. Could I come at three this afternoon? If that's not possible, could I reschedule for tomorrow? Please confirm the new time. Thank you."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I can't to go.",
+      "correct": "I can't go.",
+      "explanation": "can/can't 뒤 동사원형을 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "Can I change at Saturday?",
+      "correct": "Can I change it to Saturday?",
+      "explanation": "변경 대상과 새로운 시간 앞의 to를 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I need cancel my appointment.",
+      "correct": "I need to cancel my appointment.",
+      "explanation": "need 뒤에는 to + 동사를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "Can we meet in Tuesday?",
+      "correct": "Can we meet on Tuesday?",
+      "explanation": "요일 앞에는 on을 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "Does seven works for you?",
+      "correct": "Does seven work for you?",
+      "explanation": "does 뒤에는 동사원형 work를 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I would like reschedule.",
+      "correct": "I would like to reschedule.",
+      "explanation": "would like 뒤에는 to부정사를 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "Could we to meet tomorrow?",
+      "correct": "Could we meet tomorrow?",
+      "explanation": "could 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "Thank you for help me.",
+      "correct": "Thank you for helping me.",
+      "explanation": "전치사 for 뒤에는 -ing를 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

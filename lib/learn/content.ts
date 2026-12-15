@@ -40,6 +40,11 @@ export function lessonItems(lesson: Lesson): Item[] {
   const add = (id: string, kind: ItemKind, prompt: string, reveal: Reveal, extra = false, audio?: string) =>
     items.push({ id, kind, prompt, reveal, ...(extra ? { extra } : {}), ...(audio ? { audio } : {}) });
 
+  // The workbook's mock-exam ids (A01, B01...) would clash with the sections', so they become M01-M15.
+  lesson.mock?.questions.forEach((q, i) =>
+    add(`M${String(i + 1).padStart(2, "0")}`, "speak", q.question, { answer: q.model }),
+  );
+
   lesson.review.forEach((r, i) => add(`R${i + 1}`, "translate", r.ko, { answer: r.en }));
   lesson.a.forEach((a) => add(a.id, "translate", a.ko, { answer: a.en }));
   lesson.b.forEach((b, i) => add(b.id, "translate", b.ko, { answer: b.en }, i >= 10));

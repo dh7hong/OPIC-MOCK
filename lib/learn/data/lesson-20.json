@@ -1,0 +1,406 @@
+{
+  "number": 20,
+  "week": 7,
+  "title": "Problems and unexpected incidents",
+  "titleKo": "돌발 사건 이야기",
+  "objective": "Explain background, complication, response and resolution.",
+  "objectiveKo": "문제 발생과 대처 과정을 말한다.",
+  "grammarNote": "suddenly, unfortunately, couldn't, had to, instead를 이용해 문제와 해결 과정을 설명합니다.",
+  "review": [
+    {
+      "ko": "지난여름에 저는 여행을 갔어요.",
+      "en": "Last summer, I went on a trip."
+    },
+    {
+      "ko": "저는 친구들과 함께 갔어요.",
+      "en": "I went with my friends."
+    },
+    {
+      "ko": "우리는 거기서 해산물을 먹었어요.",
+      "en": "While we were there, we ate seafood."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I was [...].",
+      "ko": "쇼핑하는 중이었어요.",
+      "en": "I was shopping."
+    },
+    {
+      "pattern": "Suddenly, [...].",
+      "ko": "갑자기 비가 내렸어요.",
+      "en": "Suddenly, it started raining."
+    },
+    {
+      "pattern": "I couldn't [...].",
+      "ko": "저는 친구에게 전화할 수 없었어요.",
+      "en": "I couldn't call my friend."
+    },
+    {
+      "pattern": "So I [...].",
+      "ko": "그래서 저는 도움을 요청했어요.",
+      "en": "So I asked for help."
+    },
+    {
+      "pattern": "In the end, [...].",
+      "ko": "결국 문제를 해결했어요.",
+      "en": "In the end, I solved the problem."
+    }
+  ],
+  "build": [
+    "My phone died.",
+    "My phone died while I was waiting for a friend.",
+    "I couldn't call her, so I asked a café worker for help."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "친구를 기다리는 중이었어요.",
+      "en": "I was waiting for a friend."
+    },
+    {
+      "id": "A02",
+      "ko": "운전하는 중이었어요.",
+      "en": "I was driving."
+    },
+    {
+      "id": "A03",
+      "ko": "갑자기 버스가 고장 났어요.",
+      "en": "Suddenly, the bus broke down."
+    },
+    {
+      "id": "A04",
+      "ko": "갑자기 길을 잃었어요.",
+      "en": "Suddenly, I got lost."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 집에 갈 수 없었어요.",
+      "en": "I couldn't go home."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 결제할 수 없었어요.",
+      "en": "I couldn't pay."
+    },
+    {
+      "id": "A07",
+      "ko": "그래서 저는 가게로 돌아갔어요.",
+      "en": "So I went back to the store."
+    },
+    {
+      "id": "A08",
+      "ko": "그래서 저는 다른 버스를 탔어요.",
+      "en": "So I took another bus."
+    },
+    {
+      "id": "A09",
+      "ko": "결국 지갑을 찾았어요.",
+      "en": "In the end, I found my wallet."
+    },
+    {
+      "id": "A10",
+      "ko": "결국 친구가 도와줬어요.",
+      "en": "In the end, my friend helped me."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "쇼핑하는 중이었어요.",
+      "en": "I was shopping."
+    },
+    {
+      "id": "B02",
+      "ko": "갑자기 비가 내렸어요.",
+      "en": "Suddenly, it started raining."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 친구에게 전화할 수 없었어요.",
+      "en": "I couldn't call my friend."
+    },
+    {
+      "id": "B04",
+      "ko": "그래서 저는 도움을 요청했어요.",
+      "en": "So I asked for help."
+    },
+    {
+      "id": "B05",
+      "ko": "결국 문제를 해결했어요.",
+      "en": "In the end, I solved the problem."
+    },
+    {
+      "id": "B06",
+      "ko": "집에 가는 중이었어요.",
+      "en": "I was going home."
+    },
+    {
+      "id": "B07",
+      "ko": "갑자기 휴대폰이 꺼졌어요.",
+      "en": "Suddenly, my phone died."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 지갑을 찾을 수 없었어요.",
+      "en": "I couldn't find my wallet."
+    },
+    {
+      "id": "B09",
+      "ko": "그래서 저는 직원에게 물어봤어요.",
+      "en": "So I asked a staff member."
+    },
+    {
+      "id": "B10",
+      "ko": "결국 안전하게 집에 왔어요.",
+      "en": "In the end, I got home safely."
+    },
+    {
+      "id": "B11",
+      "ko": "친구를 기다리는 중이었어요.",
+      "en": "I was waiting for a friend."
+    },
+    {
+      "id": "B12",
+      "ko": "갑자기 버스가 고장 났어요.",
+      "en": "Suddenly, the bus broke down."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 집에 갈 수 없었어요.",
+      "en": "I couldn't go home."
+    },
+    {
+      "id": "B14",
+      "ko": "그래서 저는 가게로 돌아갔어요.",
+      "en": "So I went back to the store."
+    },
+    {
+      "id": "B15",
+      "ko": "결국 지갑을 찾았어요.",
+      "en": "In the end, I found my wallet."
+    },
+    {
+      "id": "B16",
+      "ko": "운전하는 중이었어요.",
+      "en": "I was driving."
+    },
+    {
+      "id": "B17",
+      "ko": "갑자기 길을 잃었어요.",
+      "en": "Suddenly, I got lost."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 결제할 수 없었어요.",
+      "en": "I couldn't pay."
+    },
+    {
+      "id": "B19",
+      "ko": "그래서 저는 다른 버스를 탔어요.",
+      "en": "So I took another bus."
+    },
+    {
+      "id": "B20",
+      "ko": "결국 친구가 도와줬어요.",
+      "en": "In the end, my friend helped me."
+    },
+    {
+      "id": "B21",
+      "ko": "커피를 마시는 중이었어요.",
+      "en": "I was drinking coffee."
+    },
+    {
+      "id": "B22",
+      "ko": "갑자기 정전이 됐어요.",
+      "en": "Suddenly, the power went out."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 길을 찾을 수 없었어요.",
+      "en": "I couldn't find my way."
+    },
+    {
+      "id": "B24",
+      "ko": "그래서 저는 친구를 기다렸어요.",
+      "en": "So I waited for my friend."
+    },
+    {
+      "id": "B25",
+      "ko": "결국 다른 계획을 세웠어요.",
+      "en": "In the end, we made another plan."
+    },
+    {
+      "id": "B26",
+      "ko": "버스를 타고 가는 중이었어요.",
+      "en": "I was riding the bus."
+    },
+    {
+      "id": "B27",
+      "ko": "갑자기 지갑이 없어졌어요.",
+      "en": "Suddenly, my wallet went missing."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 예약을 확인할 수 없었어요.",
+      "en": "I couldn't check my reservation."
+    },
+    {
+      "id": "B29",
+      "ko": "그래서 저는 택시를 불렀어요.",
+      "en": "So I called a taxi."
+    },
+    {
+      "id": "B30",
+      "ko": "결국 늦게 도착했어요.",
+      "en": "In the end, I arrived late."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I was riding the bus.",
+      "ko": "버스를 타고 가는 중이었어요."
+    },
+    {
+      "id": "C02",
+      "en": "Suddenly, my wallet went missing.",
+      "ko": "갑자기 지갑이 없어졌어요."
+    },
+    {
+      "id": "C03",
+      "en": "I couldn't check my reservation.",
+      "ko": "저는 예약을 확인할 수 없었어요."
+    },
+    {
+      "id": "C04",
+      "en": "So I called a taxi.",
+      "ko": "그래서 저는 택시를 불렀어요."
+    },
+    {
+      "id": "C05",
+      "en": "In the end, I arrived late.",
+      "ko": "결국 늦게 도착했어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What were you doing when the problem happened?",
+      "example": "I was shopping."
+    },
+    {
+      "id": "C07",
+      "question": "What were you doing before the incident?",
+      "example": "I was going home."
+    },
+    {
+      "id": "C08",
+      "question": "What happened suddenly?",
+      "example": "Suddenly, it started raining."
+    },
+    {
+      "id": "C09",
+      "question": "What unexpected problem did you encounter?",
+      "example": "Suddenly, my phone died."
+    },
+    {
+      "id": "C10",
+      "question": "What couldn't you do because of the problem?",
+      "example": "I couldn't call my friend."
+    },
+    {
+      "id": "C11",
+      "question": "What couldn't you find?",
+      "example": "I couldn't find my wallet."
+    },
+    {
+      "id": "C12",
+      "question": "What did you do to solve the problem?",
+      "example": "So I asked for help."
+    },
+    {
+      "id": "C13",
+      "question": "Who did you ask for help?",
+      "example": "So I asked a staff member."
+    },
+    {
+      "id": "C14",
+      "question": "How did the situation end?",
+      "example": "In the end, I solved the problem."
+    },
+    {
+      "id": "C15",
+      "question": "Was the problem resolved?",
+      "example": "In the end, I got home safely."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about an unexpected problem you had while going somewhere.",
+      "model": "Last weekend, I was taking a bus to meet my friend. Suddenly, the bus broke down. I couldn't get to the café on time. So I called my friend and took another bus. In the end, I arrived thirty minutes late. My friend understood, and we had a good time."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about a time you lost something.",
+      "model": "One day, I was shopping when I noticed my wallet was missing. I was worried because I couldn't pay. I went back to the store I had visited earlier and asked a staff member. Luckily, they had found it. I felt relieved."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "My phone was died.",
+      "correct": "My phone died.",
+      "explanation": "die는 자동사로 쓰며 be가 필요하지 않아요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I couldn't found it.",
+      "correct": "I couldn't find it.",
+      "explanation": "couldn't 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "It start raining suddenly yesterday.",
+      "correct": "It started raining suddenly yesterday.",
+      "explanation": "과거 사건에는 started를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I losted my wallet.",
+      "correct": "I lost my wallet.",
+      "explanation": "lose의 과거형은 lost예요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I didn't knew what to do.",
+      "correct": "I didn't know what to do.",
+      "explanation": "didn't 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I asked help to my friend.",
+      "correct": "I asked my friend for help.",
+      "explanation": "ask + 사람 + for help 구조를 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "We decided going home.",
+      "correct": "We decided to go home.",
+      "explanation": "decide 뒤에는 to부정사를 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "Finally, the problem solved. (was resolved)",
+      "correct": "Finally, the problem was solved.",
+      "explanation": "문제가 해결되었다는 수동태는 was solved예요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

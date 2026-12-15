@@ -1,0 +1,406 @@
+{
+  "number": 34,
+  "week": 12,
+  "title": "Randomized topic transfer",
+  "titleKo": "랜덤 주제 즉흥 답변",
+  "objective": "Apply familiar structures to unfamiliar combinations without scripts.",
+  "objectiveKo": "익숙한 구조를 새로운 주제에 적용한다.",
+  "grammarNote": "",
+  "review": [
+    {
+      "ko": "저는 행복해요.",
+      "en": "I am happy."
+    },
+    {
+      "ko": "저는 매일 음악을 들어요.",
+      "en": "I listen to music every day."
+    },
+    {
+      "ko": "저는 어제 집에 갔어요.",
+      "en": "Yesterday, I went home."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "One place I like is [...].",
+      "ko": "제가 좋아하는 곳은 동네 공원이에요.",
+      "en": "One place I like is a local park."
+    },
+    {
+      "pattern": "I [...] there.",
+      "ko": "저는 그곳에서 산책해요.",
+      "en": "I take walks there."
+    },
+    {
+      "pattern": "One time, [...].",
+      "ko": "한 번은 비가 많이 왔어요.",
+      "en": "One time, it rained heavily."
+    },
+    {
+      "pattern": "These days, I [...] more often.",
+      "ko": "요즘에는 운동을 더 자주 해요.",
+      "en": "These days, I exercise more often."
+    },
+    {
+      "pattern": "I don't know the exact word, but [...].",
+      "ko": "제가 정확한 단어는 모르지만, 운동에 쓰는 물건이에요.",
+      "en": "I don't know the exact word, but it's something you use for exercise."
+    }
+  ],
+  "build": [
+    "I like the library.",
+    "I like the library because it is quiet.",
+    "One time, it was closed, so I read my book in a café instead."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "제가 좋아하는 곳은 도서관이에요.",
+      "en": "One place I like is the library."
+    },
+    {
+      "id": "A02",
+      "ko": "제가 좋아하는 곳은 해변이에요.",
+      "en": "One place I like is the beach."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 그곳에서 친구를 만나요.",
+      "en": "I meet friends there."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 그곳에서 사진을 찍어요.",
+      "en": "I take pictures there."
+    },
+    {
+      "id": "A05",
+      "ko": "한 번은 친구를 우연히 만났어요.",
+      "en": "One time, I ran into a friend."
+    },
+    {
+      "id": "A06",
+      "ko": "한 번은 가게가 문을 닫았어요.",
+      "en": "One time, the store was closed."
+    },
+    {
+      "id": "A07",
+      "ko": "요즘에는 산책을 더 자주 해요.",
+      "en": "These days, I take walks more often."
+    },
+    {
+      "id": "A08",
+      "ko": "요즘에는 요리를 더 자주 해요.",
+      "en": "These days, I cook more often."
+    },
+    {
+      "id": "A09",
+      "ko": "제가 정확한 단어는 모르지만, 음식을 데우는 기계예요.",
+      "en": "I don't know the exact word, but it's a machine that heats food."
+    },
+    {
+      "id": "A10",
+      "ko": "제가 정확한 단어는 모르지만, 길을 찾는 데 도움이 돼요.",
+      "en": "I don't know the exact word, but it helps you find your way."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "제가 좋아하는 곳은 동네 공원이에요.",
+      "en": "One place I like is a local park."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 그곳에서 산책해요.",
+      "en": "I take walks there."
+    },
+    {
+      "id": "B03",
+      "ko": "한 번은 비가 많이 왔어요.",
+      "en": "One time, it rained heavily."
+    },
+    {
+      "id": "B04",
+      "ko": "요즘에는 운동을 더 자주 해요.",
+      "en": "These days, I exercise more often."
+    },
+    {
+      "id": "B05",
+      "ko": "제가 정확한 단어는 모르지만, 운동에 쓰는 물건이에요.",
+      "en": "I don't know the exact word, but it's something you use for exercise."
+    },
+    {
+      "id": "B06",
+      "ko": "제가 좋아하는 곳은 작은 카페예요.",
+      "en": "One place I like is a small café."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 그곳에서 책을 읽어요.",
+      "en": "I read books there."
+    },
+    {
+      "id": "B08",
+      "ko": "한 번은 휴대폰을 잃어버렸어요.",
+      "en": "One time, I lost my phone."
+    },
+    {
+      "id": "B09",
+      "ko": "요즘에는 온라인 쇼핑을 더 자주 해요.",
+      "en": "These days, I shop online more often."
+    },
+    {
+      "id": "B10",
+      "ko": "제가 정확한 단어는 모르지만, 책을 읽는 장소예요.",
+      "en": "I don't know the exact word, but it's a place where you can read books."
+    },
+    {
+      "id": "B11",
+      "ko": "제가 좋아하는 곳은 도서관이에요.",
+      "en": "One place I like is the library."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 그곳에서 친구를 만나요.",
+      "en": "I meet friends there."
+    },
+    {
+      "id": "B13",
+      "ko": "한 번은 친구를 우연히 만났어요.",
+      "en": "One time, I ran into a friend."
+    },
+    {
+      "id": "B14",
+      "ko": "요즘에는 산책을 더 자주 해요.",
+      "en": "These days, I take walks more often."
+    },
+    {
+      "id": "B15",
+      "ko": "제가 정확한 단어는 모르지만, 음식을 데우는 기계예요.",
+      "en": "I don't know the exact word, but it's a machine that heats food."
+    },
+    {
+      "id": "B16",
+      "ko": "제가 좋아하는 곳은 해변이에요.",
+      "en": "One place I like is the beach."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 그곳에서 사진을 찍어요.",
+      "en": "I take pictures there."
+    },
+    {
+      "id": "B18",
+      "ko": "한 번은 가게가 문을 닫았어요.",
+      "en": "One time, the store was closed."
+    },
+    {
+      "id": "B19",
+      "ko": "요즘에는 요리를 더 자주 해요.",
+      "en": "These days, I cook more often."
+    },
+    {
+      "id": "B20",
+      "ko": "제가 정확한 단어는 모르지만, 길을 찾는 데 도움이 돼요.",
+      "en": "I don't know the exact word, but it helps you find your way."
+    },
+    {
+      "id": "B21",
+      "ko": "제가 좋아하는 곳은 헬스장이에요.",
+      "en": "One place I like is the gym."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 그곳에서 음악을 들어요.",
+      "en": "I listen to music there."
+    },
+    {
+      "id": "B23",
+      "ko": "한 번은 길을 잃었어요.",
+      "en": "One time, I got lost."
+    },
+    {
+      "id": "B24",
+      "ko": "요즘에는 영상 통화를 더 자주 해요.",
+      "en": "These days, I make video calls more often."
+    },
+    {
+      "id": "B25",
+      "ko": "제가 정확한 단어는 모르지만, 물건을 담는 데 쓰여요.",
+      "en": "I don't know the exact word, but it's used to carry things."
+    },
+    {
+      "id": "B26",
+      "ko": "제가 좋아하는 곳은 책방이에요.",
+      "en": "One place I like is a bookstore."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 그곳에서 휴식을 취해요.",
+      "en": "I relax there."
+    },
+    {
+      "id": "B28",
+      "ko": "한 번은 버스를 놓쳤어요.",
+      "en": "One time, I missed the bus."
+    },
+    {
+      "id": "B29",
+      "ko": "요즘에는 영어 공부를 더 자주 해요.",
+      "en": "These days, I study English more often."
+    },
+    {
+      "id": "B30",
+      "ko": "제가 정확한 단어는 모르지만, 여름에 시원하게 해 줘요.",
+      "en": "I don't know the exact word, but it keeps you cool in summer."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "One place I like is a bookstore.",
+      "ko": "제가 좋아하는 곳은 책방이에요."
+    },
+    {
+      "id": "C02",
+      "en": "I relax there.",
+      "ko": "저는 그곳에서 휴식을 취해요."
+    },
+    {
+      "id": "C03",
+      "en": "One time, I missed the bus.",
+      "ko": "한 번은 버스를 놓쳤어요."
+    },
+    {
+      "id": "C04",
+      "en": "These days, I study English more often.",
+      "ko": "요즘에는 영어 공부를 더 자주 해요."
+    },
+    {
+      "id": "C05",
+      "en": "I don't know the exact word, but it keeps you cool in summer.",
+      "ko": "제가 정확한 단어는 모르지만, 여름에 시원하게 해 줘요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What place do you like?",
+      "example": "One place I like is a local park."
+    },
+    {
+      "id": "C07",
+      "question": "Where do you go to relax?",
+      "example": "One place I like is a small café."
+    },
+    {
+      "id": "C08",
+      "question": "What do you do at that place?",
+      "example": "I take walks there."
+    },
+    {
+      "id": "C09",
+      "question": "How do you spend your time there?",
+      "example": "I read books there."
+    },
+    {
+      "id": "C10",
+      "question": "Tell me about something that happened there.",
+      "example": "One time, it rained heavily."
+    },
+    {
+      "id": "C11",
+      "question": "Tell me about a problem there.",
+      "example": "One time, I lost my phone."
+    },
+    {
+      "id": "C12",
+      "question": "What do you do more often now?",
+      "example": "These days, I exercise more often."
+    },
+    {
+      "id": "C13",
+      "question": "How have your shopping habits changed?",
+      "example": "These days, I shop online more often."
+    },
+    {
+      "id": "C14",
+      "question": "Describe a tool without naming it.",
+      "example": "I don't know the exact word, but it's something you use for exercise."
+    },
+    {
+      "id": "C15",
+      "question": "Describe a place without using its name.",
+      "example": "I don't know the exact word, but it's a place where you can read books."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about a public place you enjoy and a problem you had there.",
+      "model": "I like visiting the library near my home. It is quiet, and I can read books there. One time, I went there on a holiday, but it was closed. I went to a café instead and read my own book. Now I check the opening hours before visiting."
+    },
+    {
+      "id": "D02",
+      "question": "Compare how you communicate with friends now and in the past.",
+      "model": "In the past, I usually called my friends or met them in person. These days, I send messages or make video calls. It is faster and more convenient. However, I still like meeting people in person when I have time."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "It is a place where can read books.",
+      "correct": "It is a place where you can read books.",
+      "explanation": "where절에도 주어가 필요해요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I lost a bus.",
+      "correct": "I missed the bus.",
+      "explanation": "버스를 놓치다는 miss the bus예요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I enjoy to read books.",
+      "correct": "I enjoy reading books.",
+      "explanation": "enjoy 뒤에는 -ing를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "The library is near from my house.",
+      "correct": "The library is near my house.",
+      "explanation": "near 뒤에 장소를 바로 쓸 수 있어요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I have two informations.",
+      "correct": "I have two pieces of information.",
+      "explanation": "information은 불가산명사예요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I went there for buy a gift.",
+      "correct": "I went there to buy a gift.",
+      "explanation": "목적에는 to + 동사원형을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I was tired because I sleep late. (past)",
+      "correct": "I was tired because I slept late.",
+      "explanation": "과거의 이유에도 과거형을 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "Can you tell me where is the station?",
+      "correct": "Can you tell me where the station is?",
+      "explanation": "간접의문문은 주어 + 동사 순서예요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

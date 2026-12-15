@@ -25,17 +25,17 @@
       {
         "number": 4,
         "title": "Daily routines",
-        "available": false
+        "available": true
       },
       {
         "number": 5,
         "title": "Home and family",
-        "available": false
+        "available": true
       },
       {
         "number": 6,
         "title": "Likes, dislikes and reasons",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -45,17 +45,17 @@
       {
         "number": 7,
         "title": "Regular past tense",
-        "available": false
+        "available": true
       },
       {
         "number": 8,
         "title": "Irregular past tense",
-        "available": false
+        "available": true
       },
       {
         "number": 9,
         "title": "Yesterday and last weekend",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -65,17 +65,17 @@
       {
         "number": 10,
         "title": "Future plans",
-        "available": false
+        "available": true
       },
       {
         "number": 11,
         "title": "Connecting ideas and reasons",
-        "available": false
+        "available": true
       },
       {
         "number": 12,
         "title": "Foundation review and assessment",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -85,17 +85,17 @@
       {
         "number": 13,
         "title": "Describing my home",
-        "available": false
+        "available": true
       },
       {
         "number": 14,
         "title": "Neighborhood and directions",
-        "available": false
+        "available": true
       },
       {
         "number": 15,
         "title": "Cafés, restaurants and parks",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -105,17 +105,17 @@
       {
         "number": 16,
         "title": "Music and movies",
-        "available": false
+        "available": true
       },
       {
         "number": 17,
         "title": "Exercise and walking",
-        "available": false
+        "available": true
       },
       {
         "number": 18,
         "title": "Shopping and entertainment",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -125,17 +125,17 @@
       {
         "number": 19,
         "title": "Memorable experiences",
-        "available": false
+        "available": true
       },
       {
         "number": 20,
         "title": "Problems and unexpected incidents",
-        "available": false
+        "available": true
       },
       {
         "number": 21,
         "title": "Emotions and reactions",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -145,17 +145,17 @@
       {
         "number": 22,
         "title": "Comparing places and activities",
-        "available": false
+        "available": true
       },
       {
         "number": 23,
         "title": "Past versus present",
-        "available": false
+        "available": true
       },
       {
         "number": 24,
         "title": "Opinions and explanations",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -165,17 +165,17 @@
       {
         "number": 25,
         "title": "Inquiry role-play: gym",
-        "available": false
+        "available": true
       },
       {
         "number": 26,
         "title": "Making reservations",
-        "available": false
+        "available": true
       },
       {
         "number": 27,
         "title": "Products and services",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -185,17 +185,17 @@
       {
         "number": 28,
         "title": "Complaints and refunds",
-        "available": false
+        "available": true
       },
       {
         "number": 29,
         "title": "Cancellations and alternatives",
-        "available": false
+        "available": true
       },
       {
         "number": 30,
         "title": "Unexpected topics",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -205,17 +205,17 @@
       {
         "number": 31,
         "title": "Background survey and topic selection",
-        "available": false
+        "available": true
       },
       {
         "number": 32,
         "title": "Full practice examination A",
-        "available": false
+        "available": true
       },
       {
         "number": 33,
         "title": "Individual correction clinic",
-        "available": false
+        "available": true
       }
     ]
   },
@@ -225,17 +225,17 @@
       {
         "number": 34,
         "title": "Randomized topic transfer",
-        "available": false
+        "available": true
       },
       {
         "number": 35,
         "title": "Final practice examination B",
-        "available": false
+        "available": true
       },
       {
         "number": 36,
         "title": "Final correction and exam readiness",
-        "available": false
+        "available": true
       }
     ]
   }

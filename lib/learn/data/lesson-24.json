@@ -1,0 +1,406 @@
+{
+  "number": 24,
+  "week": 8,
+  "title": "Opinions and explanations",
+  "titleKo": "의견과 근거 말하기",
+  "objective": "State an opinion, support it with a reason and give a specific example.",
+  "objectiveKo": "의견, 이유, 예시를 연결한다.",
+  "grammarNote": "I think + 문장으로 의견을 밝히고 one reason is that + 문장, for example로 근거를 구체화합니다.",
+  "review": [
+    {
+      "ko": "예전에는 저는 게임을 했어요.",
+      "en": "I used to play games."
+    },
+    {
+      "ko": "요즘 저는 운동해요.",
+      "en": "These days, I exercise."
+    },
+    {
+      "ko": "예전에는 스마트폰이 없었어요.",
+      "en": "In the past, I didn't have a smartphone."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I think [...].",
+      "ko": "저는 운동이 중요하다고 생각해요.",
+      "en": "I think exercise is important."
+    },
+    {
+      "pattern": "One reason is that [...].",
+      "ko": "한 가지 이유는 건강에 좋기 때문이에요.",
+      "en": "One reason is that it's good for your health."
+    },
+    {
+      "pattern": "For example, I [...].",
+      "ko": "예를 들어, 저는 매일 걸어요.",
+      "en": "For example, I walk every day."
+    },
+    {
+      "pattern": "I don't think [...].",
+      "ko": "저는 비싼 물건이 항상 더 좋다고 생각하지 않아요.",
+      "en": "I don't think expensive things are always better."
+    },
+    {
+      "pattern": "That's why I think it's important to [...].",
+      "ko": "그래서 저는 규칙적으로 운동하는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to exercise regularly."
+    }
+  ],
+  "build": [
+    "I think exercise is important.",
+    "I think exercise is important because it helps us stay healthy.",
+    "For example, I walk after work, and I sleep better at night."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 휴식이 필요하다고 생각해요.",
+      "en": "I think rest is necessary."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 대중교통이 편리하다고 생각해요.",
+      "en": "I think public transportation is convenient."
+    },
+    {
+      "id": "A03",
+      "ko": "한 가지 이유는 시간을 절약하기 때문이에요.",
+      "en": "One reason is that it saves time."
+    },
+    {
+      "id": "A04",
+      "ko": "한 가지 이유는 스트레스가 줄어들기 때문이에요.",
+      "en": "One reason is that it reduces stress."
+    },
+    {
+      "id": "A05",
+      "ko": "예를 들어, 저는 지하철을 타요.",
+      "en": "For example, I take the subway."
+    },
+    {
+      "id": "A06",
+      "ko": "예를 들어, 저는 퇴근 후에 운동해요.",
+      "en": "For example, I exercise after work."
+    },
+    {
+      "id": "A07",
+      "ko": "저는 모든 사람이 똑같다고 생각하지 않아요.",
+      "en": "I don't think everyone is the same."
+    },
+    {
+      "id": "A08",
+      "ko": "저는 스마트폰이 항상 도움이 된다고 생각하지 않아요.",
+      "en": "I don't think smartphones are always helpful."
+    },
+    {
+      "id": "A09",
+      "ko": "그래서 저는 시간을 잘 사용하는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to use time wisely."
+    },
+    {
+      "id": "A10",
+      "ko": "그래서 저는 가족과 시간을 보내는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to spend time with family."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 운동이 중요하다고 생각해요.",
+      "en": "I think exercise is important."
+    },
+    {
+      "id": "B02",
+      "ko": "한 가지 이유는 건강에 좋기 때문이에요.",
+      "en": "One reason is that it's good for your health."
+    },
+    {
+      "id": "B03",
+      "ko": "예를 들어, 저는 매일 걸어요.",
+      "en": "For example, I walk every day."
+    },
+    {
+      "id": "B04",
+      "ko": "저는 비싼 물건이 항상 더 좋다고 생각하지 않아요.",
+      "en": "I don't think expensive things are always better."
+    },
+    {
+      "id": "B05",
+      "ko": "그래서 저는 규칙적으로 운동하는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to exercise regularly."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 영어가 유용하다고 생각해요.",
+      "en": "I think English is useful."
+    },
+    {
+      "id": "B07",
+      "ko": "한 가지 이유는 새로운 것을 배울 수 있기 때문이에요.",
+      "en": "One reason is that you can learn new things."
+    },
+    {
+      "id": "B08",
+      "ko": "예를 들어, 저는 온라인으로 공부해요.",
+      "en": "For example, I study online."
+    },
+    {
+      "id": "B09",
+      "ko": "저는 운동이 쉽다고 생각하지 않아요.",
+      "en": "I don't think exercise is easy."
+    },
+    {
+      "id": "B10",
+      "ko": "그래서 저는 충분히 자는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to get enough sleep."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 휴식이 필요하다고 생각해요.",
+      "en": "I think rest is necessary."
+    },
+    {
+      "id": "B12",
+      "ko": "한 가지 이유는 시간을 절약하기 때문이에요.",
+      "en": "One reason is that it saves time."
+    },
+    {
+      "id": "B13",
+      "ko": "예를 들어, 저는 지하철을 타요.",
+      "en": "For example, I take the subway."
+    },
+    {
+      "id": "B14",
+      "ko": "저는 모든 사람이 똑같다고 생각하지 않아요.",
+      "en": "I don't think everyone is the same."
+    },
+    {
+      "id": "B15",
+      "ko": "그래서 저는 시간을 잘 사용하는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to use time wisely."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 대중교통이 편리하다고 생각해요.",
+      "en": "I think public transportation is convenient."
+    },
+    {
+      "id": "B17",
+      "ko": "한 가지 이유는 스트레스가 줄어들기 때문이에요.",
+      "en": "One reason is that it reduces stress."
+    },
+    {
+      "id": "B18",
+      "ko": "예를 들어, 저는 퇴근 후에 운동해요.",
+      "en": "For example, I exercise after work."
+    },
+    {
+      "id": "B19",
+      "ko": "저는 스마트폰이 항상 도움이 된다고 생각하지 않아요.",
+      "en": "I don't think smartphones are always helpful."
+    },
+    {
+      "id": "B20",
+      "ko": "그래서 저는 가족과 시간을 보내는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to spend time with family."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 음악이 도움이 된다고 생각해요.",
+      "en": "I think music is helpful."
+    },
+    {
+      "id": "B22",
+      "ko": "한 가지 이유는 돈을 절약하기 때문이에요.",
+      "en": "One reason is that it saves money."
+    },
+    {
+      "id": "B23",
+      "ko": "예를 들어, 저는 스트레스 받을 때 음악을 들어요.",
+      "en": "For example, I listen to music when I'm stressed."
+    },
+    {
+      "id": "B24",
+      "ko": "저는 온라인 공부가 모두에게 맞는다고 생각하지 않아요.",
+      "en": "I don't think online learning suits everyone."
+    },
+    {
+      "id": "B25",
+      "ko": "그래서 저는 새로운 것을 배우는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to learn new things."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 독서가 좋다고 생각해요.",
+      "en": "I think reading is beneficial."
+    },
+    {
+      "id": "B27",
+      "ko": "한 가지 이유는 사람들과 소통할 수 있기 때문이에요.",
+      "en": "One reason is that you can communicate with people."
+    },
+    {
+      "id": "B28",
+      "ko": "예를 들어, 저는 주말에 책을 읽어요.",
+      "en": "For example, I read books on weekends."
+    },
+    {
+      "id": "B29",
+      "ko": "저는 돈이 모든 문제를 해결한다고 생각하지 않아요.",
+      "en": "I don't think money solves every problem."
+    },
+    {
+      "id": "B30",
+      "ko": "그래서 저는 건강을 챙기는 것이 중요하다고 생각해요.",
+      "en": "That's why I think it's important to take care of your health."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I think reading is beneficial.",
+      "ko": "저는 독서가 좋다고 생각해요."
+    },
+    {
+      "id": "C02",
+      "en": "One reason is that you can communicate with people.",
+      "ko": "한 가지 이유는 사람들과 소통할 수 있기 때문이에요."
+    },
+    {
+      "id": "C03",
+      "en": "For example, I read books on weekends.",
+      "ko": "예를 들어, 저는 주말에 책을 읽어요."
+    },
+    {
+      "id": "C04",
+      "en": "I don't think money solves every problem.",
+      "ko": "저는 돈이 모든 문제를 해결한다고 생각하지 않아요."
+    },
+    {
+      "id": "C05",
+      "en": "That's why I think it's important to take care of your health.",
+      "ko": "그래서 저는 건강을 챙기는 것이 중요하다고 생각해요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What do you think about exercise?",
+      "example": "I think exercise is important."
+    },
+    {
+      "id": "C07",
+      "question": "What do you think about learning English?",
+      "example": "I think English is useful."
+    },
+    {
+      "id": "C08",
+      "question": "Why do you think exercise is important?",
+      "example": "One reason is that it's good for your health."
+    },
+    {
+      "id": "C09",
+      "question": "Why is learning useful?",
+      "example": "One reason is that you can learn new things."
+    },
+    {
+      "id": "C10",
+      "question": "Give a personal example of your opinion.",
+      "example": "For example, I walk every day."
+    },
+    {
+      "id": "C11",
+      "question": "What is a real example from your daily life?",
+      "example": "For example, I study online."
+    },
+    {
+      "id": "C12",
+      "question": "What do you disagree with?",
+      "example": "I don't think expensive things are always better."
+    },
+    {
+      "id": "C13",
+      "question": "Do you think expensive things are always better?",
+      "example": "I don't think exercise is easy."
+    },
+    {
+      "id": "C14",
+      "question": "What do you think people should do?",
+      "example": "That's why I think it's important to exercise regularly."
+    },
+    {
+      "id": "C15",
+      "question": "What is important for your daily life?",
+      "example": "That's why I think it's important to get enough sleep."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Do you think people should exercise regularly? Why?",
+      "model": "Yes, I think exercise is important. One reason is that it helps people stay healthy. For example, I walk for thirty minutes after work, and I sleep better at night. People don't need to go to an expensive gym. I think simple exercise every day is a good start."
+    },
+    {
+      "id": "D02",
+      "question": "Do you think smartphones are always helpful?",
+      "model": "I think smartphones are useful, but they are not always helpful. They make it easy to contact people and find information. However, I sometimes spend too much time watching videos. That's why I think it's important to take breaks from our phones."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "In my opinion I think that I think exercise good.",
+      "correct": "I think exercise is good.",
+      "explanation": "의견 표현은 하나만 쓰고 완전한 문장을 만들어요."
+    },
+    {
+      "id": "E02",
+      "wrong": "One reason is because it helpful.",
+      "correct": "One reason is that it is helpful.",
+      "explanation": "One reason is that + 주어 + 동사로 연결해요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I think that it important.",
+      "correct": "I think that it is important.",
+      "explanation": "형용사 앞에 be동사를 넣어요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I am agree with that.",
+      "correct": "I agree with that.",
+      "explanation": "agree는 일반동사예요."
+    },
+    {
+      "id": "E05",
+      "wrong": "For example, people can studies online.",
+      "correct": "For example, people can study online.",
+      "explanation": "can 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I think exercise are useful.",
+      "correct": "I think exercise is useful.",
+      "explanation": "활동을 뜻하는 exercise는 단수로 취급해요."
+    },
+    {
+      "id": "E07",
+      "wrong": "It helps people to relaxing.",
+      "correct": "It helps people relax.",
+      "explanation": "help + 사람 + 동사원형을 쓸 수 있어요."
+    },
+    {
+      "id": "E08",
+      "wrong": "There are two reason.",
+      "correct": "There are two reasons.",
+      "explanation": "two 뒤에는 복수형을 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

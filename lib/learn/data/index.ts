@@ -3,12 +3,78 @@
 import lesson01 from "./lesson-01.json";
 import lesson02 from "./lesson-02.json";
 import lesson03 from "./lesson-03.json";
+import lesson04 from "./lesson-04.json";
+import lesson05 from "./lesson-05.json";
+import lesson06 from "./lesson-06.json";
+import lesson07 from "./lesson-07.json";
+import lesson08 from "./lesson-08.json";
+import lesson09 from "./lesson-09.json";
+import lesson10 from "./lesson-10.json";
+import lesson11 from "./lesson-11.json";
+import lesson12 from "./lesson-12.json";
+import lesson13 from "./lesson-13.json";
+import lesson14 from "./lesson-14.json";
+import lesson15 from "./lesson-15.json";
+import lesson16 from "./lesson-16.json";
+import lesson17 from "./lesson-17.json";
+import lesson18 from "./lesson-18.json";
+import lesson19 from "./lesson-19.json";
+import lesson20 from "./lesson-20.json";
+import lesson21 from "./lesson-21.json";
+import lesson22 from "./lesson-22.json";
+import lesson23 from "./lesson-23.json";
+import lesson24 from "./lesson-24.json";
+import lesson25 from "./lesson-25.json";
+import lesson26 from "./lesson-26.json";
+import lesson27 from "./lesson-27.json";
+import lesson28 from "./lesson-28.json";
+import lesson29 from "./lesson-29.json";
+import lesson30 from "./lesson-30.json";
+import lesson31 from "./lesson-31.json";
+import lesson32 from "./lesson-32.json";
+import lesson33 from "./lesson-33.json";
+import lesson34 from "./lesson-34.json";
+import lesson35 from "./lesson-35.json";
+import lesson36 from "./lesson-36.json";
 import course from "./course.json";
 
 export const LESSON_DATA = {
   1: lesson01,
   2: lesson02,
   3: lesson03,
+  4: lesson04,
+  5: lesson05,
+  6: lesson06,
+  7: lesson07,
+  8: lesson08,
+  9: lesson09,
+  10: lesson10,
+  11: lesson11,
+  12: lesson12,
+  13: lesson13,
+  14: lesson14,
+  15: lesson15,
+  16: lesson16,
+  17: lesson17,
+  18: lesson18,
+  19: lesson19,
+  20: lesson20,
+  21: lesson21,
+  22: lesson22,
+  23: lesson23,
+  24: lesson24,
+  25: lesson25,
+  26: lesson26,
+  27: lesson27,
+  28: lesson28,
+  29: lesson29,
+  30: lesson30,
+  31: lesson31,
+  32: lesson32,
+  33: lesson33,
+  34: lesson34,
+  35: lesson35,
+  36: lesson36,
 } as const;
 
 export const COURSE_DATA = course;

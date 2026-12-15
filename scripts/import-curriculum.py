@@ -78,6 +78,51 @@ def split_lessons(blocks):
     return lessons, weeks
 
 
+APPENDIX = re.compile(r"APPENDIX\s*/\s*MOCK\s+([A-Z])\s*/\s*(?:LESSON\s+(\d+)|ANSWER KEY)")
+
+
+def mock_exams(blocks):
+    """
+    The mock exams in the appendix, keyed by the lesson that opens with them:
+    {32: {"name": "Mock examination A — ...", "questions": [{id, question, model}]}}.
+    """
+    mocks, by_letter = {}, {}
+    current, answering, pending = None, False, None
+    for b in blocks:
+        if b["kind"] == "p" and b["style"] == "Kicker":
+            m = APPENDIX.search(b["text"])
+            if m:
+                letter, lesson = m.group(1), m.group(2)
+                if lesson:
+                    current = {"name": "", "questions": []}
+                    mocks[int(lesson)] = current
+                    by_letter[letter] = current
+                    answering = False
+                else:
+                    current = by_letter.get(letter)
+                    answering = True
+                continue
+        if current is None:
+            continue
+        if b["kind"] == "p" and b["style"] == "Heading1" and b["text"].startswith("Progress check"):
+            break
+        if b["kind"] == "p" and b["style"] == "Heading1" and not answering:
+            current["name"] = b["text"]
+        elif b["kind"] == "table" and not answering:
+            for r in table_rows(b, 2):
+                current["questions"].append({"id": r[0], "question": r[1], "model": ""})
+        elif answering and b["kind"] == "p" and b["style"] == "Heading2":
+            qid = b["text"].split("|")[0].strip()
+            pending = next((q for q in current["questions"] if q["id"] == qid), None)
+        elif answering and pending is not None and b["kind"] == "p" and b["style"] == "":
+            pending["model"] = b["text"]
+            pending = None
+    for num, mock in mocks.items():
+        if len(mock["questions"]) != 15 or not all(q["model"] for q in mock["questions"]):
+            raise SystemExit(f"Mock exam for lesson {num} is incomplete.")
+    return mocks
+
+
 def table_rows(block, min_cols):
     """Data rows of a table, header dropped, padded to min_cols."""
     rows = block["rows"][1:]
@@ -127,7 +172,9 @@ def parse_lesson(num, week, sections, homework):
                             ko, en = pair.split("→", 1)
                             lesson["review"].append({"ko": ko.strip(), "en": en.strip()})
                 elif after_board_say and not lesson["grammarNote"]:
-                    lesson["grammarNote"] = t
+                    # Mock-test lessons repeat the goal here instead of a grammar note.
+                    if t.split(" / ")[0].strip() != lesson["objective"]:
+                        lesson["grammarNote"] = t
                 elif "→" in t and not lesson["build"] and lesson["a"]:
                     lesson["build"] = [part.strip() for part in t.split("→") if part.strip()]
             elif t.startswith("SAY:") and "칠판" in t:
@@ -268,10 +315,13 @@ def main():
             l["available"] = l["number"] in imported
     (OUT / "course.json").write_text(json.dumps(weeks_map, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    mocks = mock_exams(teacher)
     for num in imported:
         if num not in t_lessons:
             raise SystemExit(f"Lesson {num} not found in the teacher's edition.")
         lesson = parse_lesson(num, weeks[num], t_lessons[num], student_homework(s_lessons.get(num, {})))
+        if num in mocks:
+            lesson["mock"] = mocks[num]
         check(lesson)
         (OUT / f"lesson-{num:02d}.json").write_text(
             json.dumps(lesson, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

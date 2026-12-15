@@ -1,0 +1,406 @@
+{
+  "number": 33,
+  "week": 11,
+  "title": "Individual correction clinic",
+  "titleKo": "개인별 약점 교정",
+  "objective": "Repair recurring errors and transfer corrections to a new context.",
+  "objectiveKo": "반복 오류를 고쳐 새로운 상황에 적용한다.",
+  "grammarNote": "",
+  "review": [
+    {
+      "ko": "저는 음악 듣기를 좋아해요.",
+      "en": "I like listening to music."
+    },
+    {
+      "ko": "제 집 근처에 공원이 있어요.",
+      "en": "There is a park near my home."
+    },
+    {
+      "ko": "지난번에 저는 커피를 샀어요.",
+      "en": "The last time I went out, I bought coffee."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I am [...].",
+      "ko": "저는 행복해요.",
+      "en": "I am happy."
+    },
+    {
+      "pattern": "I [...] every day.",
+      "ko": "저는 매일 음악을 들어요.",
+      "en": "I listen to music every day."
+    },
+    {
+      "pattern": "Yesterday, I [...].",
+      "ko": "저는 어제 집에 갔어요.",
+      "en": "Yesterday, I went home."
+    },
+    {
+      "pattern": "I didn't [...] yesterday.",
+      "ko": "저는 어제 운동하지 않았어요.",
+      "en": "I didn't exercise yesterday."
+    },
+    {
+      "pattern": "I want to [...].",
+      "ko": "저는 쉬고 싶어요.",
+      "en": "I want to rest."
+    }
+  ],
+  "build": [
+    "I went home.",
+    "I went home at seven yesterday.",
+    "I cooked dinner and watched TV because I was tired."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 긴장돼요.",
+      "en": "I am nervous."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 바빠요.",
+      "en": "I am busy."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 매일 영어를 공부해요.",
+      "en": "I study English every day."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 매일 책을 읽어요.",
+      "en": "I read books every day."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 어제 친구를 만났어요.",
+      "en": "Yesterday, I met a friend."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 어제 저녁을 만들었어요.",
+      "en": "Yesterday, I made dinner."
+    },
+    {
+      "id": "A07",
+      "ko": "저는 어제 공부하지 않았어요.",
+      "en": "I didn't study yesterday."
+    },
+    {
+      "id": "A08",
+      "ko": "저는 어제 요리하지 않았어요.",
+      "en": "I didn't cook yesterday."
+    },
+    {
+      "id": "A09",
+      "ko": "저는 여행하고 싶어요.",
+      "en": "I want to travel."
+    },
+    {
+      "id": "A10",
+      "ko": "저는 친구를 만나고 싶어요.",
+      "en": "I want to meet a friend."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 행복해요.",
+      "en": "I am happy."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 매일 음악을 들어요.",
+      "en": "I listen to music every day."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 어제 집에 갔어요.",
+      "en": "Yesterday, I went home."
+    },
+    {
+      "id": "B04",
+      "ko": "저는 어제 운동하지 않았어요.",
+      "en": "I didn't exercise yesterday."
+    },
+    {
+      "id": "B05",
+      "ko": "저는 쉬고 싶어요.",
+      "en": "I want to rest."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 피곤해요.",
+      "en": "I am tired."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 매일 물을 마셔요.",
+      "en": "I drink water every day."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 어제 옷을 샀어요.",
+      "en": "Yesterday, I bought clothes."
+    },
+    {
+      "id": "B09",
+      "ko": "저는 어제 영화를 보지 않았어요.",
+      "en": "I didn't see a movie yesterday."
+    },
+    {
+      "id": "B10",
+      "ko": "저는 영어를 배우고 싶어요.",
+      "en": "I want to learn English."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 긴장돼요.",
+      "en": "I am nervous."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 매일 영어를 공부해요.",
+      "en": "I study English every day."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 어제 친구를 만났어요.",
+      "en": "Yesterday, I met a friend."
+    },
+    {
+      "id": "B14",
+      "ko": "저는 어제 공부하지 않았어요.",
+      "en": "I didn't study yesterday."
+    },
+    {
+      "id": "B15",
+      "ko": "저는 여행하고 싶어요.",
+      "en": "I want to travel."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 바빠요.",
+      "en": "I am busy."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 매일 책을 읽어요.",
+      "en": "I read books every day."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 어제 저녁을 만들었어요.",
+      "en": "Yesterday, I made dinner."
+    },
+    {
+      "id": "B19",
+      "ko": "저는 어제 요리하지 않았어요.",
+      "en": "I didn't cook yesterday."
+    },
+    {
+      "id": "B20",
+      "ko": "저는 친구를 만나고 싶어요.",
+      "en": "I want to meet a friend."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 준비됐어요.",
+      "en": "I am ready."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 매일 일해요.",
+      "en": "I work every day."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 어제 책을 읽었어요.",
+      "en": "Yesterday, I read a book."
+    },
+    {
+      "id": "B24",
+      "ko": "저는 어제 쇼핑하지 않았어요.",
+      "en": "I didn't shop yesterday."
+    },
+    {
+      "id": "B25",
+      "ko": "저는 요리하고 싶어요.",
+      "en": "I want to cook."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 안심이 돼요.",
+      "en": "I am relieved."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 매일 걸어요.",
+      "en": "I walk every day."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 어제 커피를 마셨어요.",
+      "en": "Yesterday, I drank coffee."
+    },
+    {
+      "id": "B29",
+      "ko": "저는 어제 일하지 않았어요.",
+      "en": "I didn't work yesterday."
+    },
+    {
+      "id": "B30",
+      "ko": "저는 운동하고 싶어요.",
+      "en": "I want to exercise."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I am relieved.",
+      "ko": "저는 안심이 돼요."
+    },
+    {
+      "id": "C02",
+      "en": "I walk every day.",
+      "ko": "저는 매일 걸어요."
+    },
+    {
+      "id": "C03",
+      "en": "Yesterday, I drank coffee.",
+      "ko": "저는 어제 커피를 마셨어요."
+    },
+    {
+      "id": "C04",
+      "en": "I didn't work yesterday.",
+      "ko": "저는 어제 일하지 않았어요."
+    },
+    {
+      "id": "C05",
+      "en": "I want to exercise.",
+      "ko": "저는 운동하고 싶어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "How are you feeling today?",
+      "example": "I am happy."
+    },
+    {
+      "id": "C07",
+      "question": "How do you feel after class?",
+      "example": "I am tired."
+    },
+    {
+      "id": "C08",
+      "question": "What do you do every day?",
+      "example": "I listen to music every day."
+    },
+    {
+      "id": "C09",
+      "question": "What do you drink every day?",
+      "example": "I drink water every day."
+    },
+    {
+      "id": "C10",
+      "question": "Where did you go yesterday?",
+      "example": "Yesterday, I went home."
+    },
+    {
+      "id": "C11",
+      "question": "What did you buy yesterday?",
+      "example": "Yesterday, I bought clothes."
+    },
+    {
+      "id": "C12",
+      "question": "Did you exercise yesterday?",
+      "example": "I didn't exercise yesterday."
+    },
+    {
+      "id": "C13",
+      "question": "Did you see a movie yesterday?",
+      "example": "I didn't see a movie yesterday."
+    },
+    {
+      "id": "C14",
+      "question": "What do you want to do after class?",
+      "example": "I want to rest."
+    },
+    {
+      "id": "C15",
+      "question": "What do you want to learn?",
+      "example": "I want to learn English."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Describe your home, then tell me what you did there yesterday.",
+      "model": "I live in a small apartment. There is a sofa and a TV in my living room. Yesterday, I came home at seven and made dinner. Then I watched a movie. I was tired, so I went to bed early."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about something you want to do and why.",
+      "model": "I want to learn how to cook. I usually eat out, but I want to save money. I'm going to try a simple recipe this weekend. I think cooking at home will be fun."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I am go to work every day.",
+      "correct": "I go to work every day.",
+      "explanation": "일반동사 앞에 am을 넣지 않아요."
+    },
+    {
+      "id": "E02",
+      "wrong": "Yesterday I didn't went home early.",
+      "correct": "Yesterday I didn't go home early.",
+      "explanation": "didn't 뒤 동사원형이에요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I am like music.",
+      "correct": "I like music.",
+      "explanation": "like는 일반동사예요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I have a many friends.",
+      "correct": "I have many friends.",
+      "explanation": "many 앞에 a를 붙이지 않아요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I want to went home.",
+      "correct": "I want to go home.",
+      "explanation": "to 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "He don't like coffee.",
+      "correct": "He doesn't like coffee.",
+      "explanation": "he 뒤에는 doesn't를 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "There are a desk.",
+      "correct": "There is a desk.",
+      "explanation": "단수 명사에는 is를 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I was boring at home.",
+      "correct": "I was bored at home.",
+      "explanation": "사람이 지루함을 느끼면 bored예요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

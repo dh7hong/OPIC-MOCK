@@ -1,0 +1,406 @@
+{
+  "number": 18,
+  "week": 6,
+  "title": "Shopping and entertainment",
+  "titleKo": "쇼핑과 여가 활동",
+  "objective": "Describe purchases, preferences, frequency and shopping experiences.",
+  "objectiveKo": "구매와 쇼핑 경험을 말한다.",
+  "grammarNote": "가격, 취향, 구매 장소와 최근 구매를 설명합니다. online/in person과 과거형을 활용합니다.",
+  "review": [
+    {
+      "ko": "저는 보통 걷기 운동을 해요.",
+      "en": "I usually go for a walk."
+    },
+    {
+      "ko": "저는 매일 운동해요.",
+      "en": "I exercise every day."
+    },
+    {
+      "ko": "저는 헬스장에서 운동해요.",
+      "en": "I exercise at the gym."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I usually shop [...].",
+      "ko": "저는 주로 온라인에서 쇼핑해요.",
+      "en": "I usually shop online."
+    },
+    {
+      "pattern": "I like buying [...].",
+      "ko": "저는 옷을 사는 것을 좋아해요.",
+      "en": "I like buying clothes."
+    },
+    {
+      "pattern": "I check [...].",
+      "ko": "저는 가격을 확인해요.",
+      "en": "I check the price."
+    },
+    {
+      "pattern": "Last week, I bought [...].",
+      "ko": "지난주에 저는 셔츠를 샀어요.",
+      "en": "Last week, I bought a shirt."
+    },
+    {
+      "pattern": "I like shopping online because [...].",
+      "ko": "저는 편리하기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because it's convenient."
+    }
+  ],
+  "build": [
+    "I shop online.",
+    "I shop online because it saves time.",
+    "Before buying something, I compare prices and read reviews."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 주로 쇼핑몰에서 쇼핑해요.",
+      "en": "I usually shop at the mall."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 주로 백화점에서 쇼핑해요.",
+      "en": "I usually shop at a department store."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 책을 사는 것을 좋아해요.",
+      "en": "I like buying books."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 음식을 사는 것을 좋아해요.",
+      "en": "I like buying food."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 사이즈를 확인해요.",
+      "en": "I check the size."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 색상을 확인해요.",
+      "en": "I check the color."
+    },
+    {
+      "id": "A07",
+      "ko": "지난주에 저는 가방을 샀어요.",
+      "en": "Last week, I bought a bag."
+    },
+    {
+      "id": "A08",
+      "ko": "지난주에 저는 책을 샀어요.",
+      "en": "Last week, I bought a book."
+    },
+    {
+      "id": "A09",
+      "ko": "저는 가격을 비교할 수 있기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because I can compare prices."
+    },
+    {
+      "id": "A10",
+      "ko": "저는 선택지가 많기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because there are many choices."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 주로 온라인에서 쇼핑해요.",
+      "en": "I usually shop online."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 옷을 사는 것을 좋아해요.",
+      "en": "I like buying clothes."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 가격을 확인해요.",
+      "en": "I check the price."
+    },
+    {
+      "id": "B04",
+      "ko": "지난주에 저는 셔츠를 샀어요.",
+      "en": "Last week, I bought a shirt."
+    },
+    {
+      "id": "B05",
+      "ko": "저는 편리하기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because it's convenient."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 주로 마트에서 쇼핑해요.",
+      "en": "I usually shop at the supermarket."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 신발을 사는 것을 좋아해요.",
+      "en": "I like buying shoes."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 후기를 확인해요.",
+      "en": "I check the reviews."
+    },
+    {
+      "id": "B09",
+      "ko": "지난주에 저는 운동화를 샀어요.",
+      "en": "Last week, I bought sneakers."
+    },
+    {
+      "id": "B10",
+      "ko": "저는 시간이 절약되기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because it saves time."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 주로 쇼핑몰에서 쇼핑해요.",
+      "en": "I usually shop at the mall."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 책을 사는 것을 좋아해요.",
+      "en": "I like buying books."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 사이즈를 확인해요.",
+      "en": "I check the size."
+    },
+    {
+      "id": "B14",
+      "ko": "지난주에 저는 가방을 샀어요.",
+      "en": "Last week, I bought a bag."
+    },
+    {
+      "id": "B15",
+      "ko": "저는 가격을 비교할 수 있기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because I can compare prices."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 주로 백화점에서 쇼핑해요.",
+      "en": "I usually shop at a department store."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 음식을 사는 것을 좋아해요.",
+      "en": "I like buying food."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 색상을 확인해요.",
+      "en": "I check the color."
+    },
+    {
+      "id": "B19",
+      "ko": "지난주에 저는 책을 샀어요.",
+      "en": "Last week, I bought a book."
+    },
+    {
+      "id": "B20",
+      "ko": "저는 선택지가 많기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because there are many choices."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 주로 동네에서 쇼핑해요.",
+      "en": "I usually shop in my neighborhood."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 선물을 사는 것을 좋아해요.",
+      "en": "I like buying gifts."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 할인 여부를 확인해요.",
+      "en": "I check whether it's on sale."
+    },
+    {
+      "id": "B24",
+      "ko": "지난주에 저는 휴대폰을 샀어요.",
+      "en": "Last week, I bought a phone."
+    },
+    {
+      "id": "B25",
+      "ko": "저는 집에서 주문할 수 있기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because I can order from home."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 주로 주말에 쇼핑해요.",
+      "en": "I usually shop on weekends."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 전자제품을 사는 것을 좋아해요.",
+      "en": "I like buying electronics."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 반품 정책을 확인해요.",
+      "en": "I check the return policy."
+    },
+    {
+      "id": "B29",
+      "ko": "지난주에 저는 친구 선물을 샀어요.",
+      "en": "Last week, I bought a gift for my friend."
+    },
+    {
+      "id": "B30",
+      "ko": "저는 후기를 읽을 수 있기 때문에 온라인 쇼핑을 좋아해요.",
+      "en": "I like shopping online because I can read reviews."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I usually shop on weekends.",
+      "ko": "저는 주로 주말에 쇼핑해요."
+    },
+    {
+      "id": "C02",
+      "en": "I like buying electronics.",
+      "ko": "저는 전자제품을 사는 것을 좋아해요."
+    },
+    {
+      "id": "C03",
+      "en": "I check the return policy.",
+      "ko": "저는 반품 정책을 확인해요."
+    },
+    {
+      "id": "C04",
+      "en": "Last week, I bought a gift for my friend.",
+      "ko": "지난주에 저는 친구 선물을 샀어요."
+    },
+    {
+      "id": "C05",
+      "en": "I like shopping online because I can read reviews.",
+      "ko": "저는 후기를 읽을 수 있기 때문에 온라인 쇼핑을 좋아해요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "Where do you usually shop?",
+      "example": "I usually shop online."
+    },
+    {
+      "id": "C07",
+      "question": "Do you usually shop online?",
+      "example": "I usually shop at the supermarket."
+    },
+    {
+      "id": "C08",
+      "question": "What do you like buying?",
+      "example": "I like buying clothes."
+    },
+    {
+      "id": "C09",
+      "question": "What kinds of gifts do you buy?",
+      "example": "I like buying shoes."
+    },
+    {
+      "id": "C10",
+      "question": "What do you check before buying something?",
+      "example": "I check the price."
+    },
+    {
+      "id": "C11",
+      "question": "Do you check customer reviews?",
+      "example": "I check the reviews."
+    },
+    {
+      "id": "C12",
+      "question": "What did you buy last week?",
+      "example": "Last week, I bought a shirt."
+    },
+    {
+      "id": "C13",
+      "question": "Did you buy any shoes?",
+      "example": "Last week, I bought sneakers."
+    },
+    {
+      "id": "C14",
+      "question": "Why do you like online shopping?",
+      "example": "I like shopping online because it's convenient."
+    },
+    {
+      "id": "C15",
+      "question": "What is another advantage of online shopping?",
+      "example": "I like shopping online because it saves time."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about your usual shopping habits.",
+      "model": "I usually shop online because it saves time. I like buying clothes and books. Before I order anything, I check the price and read customer reviews. Sometimes I go to the mall with my friends."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about a recent purchase.",
+      "model": "Last week, I bought a pair of sneakers online. I compared several prices and chose a black pair. They arrived two days later. They fit well, so I was happy with my purchase."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I bought a shoes.",
+      "correct": "I bought a pair of shoes.",
+      "explanation": "shoes는 복수이므로 a pair of를 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I am shopping in online.",
+      "correct": "I shop online.",
+      "explanation": "online은 전치사 없이 쓸 수 있어요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I bought two shirt.",
+      "correct": "I bought two shirts.",
+      "explanation": "two 뒤에는 복수형을 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I went to shopping yesterday.",
+      "correct": "I went shopping yesterday.",
+      "explanation": "go shopping은 to 없이 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "This bag is too much expensive.",
+      "correct": "This bag is too expensive.",
+      "explanation": "형용사 앞에는 too를 바로 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I paid it by cash. (paid for the item)",
+      "correct": "I paid for it in cash.",
+      "explanation": "상품값은 pay for, 현금 결제는 in cash예요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I buyed a jacket.",
+      "correct": "I bought a jacket.",
+      "explanation": "buy의 과거형은 bought예요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I like shop online.",
+      "correct": "I like shopping online.",
+      "explanation": "활동을 좋아한다고 할 때 like + -ing를 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

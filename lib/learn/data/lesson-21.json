@@ -1,0 +1,406 @@
+{
+  "number": 21,
+  "week": 7,
+  "title": "Emotions and reactions",
+  "titleKo": "감정과 반응",
+  "objective": "Explain emotional changes, reactions and lessons learned.",
+  "objectiveKo": "감정 변화와 배운 점을 표현한다.",
+  "grammarNote": "사람의 감정은 bored/excited, 사물의 특징은 boring/exciting을 사용합니다. felt와 made me를 연결합니다.",
+  "review": [
+    {
+      "ko": "쇼핑하는 중이었어요.",
+      "en": "I was shopping."
+    },
+    {
+      "ko": "갑자기 비가 내렸어요.",
+      "en": "Suddenly, it started raining."
+    },
+    {
+      "ko": "저는 친구에게 전화할 수 없었어요.",
+      "en": "I couldn't call my friend."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "At first, I felt [...].",
+      "ko": "처음에 저는 긴장됐어요.",
+      "en": "At first, I felt nervous."
+    },
+    {
+      "pattern": "I was surprised because [...].",
+      "ko": "저는 친구가 찾아왔기 때문에 놀랐어요.",
+      "en": "I was surprised because my friend showed up."
+    },
+    {
+      "pattern": "That experience made me [...].",
+      "ko": "그 일은 저를 행복하게 만들었어요.",
+      "en": "That experience made me happy."
+    },
+    {
+      "pattern": "As time passed, I [...].",
+      "ko": "시간이 지나면서 저는 마음이 편해졌어요.",
+      "en": "As time passed, I felt more relaxed."
+    },
+    {
+      "pattern": "That experience taught me [...].",
+      "ko": "그 경험을 통해 저는 인내심을 배웠어요.",
+      "en": "That experience taught me patience."
+    }
+  ],
+  "build": [
+    "I was nervous.",
+    "I was nervous before my presentation.",
+    "After it went well, I felt proud of myself."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "처음에 저는 당황스러웠어요.",
+      "en": "At first, I felt embarrassed."
+    },
+    {
+      "id": "A02",
+      "ko": "처음에 저는 신났어요.",
+      "en": "At first, I felt excited."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 가격이 비쌌기 때문에 놀랐어요.",
+      "en": "I was surprised because the price was high."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 직원이 도와줬기 때문에 놀랐어요.",
+      "en": "I was surprised because a staff member helped me."
+    },
+    {
+      "id": "A05",
+      "ko": "그 일은 저를 슬프게 만들었어요.",
+      "en": "That experience made me sad."
+    },
+    {
+      "id": "A06",
+      "ko": "그 일은 저를 자랑스럽게 만들었어요.",
+      "en": "That experience made me proud."
+    },
+    {
+      "id": "A07",
+      "ko": "시간이 지나면서 저는 상황을 이해했어요.",
+      "en": "As time passed, I understood the situation."
+    },
+    {
+      "id": "A08",
+      "ko": "시간이 지나면서 저는 진정했어요.",
+      "en": "As time passed, I calmed down."
+    },
+    {
+      "id": "A09",
+      "ko": "그 경험을 통해 저는 도움을 요청하는 법을 배웠어요.",
+      "en": "That experience taught me how to ask for help."
+    },
+    {
+      "id": "A10",
+      "ko": "그 경험을 통해 저는 침착함을 유지하는 법을 배웠어요.",
+      "en": "That experience taught me how to stay calm."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "처음에 저는 긴장됐어요.",
+      "en": "At first, I felt nervous."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 친구가 찾아왔기 때문에 놀랐어요.",
+      "en": "I was surprised because my friend showed up."
+    },
+    {
+      "id": "B03",
+      "ko": "그 일은 저를 행복하게 만들었어요.",
+      "en": "That experience made me happy."
+    },
+    {
+      "id": "B04",
+      "ko": "시간이 지나면서 저는 마음이 편해졌어요.",
+      "en": "As time passed, I felt more relaxed."
+    },
+    {
+      "id": "B05",
+      "ko": "그 경험을 통해 저는 인내심을 배웠어요.",
+      "en": "That experience taught me patience."
+    },
+    {
+      "id": "B06",
+      "ko": "처음에 저는 걱정됐어요.",
+      "en": "At first, I felt worried."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 선물을 받았기 때문에 놀랐어요.",
+      "en": "I was surprised because I received a gift."
+    },
+    {
+      "id": "B08",
+      "ko": "그 일은 저를 긴장하게 만들었어요.",
+      "en": "That experience made me nervous."
+    },
+    {
+      "id": "B09",
+      "ko": "시간이 지나면서 저는 더 자신감을 얻었어요.",
+      "en": "As time passed, I became more confident."
+    },
+    {
+      "id": "B10",
+      "ko": "그 경험을 통해 저는 미리 준비하는 법을 배웠어요.",
+      "en": "That experience taught me how to prepare in advance."
+    },
+    {
+      "id": "B11",
+      "ko": "처음에 저는 당황스러웠어요.",
+      "en": "At first, I felt embarrassed."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 가격이 비쌌기 때문에 놀랐어요.",
+      "en": "I was surprised because the price was high."
+    },
+    {
+      "id": "B13",
+      "ko": "그 일은 저를 슬프게 만들었어요.",
+      "en": "That experience made me sad."
+    },
+    {
+      "id": "B14",
+      "ko": "시간이 지나면서 저는 상황을 이해했어요.",
+      "en": "As time passed, I understood the situation."
+    },
+    {
+      "id": "B15",
+      "ko": "그 경험을 통해 저는 도움을 요청하는 법을 배웠어요.",
+      "en": "That experience taught me how to ask for help."
+    },
+    {
+      "id": "B16",
+      "ko": "처음에 저는 신났어요.",
+      "en": "At first, I felt excited."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 직원이 도와줬기 때문에 놀랐어요.",
+      "en": "I was surprised because a staff member helped me."
+    },
+    {
+      "id": "B18",
+      "ko": "그 일은 저를 자랑스럽게 만들었어요.",
+      "en": "That experience made me proud."
+    },
+    {
+      "id": "B19",
+      "ko": "시간이 지나면서 저는 진정했어요.",
+      "en": "As time passed, I calmed down."
+    },
+    {
+      "id": "B20",
+      "ko": "그 경험을 통해 저는 침착함을 유지하는 법을 배웠어요.",
+      "en": "That experience taught me how to stay calm."
+    },
+    {
+      "id": "B21",
+      "ko": "처음에 저는 실망했어요.",
+      "en": "At first, I felt disappointed."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 시험을 잘 봤기 때문에 놀랐어요.",
+      "en": "I was surprised because I did well on the test."
+    },
+    {
+      "id": "B23",
+      "ko": "그 일은 저를 답답하게 만들었어요.",
+      "en": "That experience made me frustrated."
+    },
+    {
+      "id": "B24",
+      "ko": "시간이 지나면서 저는 그 일을 잊었어요.",
+      "en": "As time passed, I forgot about it."
+    },
+    {
+      "id": "B25",
+      "ko": "그 경험을 통해 저는 시간 관리의 중요성을 배웠어요.",
+      "en": "That experience taught me the importance of time management."
+    },
+    {
+      "id": "B26",
+      "ko": "처음에 저는 혼란스러웠어요.",
+      "en": "At first, I felt confused."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 날씨가 갑자기 변했기 때문에 놀랐어요.",
+      "en": "I was surprised because the weather suddenly changed."
+    },
+    {
+      "id": "B28",
+      "ko": "그 일은 저를 감사하게 만들었어요.",
+      "en": "That experience made me grateful."
+    },
+    {
+      "id": "B29",
+      "ko": "시간이 지나면서 저는 기분이 나아졌어요.",
+      "en": "As time passed, I felt better."
+    },
+    {
+      "id": "B30",
+      "ko": "그 경험을 통해 저는 감사하는 마음을 배웠어요.",
+      "en": "That experience taught me gratitude."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "At first, I felt confused.",
+      "ko": "처음에 저는 혼란스러웠어요."
+    },
+    {
+      "id": "C02",
+      "en": "I was surprised because the weather suddenly changed.",
+      "ko": "저는 날씨가 갑자기 변했기 때문에 놀랐어요."
+    },
+    {
+      "id": "C03",
+      "en": "That experience made me grateful.",
+      "ko": "그 일은 저를 감사하게 만들었어요."
+    },
+    {
+      "id": "C04",
+      "en": "As time passed, I felt better.",
+      "ko": "시간이 지나면서 저는 기분이 나아졌어요."
+    },
+    {
+      "id": "C05",
+      "en": "That experience taught me gratitude.",
+      "ko": "그 경험을 통해 저는 감사하는 마음을 배웠어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "How did you feel at first?",
+      "example": "At first, I felt nervous."
+    },
+    {
+      "id": "C07",
+      "question": "How did you feel before the event?",
+      "example": "At first, I felt worried."
+    },
+    {
+      "id": "C08",
+      "question": "Why were you surprised?",
+      "example": "I was surprised because my friend showed up."
+    },
+    {
+      "id": "C09",
+      "question": "What unexpected thing surprised you?",
+      "example": "I was surprised because I received a gift."
+    },
+    {
+      "id": "C10",
+      "question": "How did that experience make you feel?",
+      "example": "That experience made me happy."
+    },
+    {
+      "id": "C11",
+      "question": "How did the result make you feel?",
+      "example": "That experience made me nervous."
+    },
+    {
+      "id": "C12",
+      "question": "How did your feelings change?",
+      "example": "As time passed, I felt more relaxed."
+    },
+    {
+      "id": "C13",
+      "question": "What happened to your feelings later?",
+      "example": "As time passed, I became more confident."
+    },
+    {
+      "id": "C14",
+      "question": "What did you learn from the experience?",
+      "example": "That experience taught me patience."
+    },
+    {
+      "id": "C15",
+      "question": "What lesson did you take away?",
+      "example": "That experience taught me how to prepare in advance."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Describe an experience that made you proud.",
+      "model": "Last month, I gave a presentation at work. At first, I was nervous because I don't like speaking in front of people. I practiced many times before the presentation. My coworkers liked it, and I felt proud. That experience taught me the importance of preparation."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about a disappointing experience and how you reacted.",
+      "model": "I planned a picnic with my friends, but it rained all day. At first, I was disappointed. We decided to meet at my home instead. We cooked and watched movies together. I felt better because we still had fun."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I felt disappoint.",
+      "correct": "I felt disappointed.",
+      "explanation": "feel 뒤에는 감정을 나타내는 형용사를 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "It made me to happy.",
+      "correct": "It made me happy.",
+      "explanation": "make + 사람 + 형용사 구조를 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I was surprise.",
+      "correct": "I was surprised.",
+      "explanation": "사람의 감정은 surprised예요."
+    },
+    {
+      "id": "E04",
+      "wrong": "The news made me sadly.",
+      "correct": "The news made me sad.",
+      "explanation": "make + 사람 + 형용사를 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I felt very happily.",
+      "correct": "I felt very happy.",
+      "explanation": "feel 뒤에는 형용사를 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I was worried for my exam. (about the exam)",
+      "correct": "I was worried about my exam.",
+      "explanation": "~에 대해 걱정하다는 worried about이에요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I was nervous because I don't know what to do. (past)",
+      "correct": "I was nervous because I didn't know what to do.",
+      "explanation": "과거의 상황에는 didn't know를 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I learned how solve it.",
+      "correct": "I learned how to solve it.",
+      "explanation": "how to + 동사원형을 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

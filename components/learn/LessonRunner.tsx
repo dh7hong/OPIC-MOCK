@@ -18,11 +18,14 @@ export interface LessonView {
   board: { pattern: string; ko: string; en: string }[];
   build: string[];
   homework: string[];
+  /** Lessons that open with a mock exam: its title. */
+  mockName?: string;
 }
 
-type SectionKey = "A" | "B" | "C" | "D" | "E";
+type SectionKey = "M" | "A" | "B" | "C" | "D" | "E";
 
 const SECTIONS: { key: SectionKey; label: string; ko: string }[] = [
+  { key: "M", label: "Mock test", ko: "모의시험" },
   { key: "A", label: "Patterns", ko: "문장 패턴" },
   { key: "B", label: "Translate", ko: "순간 영작" },
   { key: "C", label: "Listen & talk", ko: "듣기·회화" },
@@ -32,6 +35,7 @@ const SECTIONS: { key: SectionKey; label: string; ko: string }[] = [
 
 function sectionOf(item: PublicItem): SectionKey {
   if (item.id.startsWith("R")) return "A";
+  if (item.id.startsWith("M")) return "M";
   return item.id[0] as SectionKey;
 }
 
@@ -183,7 +187,10 @@ export function LessonRunner({
   next: { number: number; title: string } | null;
 }) {
   const voice = useVoiceController();
-  const [section, setSection] = useState<SectionKey>("A");
+  const hasMock = items.some((i) => sectionOf(i) === "M");
+  const sections = SECTIONS.filter((s) => s.key !== "M" || hasMock);
+  // A mock-exam lesson starts with the test, as the curriculum plans.
+  const [section, setSection] = useState<SectionKey>(hasMock ? "M" : "A");
   const [progress, setProgress] = useState<Record<string, ItemProgress>>(() =>
     Object.fromEntries(initialProgress.map((p) => [p.itemId, p])),
   );
@@ -191,7 +198,7 @@ export function LessonRunner({
   // Open the tab from the address bar (#B), and keep it there for reloads.
   useEffect(() => {
     const h = window.location.hash.slice(1).toUpperCase();
-    if (SECTIONS.some((s) => s.key === h)) setSection(h as SectionKey);
+    if (sections.some((s) => s.key === h)) setSection(h as SectionKey);
   }, []);
   const go = (key: SectionKey) => {
     setSection(key);
@@ -209,7 +216,7 @@ export function LessonRunner({
   }, []);
 
   const bySection = useMemo(() => {
-    const map: Record<SectionKey, PublicItem[]> = { A: [], B: [], C: [], D: [], E: [] };
+    const map: Record<SectionKey, PublicItem[]> = { M: [], A: [], B: [], C: [], D: [], E: [] };
     for (const it of items) map[sectionOf(it)].push(it);
     return map;
   }, [items]);
@@ -223,8 +230,12 @@ export function LessonRunner({
 
   return (
     <VoiceContext.Provider value={voice}>
-      <nav className="learn-tabs" aria-label="Lesson sections">
-        {SECTIONS.map((s) => {
+      <nav
+        className="learn-tabs"
+        aria-label="Lesson sections"
+        style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))` }}
+      >
+        {sections.map((s) => {
           const c = counts(s.key);
           return (
             <button
@@ -251,6 +262,22 @@ export function LessonRunner({
         <p className="learn-alert" role="alert">
           {voice.error}
         </p>
+      )}
+
+      {section === "M" && (
+        <div className="learn-stack">
+          <Block
+            title={lesson.mockName ?? "Mock examination"}
+            ko="실제 시험처럼 질문을 소리로만 듣고 답하세요 (최대 40분). 답변은 저장되고, 피드백과 모범 답변은 원할 때 열어 볼 수 있어요. 모든 질문에 답한 뒤 확인하는 것을 추천해요."
+          >
+            <ItemList items={bySection.M} {...shared} deferFeedback />
+          </Block>
+          <p className="learn-instruction">
+            The full-length mock exam with an estimated OPIc level is also available:{" "}
+            <Link href="/exam">take the exam</Link>.
+          </p>
+          <SectionNext onNext={() => go("A")} label="A · Patterns" />
+        </div>
       )}
 
       {section === "A" && (
@@ -406,7 +433,12 @@ interface Shared {
   onResult: (itemId: string, mark: Mark, answer: string) => void;
 }
 
-function ItemList({ items, extraLabel, ...shared }: Shared & { items: PublicItem[]; extraLabel?: string }) {
+function ItemList({
+  items,
+  extraLabel,
+  deferFeedback,
+  ...shared
+}: Shared & { items: PublicItem[]; extraLabel?: string; deferFeedback?: boolean }) {
   const core = items.filter((i) => !i.extra);
   const extra = items.filter((i) => i.extra);
   const [showExtra, setShowExtra] = useState(() => extra.some((i) => shared.progress[i.id]));
@@ -414,7 +446,12 @@ function ItemList({ items, extraLabel, ...shared }: Shared & { items: PublicItem
     <>
       <ol className="learn-items">
         {core.map((it) => (
-          <ItemCard key={it.id} item={it} {...shared} />
+          <ItemCard
+            key={it.id}
+            item={it}
+            {...shared}
+            {...(deferFeedback ? { deferFeedback, multiline: true } : {})}
+          />
         ))}
       </ol>
       {extra.length > 0 &&
@@ -457,6 +494,7 @@ function ItemCard({
   hidePrompt,
   multiline,
   before,
+  deferFeedback,
 }: Shared & {
   item: PublicItem;
   /** Replaces the item id in the header (speaking steps). */
@@ -466,6 +504,8 @@ function ItemCard({
   multiline?: boolean;
   /** Shown above the answer box, e.g. the student's keywords. */
   before?: React.ReactNode;
+  /** Mock exam: save the answer, but keep the feedback closed until asked for. */
+  deferFeedback?: boolean;
 }) {
   const voice = useContext(VoiceContext)!;
   const [text, setText] = useState("");
@@ -476,6 +516,7 @@ function ItemCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showQuestion, setShowQuestion] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(!deferFeedback);
 
   const lang: Lang = item.kind === "listen" ? "ko" : "en";
   const mine = voice.activeId === item.id;
@@ -541,6 +582,7 @@ function ItemCard({
 
   const again = () => {
     setOutcome(null);
+    setFeedbackOpen(!deferFeedback);
     setText("");
     setHint(null);
     setError(null);
@@ -552,11 +594,13 @@ function ItemCard({
     item.kind === "speak" ? "모범 답변" : item.kind === "converse" ? "예시 답변" : item.kind === "listen" ? "뜻" : "정답";
 
   return (
-    <li className={`learn-item${outcome ? ` learn-item-${outcome.revealed ? "revealed" : outcome.verdict}` : ""}`}>
+    <li
+      className={`learn-item${outcome && feedbackOpen ? ` learn-item-${outcome.revealed ? "revealed" : outcome.verdict}` : ""}`}
+    >
       <div className="learn-item-head">
         <span className="learn-id">{label ?? item.id}</span>
         {!hidePrompt && <Prompt item={item} showQuestion={showQuestion} setShowQuestion={setShowQuestion} />}
-        {saved && saved.mark !== "done" && (
+        {saved && saved.mark !== "done" && feedbackOpen && (
           <span className={`learn-mark learn-mark-${saved.mark}`}>{MARK_LABEL[saved.mark]}</span>
         )}
       </div>
@@ -632,7 +676,18 @@ function ItemCard({
 
       {error && <p className="learn-alert" role="alert">{error}</p>}
 
-      {outcome && (
+      {outcome && !feedbackOpen && (
+        <div className="learn-result">
+          <p className="learn-verdict">답변이 저장되었어요 ✓{text && <span className="learn-said">“{text}”</span>}</p>
+          <div className="learn-actions">
+            <button type="button" className="btn btn-secondary" onClick={() => setFeedbackOpen(true)}>
+              피드백 보기
+            </button>
+          </div>
+        </div>
+      )}
+
+      {outcome && feedbackOpen && (
         <div className="learn-result">
           {!outcome.revealed && (
             <>
@@ -701,7 +756,7 @@ function Prompt({
       </span>
     );
   }
-  if (item.kind === "converse") {
+  if (item.kind === "converse" || item.kind === "speak") {
     return (
       <span className="learn-prompt learn-prompt-row">
         <SpeakButton text={item.prompt} label="Question" />

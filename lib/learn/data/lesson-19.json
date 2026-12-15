@@ -1,0 +1,406 @@
+{
+  "number": 19,
+  "week": 7,
+  "title": "Memorable experiences",
+  "titleKo": "기억에 남는 경험",
+  "objective": "Use who, when, where, events and feelings in a short narrative.",
+  "objectiveKo": "배경과 사건, 감정을 이야기한다.",
+  "grammarNote": "when, where, who, what, reaction, result를 이용해 실제 이야기를 구성합니다. 사건은 과거형으로 표현합니다.",
+  "review": [
+    {
+      "ko": "저는 주로 온라인에서 쇼핑해요.",
+      "en": "I usually shop online."
+    },
+    {
+      "ko": "저는 옷을 사는 것을 좋아해요.",
+      "en": "I like buying clothes."
+    },
+    {
+      "ko": "저는 가격을 확인해요.",
+      "en": "I check the price."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "[...], I went on a trip.",
+      "ko": "지난여름에 저는 여행을 갔어요.",
+      "en": "Last summer, I went on a trip."
+    },
+    {
+      "pattern": "I went with [...].",
+      "ko": "저는 친구들과 함께 갔어요.",
+      "en": "I went with my friends."
+    },
+    {
+      "pattern": "While we were there, we [...].",
+      "ko": "우리는 거기서 해산물을 먹었어요.",
+      "en": "While we were there, we ate seafood."
+    },
+    {
+      "pattern": "The most memorable moment was when [...].",
+      "ko": "가장 기억에 남는 순간은 일몰을 봤을 때였어요.",
+      "en": "The most memorable moment was when we saw the sunset."
+    },
+    {
+      "pattern": "I was really [...].",
+      "ko": "저는 정말 행복했어요.",
+      "en": "I was really happy."
+    }
+  ],
+  "build": [
+    "I went to Busan.",
+    "Last summer, I went to Busan with friends.",
+    "We watched the sunset together, and I felt really happy."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "작년에 저는 여행을 갔어요.",
+      "en": "Last year, I went on a trip."
+    },
+    {
+      "id": "A02",
+      "ko": "지난 주말에 저는 여행을 갔어요.",
+      "en": "Last weekend, I went on a trip."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 부모님과 함께 갔어요.",
+      "en": "I went with my parents."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 여동생과 함께 갔어요.",
+      "en": "I went with my sister."
+    },
+    {
+      "id": "A05",
+      "ko": "우리는 거기서 사진을 많이 찍었어요.",
+      "en": "While we were there, we took many pictures."
+    },
+    {
+      "id": "A06",
+      "ko": "우리는 거기서 산책했어요.",
+      "en": "While we were there, we went for a walk."
+    },
+    {
+      "id": "A07",
+      "ko": "가장 기억에 남는 순간은 바다에 도착했을 때였어요.",
+      "en": "The most memorable moment was when we arrived at the beach."
+    },
+    {
+      "id": "A08",
+      "ko": "가장 기억에 남는 순간은 맛있는 음식을 먹었을 때였어요.",
+      "en": "The most memorable moment was when we ate delicious food."
+    },
+    {
+      "id": "A09",
+      "ko": "저는 정말 놀랐어요.",
+      "en": "I was really surprised."
+    },
+    {
+      "id": "A10",
+      "ko": "저는 정말 감사했어요.",
+      "en": "I was really grateful."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "지난여름에 저는 여행을 갔어요.",
+      "en": "Last summer, I went on a trip."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 친구들과 함께 갔어요.",
+      "en": "I went with my friends."
+    },
+    {
+      "id": "B03",
+      "ko": "우리는 거기서 해산물을 먹었어요.",
+      "en": "While we were there, we ate seafood."
+    },
+    {
+      "id": "B04",
+      "ko": "가장 기억에 남는 순간은 일몰을 봤을 때였어요.",
+      "en": "The most memorable moment was when we saw the sunset."
+    },
+    {
+      "id": "B05",
+      "ko": "저는 정말 행복했어요.",
+      "en": "I was really happy."
+    },
+    {
+      "id": "B06",
+      "ko": "지난달에 저는 여행을 갔어요.",
+      "en": "Last month, I went on a trip."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 가족과 함께 갔어요.",
+      "en": "I went with my family."
+    },
+    {
+      "id": "B08",
+      "ko": "우리는 거기서 바다를 봤어요.",
+      "en": "While we were there, we saw the ocean."
+    },
+    {
+      "id": "B09",
+      "ko": "가장 기억에 남는 순간은 친구를 만났을 때였어요.",
+      "en": "The most memorable moment was when I met my friend."
+    },
+    {
+      "id": "B10",
+      "ko": "저는 정말 신났어요.",
+      "en": "I was really excited."
+    },
+    {
+      "id": "B11",
+      "ko": "작년에 저는 여행을 갔어요.",
+      "en": "Last year, I went on a trip."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 부모님과 함께 갔어요.",
+      "en": "I went with my parents."
+    },
+    {
+      "id": "B13",
+      "ko": "우리는 거기서 사진을 많이 찍었어요.",
+      "en": "While we were there, we took many pictures."
+    },
+    {
+      "id": "B14",
+      "ko": "가장 기억에 남는 순간은 바다에 도착했을 때였어요.",
+      "en": "The most memorable moment was when we arrived at the beach."
+    },
+    {
+      "id": "B15",
+      "ko": "저는 정말 놀랐어요.",
+      "en": "I was really surprised."
+    },
+    {
+      "id": "B16",
+      "ko": "지난 주말에 저는 여행을 갔어요.",
+      "en": "Last weekend, I went on a trip."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 여동생과 함께 갔어요.",
+      "en": "I went with my sister."
+    },
+    {
+      "id": "B18",
+      "ko": "우리는 거기서 산책했어요.",
+      "en": "While we were there, we went for a walk."
+    },
+    {
+      "id": "B19",
+      "ko": "가장 기억에 남는 순간은 맛있는 음식을 먹었을 때였어요.",
+      "en": "The most memorable moment was when we ate delicious food."
+    },
+    {
+      "id": "B20",
+      "ko": "저는 정말 감사했어요.",
+      "en": "I was really grateful."
+    },
+    {
+      "id": "B21",
+      "ko": "두 달 전에 저는 여행을 갔어요.",
+      "en": "Two months ago, I went on a trip."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 동료들과 함께 갔어요.",
+      "en": "I went with my coworkers."
+    },
+    {
+      "id": "B23",
+      "ko": "우리는 거기서 기념품을 샀어요.",
+      "en": "While we were there, we bought souvenirs."
+    },
+    {
+      "id": "B24",
+      "ko": "가장 기억에 남는 순간은 길을 잃었을 때였어요.",
+      "en": "The most memorable moment was when we got lost."
+    },
+    {
+      "id": "B25",
+      "ko": "저는 정말 편안했어요.",
+      "en": "I was really relaxed."
+    },
+    {
+      "id": "B26",
+      "ko": "몇 년 전에 저는 여행을 갔어요.",
+      "en": "A few years ago, I went on a trip."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 사촌과 함께 갔어요.",
+      "en": "I went with my cousin."
+    },
+    {
+      "id": "B28",
+      "ko": "우리는 거기서 유명한 장소를 방문했어요.",
+      "en": "While we were there, we visited a famous place."
+    },
+    {
+      "id": "B29",
+      "ko": "가장 기억에 남는 순간은 사진을 찍었을 때였어요.",
+      "en": "The most memorable moment was when we took pictures."
+    },
+    {
+      "id": "B30",
+      "ko": "저는 정말 기뻤어요.",
+      "en": "I was really pleased."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "A few years ago, I went on a trip.",
+      "ko": "몇 년 전에 저는 여행을 갔어요."
+    },
+    {
+      "id": "C02",
+      "en": "I went with my cousin.",
+      "ko": "저는 사촌과 함께 갔어요."
+    },
+    {
+      "id": "C03",
+      "en": "While we were there, we visited a famous place.",
+      "ko": "우리는 거기서 유명한 장소를 방문했어요."
+    },
+    {
+      "id": "C04",
+      "en": "The most memorable moment was when we took pictures.",
+      "ko": "가장 기억에 남는 순간은 사진을 찍었을 때였어요."
+    },
+    {
+      "id": "C05",
+      "en": "I was really pleased.",
+      "ko": "저는 정말 기뻤어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "When did you go on your trip?",
+      "example": "Last summer, I went on a trip."
+    },
+    {
+      "id": "C07",
+      "question": "When did your memorable experience happen?",
+      "example": "Last month, I went on a trip."
+    },
+    {
+      "id": "C08",
+      "question": "Who did you go with?",
+      "example": "I went with my friends."
+    },
+    {
+      "id": "C09",
+      "question": "Did you go with your family?",
+      "example": "I went with my family."
+    },
+    {
+      "id": "C10",
+      "question": "What did you do there?",
+      "example": "While we were there, we ate seafood."
+    },
+    {
+      "id": "C11",
+      "question": "What did you see there?",
+      "example": "While we were there, we saw the ocean."
+    },
+    {
+      "id": "C12",
+      "question": "What was the most memorable moment?",
+      "example": "The most memorable moment was when we saw the sunset."
+    },
+    {
+      "id": "C13",
+      "question": "What surprised you most?",
+      "example": "The most memorable moment was when I met my friend."
+    },
+    {
+      "id": "C14",
+      "question": "How did you feel at that moment?",
+      "example": "I was really happy."
+    },
+    {
+      "id": "C15",
+      "question": "How did you feel during the trip?",
+      "example": "I was really excited."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about a memorable trip you took.",
+      "model": "Last summer, I went to Busan with my friends. We visited the beach and ate fresh seafood. The most memorable moment was when we watched the sunset. The sky was orange, and we took many pictures. I felt really happy because I could spend time with my friends."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about a special day with your family.",
+      "model": "Last month, my family celebrated my mother's birthday. We went to her favorite restaurant and gave her a cake. She was surprised and happy. We talked for a long time, and I was grateful to be together."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I was very exciting.",
+      "correct": "I was very excited.",
+      "explanation": "사람의 감정은 excited, 대상의 특성은 exciting이에요."
+    },
+    {
+      "id": "E02",
+      "wrong": "We enjoyed with our family.",
+      "correct": "We had fun with our family.",
+      "explanation": "enjoy에는 목적어가 필요해요. had fun은 자연스러운 대안이에요."
+    },
+    {
+      "id": "E03",
+      "wrong": "Last summer I go to Jeju.",
+      "correct": "Last summer I went to Jeju.",
+      "explanation": "과거에는 went를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I went with my friend and we was happy.",
+      "correct": "I went with my friend and we were happy.",
+      "explanation": "we 뒤에는 were를 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "We taked many photos.",
+      "correct": "We took many photos.",
+      "explanation": "take의 과거형은 took예요."
+    },
+    {
+      "id": "E06",
+      "wrong": "It was a unforgettable day.",
+      "correct": "It was an unforgettable day.",
+      "explanation": "모음 소리 앞에는 an을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I will never forgot it.",
+      "correct": "I will never forget it.",
+      "explanation": "will 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I remember to visit the beach. (memory)",
+      "correct": "I remember visiting the beach.",
+      "explanation": "과거 기억은 remember + -ing로 표현해요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

@@ -25,6 +25,8 @@ export interface Lesson {
   speaking: { id: string; question: string; model: string }[];
   mistakes: { id: string; wrong: string; correct: string; explanation: string }[];
   homework: string[];
+  /** Lessons 32 and 35 open with a 15-question mock exam. */
+  mock?: { name: string; questions: { id: string; question: string; model: string }[] };
 }
 
 export interface CourseWeek {
@@ -47,7 +49,7 @@ export type ItemKind = "translate" | "listen" | "converse" | "speak" | "fix";
  * explanation stay on the server until the student has tried the item.
  */
 export interface PublicItem {
-  /** Unique within the lesson, e.g. "A03", "B12", "C02", "D01:nonotes". */
+  /** Unique within the lesson, e.g. "A03", "B12", "C02", "D01:nonotes", or "M07" for a mock-exam question. */
   id: string;
   kind: ItemKind;
   /** Korean prompt (translate), wrong sentence (fix), or question (converse, speak). */

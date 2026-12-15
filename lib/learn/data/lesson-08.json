@@ -1,0 +1,406 @@
+{
+  "number": 8,
+  "week": 3,
+  "title": "Irregular past tense",
+  "titleKo": "불규칙동사 과거형",
+  "objective": "Recall common irregular past forms and use them in context.",
+  "objectiveKo": "불규칙 과거형을 익힌다.",
+  "grammarNote": "go→went, eat→ate, see→saw 등은 형태를 통째로 익힙니다. did 뒤에는 원형을 유지합니다.",
+  "review": [
+    {
+      "ko": "저는 어제 운동했어요.",
+      "en": "Yesterday, I exercised."
+    },
+    {
+      "ko": "지난 주말에 저는 부모님을 방문했어요.",
+      "en": "Last weekend, I visited my parents."
+    },
+    {
+      "ko": "저는 어제 일하지 않았어요.",
+      "en": "I didn't work yesterday."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "Yesterday, I [...].",
+      "ko": "저는 어제 헬스장에 갔어요.",
+      "en": "Yesterday, I went to the gym."
+    },
+    {
+      "pattern": "Last week, I [...].",
+      "ko": "저는 지난주에 신발을 샀어요.",
+      "en": "Last week, I bought shoes."
+    },
+    {
+      "pattern": "I didn't [...] yesterday.",
+      "ko": "저는 어제 쇼핑하러 가지 않았어요.",
+      "en": "I didn't go shopping yesterday."
+    },
+    {
+      "pattern": "Did you [...] yesterday?",
+      "ko": "어제 영화를 봤나요?",
+      "en": "Did you see a movie yesterday?"
+    },
+    {
+      "pattern": "I felt [...] at the time.",
+      "ko": "저는 그때 행복했어요.",
+      "en": "I felt happy at the time."
+    }
+  ],
+  "build": [
+    "I went shopping.",
+    "I went shopping with my friend yesterday.",
+    "I bought a shirt, and we ate lunch together."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 어제 커피를 마셨어요.",
+      "en": "Yesterday, I drank coffee."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 어제 친구를 만났어요.",
+      "en": "Yesterday, I met a friend."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 지난주에 버스를 탔어요.",
+      "en": "Last week, I took the bus."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 지난주에 일찍 일어났어요.",
+      "en": "Last week, I got up early."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 어제 커피를 마시지 않았어요.",
+      "en": "I didn't drink coffee yesterday."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 어제 친구를 만나지 않았어요.",
+      "en": "I didn't meet my friend yesterday."
+    },
+    {
+      "id": "A07",
+      "ko": "어제 버스를 탔나요?",
+      "en": "Did you take the bus yesterday?"
+    },
+    {
+      "id": "A08",
+      "ko": "어제 친구를 만났나요?",
+      "en": "Did you meet a friend yesterday?"
+    },
+    {
+      "id": "A09",
+      "ko": "저는 그때 긴장됐어요.",
+      "en": "I felt nervous at the time."
+    },
+    {
+      "id": "A10",
+      "ko": "저는 그때 신났어요.",
+      "en": "I felt excited at the time."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 어제 헬스장에 갔어요.",
+      "en": "Yesterday, I went to the gym."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 지난주에 신발을 샀어요.",
+      "en": "Last week, I bought shoes."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 어제 쇼핑하러 가지 않았어요.",
+      "en": "I didn't go shopping yesterday."
+    },
+    {
+      "id": "B04",
+      "ko": "어제 영화를 봤나요?",
+      "en": "Did you see a movie yesterday?"
+    },
+    {
+      "id": "B05",
+      "ko": "저는 그때 행복했어요.",
+      "en": "I felt happy at the time."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 어제 피자를 먹었어요.",
+      "en": "Yesterday, I ate pizza."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 지난주에 케이크를 만들었어요.",
+      "en": "Last week, I made a cake."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 어제 점심을 먹지 않았어요.",
+      "en": "I didn't eat lunch yesterday."
+    },
+    {
+      "id": "B09",
+      "ko": "어제 휴대폰을 샀나요?",
+      "en": "Did you buy a phone yesterday?"
+    },
+    {
+      "id": "B10",
+      "ko": "저는 그때 피곤했어요.",
+      "en": "I felt tired at the time."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 어제 커피를 마셨어요.",
+      "en": "Yesterday, I drank coffee."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 지난주에 버스를 탔어요.",
+      "en": "Last week, I took the bus."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 어제 커피를 마시지 않았어요.",
+      "en": "I didn't drink coffee yesterday."
+    },
+    {
+      "id": "B14",
+      "ko": "어제 버스를 탔나요?",
+      "en": "Did you take the bus yesterday?"
+    },
+    {
+      "id": "B15",
+      "ko": "저는 그때 긴장됐어요.",
+      "en": "I felt nervous at the time."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 어제 친구를 만났어요.",
+      "en": "Yesterday, I met a friend."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 지난주에 일찍 일어났어요.",
+      "en": "Last week, I got up early."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 어제 친구를 만나지 않았어요.",
+      "en": "I didn't meet my friend yesterday."
+    },
+    {
+      "id": "B19",
+      "ko": "어제 친구를 만났나요?",
+      "en": "Did you meet a friend yesterday?"
+    },
+    {
+      "id": "B20",
+      "ko": "저는 그때 신났어요.",
+      "en": "I felt excited at the time."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 어제 영화를 봤어요.",
+      "en": "Yesterday, I saw a movie."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 지난주에 사진을 찍었어요.",
+      "en": "Last week, I took pictures."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 어제 버스를 타지 않았어요.",
+      "en": "I didn't take the bus yesterday."
+    },
+    {
+      "id": "B24",
+      "ko": "어제 아침을 먹었나요?",
+      "en": "Did you eat breakfast yesterday?"
+    },
+    {
+      "id": "B25",
+      "ko": "저는 그때 걱정됐어요.",
+      "en": "I felt worried at the time."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 어제 새 옷을 샀어요.",
+      "en": "Yesterday, I bought new clothes."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 지난주에 집에 왔어요.",
+      "en": "Last week, I came home."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 어제 늦게 자지 않았어요.",
+      "en": "I didn't go to bed late yesterday."
+    },
+    {
+      "id": "B29",
+      "ko": "어제 집에 일찍 왔나요?",
+      "en": "Did you come home early yesterday?"
+    },
+    {
+      "id": "B30",
+      "ko": "저는 그때 편안했어요.",
+      "en": "I felt relaxed at the time."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "Yesterday, I bought new clothes.",
+      "ko": "저는 어제 새 옷을 샀어요."
+    },
+    {
+      "id": "C02",
+      "en": "Last week, I came home.",
+      "ko": "저는 지난주에 집에 왔어요."
+    },
+    {
+      "id": "C03",
+      "en": "I didn't go to bed late yesterday.",
+      "ko": "저는 어제 늦게 자지 않았어요."
+    },
+    {
+      "id": "C04",
+      "en": "Did you come home early yesterday?",
+      "ko": "어제 집에 일찍 왔나요?"
+    },
+    {
+      "id": "C05",
+      "en": "I felt relaxed at the time.",
+      "ko": "저는 그때 편안했어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "Where did you go yesterday?",
+      "example": "Yesterday, I went to the gym."
+    },
+    {
+      "id": "C07",
+      "question": "What did you eat yesterday?",
+      "example": "Yesterday, I ate pizza."
+    },
+    {
+      "id": "C08",
+      "question": "What did you buy last week?",
+      "example": "Last week, I bought shoes."
+    },
+    {
+      "id": "C09",
+      "question": "What did you make last week?",
+      "example": "Last week, I made a cake."
+    },
+    {
+      "id": "C10",
+      "question": "Did you go shopping yesterday?",
+      "example": "I didn't go shopping yesterday."
+    },
+    {
+      "id": "C11",
+      "question": "Did you eat lunch yesterday?",
+      "example": "I didn't eat lunch yesterday."
+    },
+    {
+      "id": "C12",
+      "question": "Ask if I saw a movie.",
+      "example": "Did you see a movie yesterday?"
+    },
+    {
+      "id": "C13",
+      "question": "Ask if I bought a phone.",
+      "example": "Did you buy a phone yesterday?"
+    },
+    {
+      "id": "C14",
+      "question": "How did you feel?",
+      "example": "I felt happy at the time."
+    },
+    {
+      "id": "C15",
+      "question": "How did you feel after a long day?",
+      "example": "I felt tired at the time."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about the last time you went shopping.",
+      "model": "Last Saturday, I went to a shopping mall. I met my friend there. I bought a shirt and some shoes. We ate lunch together. I felt happy."
+    },
+    {
+      "id": "D02",
+      "question": "What did you do last night?",
+      "model": "I came home at seven. I made dinner and drank some tea. I saw a movie on TV. I went to bed at eleven."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I goed to work.",
+      "correct": "I went to work.",
+      "explanation": "go의 과거형은 went예요."
+    },
+    {
+      "id": "E02",
+      "wrong": "Did you went there?",
+      "correct": "Did you go there?",
+      "explanation": "did 뒤에는 go를 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I eated pizza.",
+      "correct": "I ate pizza.",
+      "explanation": "eat의 과거형은 ate예요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I buyed a bag.",
+      "correct": "I bought a bag.",
+      "explanation": "buy의 과거형은 bought예요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I seed a movie.",
+      "correct": "I saw a movie.",
+      "explanation": "see의 과거형은 saw예요."
+    },
+    {
+      "id": "E06",
+      "wrong": "We meeted yesterday.",
+      "correct": "We met yesterday.",
+      "explanation": "meet의 과거형은 met예요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I didn't had lunch.",
+      "correct": "I didn't have lunch.",
+      "explanation": "didn't 뒤에는 have를 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "She taked the bus.",
+      "correct": "She took the bus.",
+      "explanation": "take의 과거형은 took예요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

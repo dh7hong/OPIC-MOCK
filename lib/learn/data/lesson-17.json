@@ -1,0 +1,406 @@
+{
+  "number": 17,
+  "week": 6,
+  "title": "Exercise and walking",
+  "titleKo": "운동과 산책",
+  "objective": "Describe exercise routines, health and recent activities.",
+  "objectiveKo": "운동 습관과 효과를 말한다.",
+  "grammarNote": "빈도, 장소, 운동 시간, 목적을 연결합니다. for는 기간, to + 동사는 목적을 설명할 수 있습니다.",
+  "review": [
+    {
+      "ko": "저는 팝 음악을 좋아해요.",
+      "en": "I like pop music."
+    },
+    {
+      "ko": "저는 출근할 때 음악을 들어요.",
+      "en": "I listen to music on my way to work."
+    },
+    {
+      "ko": "저는 영화를 보통 집에서 봐요.",
+      "en": "I usually watch movies at home."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I usually [...].",
+      "ko": "저는 보통 걷기 운동을 해요.",
+      "en": "I usually go for a walk."
+    },
+    {
+      "pattern": "I exercise [...].",
+      "ko": "저는 매일 운동해요.",
+      "en": "I exercise every day."
+    },
+    {
+      "pattern": "I exercise [...].",
+      "ko": "저는 헬스장에서 운동해요.",
+      "en": "I exercise at the gym."
+    },
+    {
+      "pattern": "Exercise helps me [...].",
+      "ko": "운동하면 스트레스가 풀려요.",
+      "en": "Exercise helps me relieve stress."
+    },
+    {
+      "pattern": "Yesterday, I [...].",
+      "ko": "어제 저는 공원에서 걸었어요.",
+      "en": "Yesterday, I walked in the park."
+    }
+  ],
+  "build": [
+    "I walk.",
+    "I walk in the park three times a week.",
+    "I usually walk after work because it helps me sleep better."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 보통 달리기를 해요.",
+      "en": "I usually go running."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 보통 요가를 해요.",
+      "en": "I usually do yoga."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 퇴근 후에 운동해요.",
+      "en": "I exercise after work."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 주말에 운동해요.",
+      "en": "I exercise on weekends."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 공원에서 운동해요.",
+      "en": "I exercise in the park."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 학교 체육관에서 운동해요.",
+      "en": "I exercise in the school gym."
+    },
+    {
+      "id": "A07",
+      "ko": "운동하면 더 건강해져요.",
+      "en": "Exercise helps me stay healthy."
+    },
+    {
+      "id": "A08",
+      "ko": "운동하면 기분이 좋아져요.",
+      "en": "Exercise helps me feel better."
+    },
+    {
+      "id": "A09",
+      "ko": "어제 저는 헬스장에 갔어요.",
+      "en": "Yesterday, I went to the gym."
+    },
+    {
+      "id": "A10",
+      "ko": "어제 저는 자전거를 탔어요.",
+      "en": "Yesterday, I rode my bike."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 보통 걷기 운동을 해요.",
+      "en": "I usually go for a walk."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 매일 운동해요.",
+      "en": "I exercise every day."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 헬스장에서 운동해요.",
+      "en": "I exercise at the gym."
+    },
+    {
+      "id": "B04",
+      "ko": "운동하면 스트레스가 풀려요.",
+      "en": "Exercise helps me relieve stress."
+    },
+    {
+      "id": "B05",
+      "ko": "어제 저는 공원에서 걸었어요.",
+      "en": "Yesterday, I walked in the park."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 보통 웨이트 트레이닝을 해요.",
+      "en": "I usually lift weights."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 일주일에 세 번 운동해요.",
+      "en": "I exercise three times a week."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 집에서 운동해요.",
+      "en": "I exercise at home."
+    },
+    {
+      "id": "B09",
+      "ko": "운동하면 잠을 더 잘 자요.",
+      "en": "Exercise helps me sleep better."
+    },
+    {
+      "id": "B10",
+      "ko": "어제 저는 한 시간 운동했어요.",
+      "en": "Yesterday, I exercised for an hour."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 보통 달리기를 해요.",
+      "en": "I usually go running."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 퇴근 후에 운동해요.",
+      "en": "I exercise after work."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 공원에서 운동해요.",
+      "en": "I exercise in the park."
+    },
+    {
+      "id": "B14",
+      "ko": "운동하면 더 건강해져요.",
+      "en": "Exercise helps me stay healthy."
+    },
+    {
+      "id": "B15",
+      "ko": "어제 저는 헬스장에 갔어요.",
+      "en": "Yesterday, I went to the gym."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 보통 요가를 해요.",
+      "en": "I usually do yoga."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 주말에 운동해요.",
+      "en": "I exercise on weekends."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 학교 체육관에서 운동해요.",
+      "en": "I exercise in the school gym."
+    },
+    {
+      "id": "B19",
+      "ko": "운동하면 기분이 좋아져요.",
+      "en": "Exercise helps me feel better."
+    },
+    {
+      "id": "B20",
+      "ko": "어제 저는 자전거를 탔어요.",
+      "en": "Yesterday, I rode my bike."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 보통 수영해요.",
+      "en": "I usually swim."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 아침에 운동해요.",
+      "en": "I exercise in the morning."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 수영장에서 운동해요.",
+      "en": "I exercise at the pool."
+    },
+    {
+      "id": "B24",
+      "ko": "운동하면 체력이 좋아져요.",
+      "en": "Exercise helps me build stamina."
+    },
+    {
+      "id": "B25",
+      "ko": "어제 저는 스트레칭했어요.",
+      "en": "Yesterday, I stretched."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 보통 자전거를 타요.",
+      "en": "I usually ride a bike."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 일주일에 한 번 운동해요.",
+      "en": "I exercise once a week."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 운동장에서 운동해요.",
+      "en": "I exercise on the sports field."
+    },
+    {
+      "id": "B29",
+      "ko": "운동하면 긴장이 풀려요.",
+      "en": "Exercise helps me relax."
+    },
+    {
+      "id": "B30",
+      "ko": "어제 저는 집에서 요가를 했어요.",
+      "en": "Yesterday, I did yoga at home."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I usually ride a bike.",
+      "ko": "저는 보통 자전거를 타요."
+    },
+    {
+      "id": "C02",
+      "en": "I exercise once a week.",
+      "ko": "저는 일주일에 한 번 운동해요."
+    },
+    {
+      "id": "C03",
+      "en": "I exercise on the sports field.",
+      "ko": "저는 운동장에서 운동해요."
+    },
+    {
+      "id": "C04",
+      "en": "Exercise helps me relax.",
+      "ko": "운동하면 긴장이 풀려요."
+    },
+    {
+      "id": "C05",
+      "en": "Yesterday, I did yoga at home.",
+      "ko": "어제 저는 집에서 요가를 했어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What kind of exercise do you usually do?",
+      "example": "I usually go for a walk."
+    },
+    {
+      "id": "C07",
+      "question": "What exercise do you do at home?",
+      "example": "I usually lift weights."
+    },
+    {
+      "id": "C08",
+      "question": "How often do you exercise?",
+      "example": "I exercise every day."
+    },
+    {
+      "id": "C09",
+      "question": "When do you exercise?",
+      "example": "I exercise three times a week."
+    },
+    {
+      "id": "C10",
+      "question": "Where do you exercise?",
+      "example": "I exercise at the gym."
+    },
+    {
+      "id": "C11",
+      "question": "Where do you work out when it rains?",
+      "example": "I exercise at home."
+    },
+    {
+      "id": "C12",
+      "question": "Why do you exercise?",
+      "example": "Exercise helps me relieve stress."
+    },
+    {
+      "id": "C13",
+      "question": "What benefit do you get from exercise?",
+      "example": "Exercise helps me sleep better."
+    },
+    {
+      "id": "C14",
+      "question": "What exercise did you do yesterday?",
+      "example": "Yesterday, I walked in the park."
+    },
+    {
+      "id": "C15",
+      "question": "How long did you exercise yesterday?",
+      "example": "Yesterday, I exercised for an hour."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Describe your exercise routine.",
+      "model": "I usually exercise three times a week. I go to a gym near my office after work. First, I walk on a treadmill for twenty minutes. Then I lift weights. Exercise helps me relieve stress and sleep better."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about the last time you went for a walk.",
+      "model": "Yesterday, I walked in the park near my home. The weather was cool, so it was comfortable. I listened to music and walked for forty minutes. I felt refreshed when I got home."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I exercises at the gym.",
+      "correct": "I exercise at the gym.",
+      "explanation": "I 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I exercise during one hour.",
+      "correct": "I exercise for one hour.",
+      "explanation": "시간의 길이는 for로 표현해요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I go gym every day.",
+      "correct": "I go to the gym every day.",
+      "explanation": "목적지에는 to를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I like to walking.",
+      "correct": "I like walking.",
+      "explanation": "like + -ing 또는 like + to + 동사원형을 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I run three kilometer.",
+      "correct": "I run three kilometers.",
+      "explanation": "three 뒤에는 복수형을 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "Exercise make me happy.",
+      "correct": "Exercise makes me happy.",
+      "explanation": "단수 주어 exercise 뒤에는 makes를 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I went to running yesterday.",
+      "correct": "I went running yesterday.",
+      "explanation": "go running은 to 없이 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I exercise because healthy.",
+      "correct": "I exercise because it's healthy.",
+      "explanation": "because 뒤에는 주어와 동사를 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

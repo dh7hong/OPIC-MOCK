@@ -1,0 +1,406 @@
+{
+  "number": 6,
+  "week": 2,
+  "title": "Likes, dislikes and reasons",
+  "titleKo": "좋아하는 것과 싫어하는 것",
+  "objective": "Express preferences with like/enjoy, negatives and because.",
+  "objectiveKo": "선호와 이유를 말한다.",
+  "grammarNote": "like/enjoy + 명사 또는 -ing. enjoy 뒤에는 to부정사를 쓰지 않습니다. because 뒤에는 이유를 설명하는 절이 옵니다.",
+  "review": [
+    {
+      "ko": "제 방에는 침대가 있어요.",
+      "en": "There is a bed in my room."
+    },
+    {
+      "ko": "우리 집에는 침실 두 개가 있어요.",
+      "en": "There are two bedrooms in my home."
+    },
+    {
+      "ko": "저는 가족과 함께 살아요.",
+      "en": "I live with my family."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I like [...].",
+      "ko": "저는 음악 듣는 것을 좋아해요.",
+      "en": "I like listening to music."
+    },
+    {
+      "pattern": "I don't like [...].",
+      "ko": "저는 매운 음식을 싫어해요.",
+      "en": "I don't like spicy food."
+    },
+    {
+      "pattern": "I enjoy [...].",
+      "ko": "저는 요리를 즐겨요.",
+      "en": "I enjoy cooking."
+    },
+    {
+      "pattern": "I exercise because [...].",
+      "ko": "저는 건강에 좋기 때문에 운동해요.",
+      "en": "I exercise because it's good for my health."
+    },
+    {
+      "pattern": "I prefer [...].",
+      "ko": "저는 차보다 커피를 더 좋아해요.",
+      "en": "I prefer coffee to tea."
+    }
+  ],
+  "build": [
+    "I like movies.",
+    "I enjoy watching movies at home.",
+    "I enjoy watching movies at home because they help me relax."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 요리하는 것을 좋아해요.",
+      "en": "I like cooking."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 책 읽는 것을 좋아해요.",
+      "en": "I like reading books."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 추운 날씨를 싫어해요.",
+      "en": "I don't like cold weather."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 일찍 일어나는 것을 싫어해요.",
+      "en": "I don't like getting up early."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 독서를 즐겨요.",
+      "en": "I enjoy reading."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 수영을 즐겨요.",
+      "en": "I enjoy swimming."
+    },
+    {
+      "id": "A07",
+      "ko": "저는 스트레스가 풀리기 때문에 운동해요.",
+      "en": "I exercise because it relieves stress."
+    },
+    {
+      "id": "A08",
+      "ko": "저는 기분이 좋아지기 때문에 운동해요.",
+      "en": "I exercise because it makes me feel good."
+    },
+    {
+      "id": "A09",
+      "ko": "저는 겨울보다 여름을 더 좋아해요.",
+      "en": "I prefer summer to winter."
+    },
+    {
+      "id": "A10",
+      "ko": "저는 버스보다 지하철을 더 좋아해요.",
+      "en": "I prefer the subway to the bus."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 음악 듣는 것을 좋아해요.",
+      "en": "I like listening to music."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 매운 음식을 싫어해요.",
+      "en": "I don't like spicy food."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 요리를 즐겨요.",
+      "en": "I enjoy cooking."
+    },
+    {
+      "id": "B04",
+      "ko": "저는 건강에 좋기 때문에 운동해요.",
+      "en": "I exercise because it's good for my health."
+    },
+    {
+      "id": "B05",
+      "ko": "저는 차보다 커피를 더 좋아해요.",
+      "en": "I prefer coffee to tea."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 영화 보는 것을 좋아해요.",
+      "en": "I like watching movies."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 붐비는 장소를 싫어해요.",
+      "en": "I don't like crowded places."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 걷기를 즐겨요.",
+      "en": "I enjoy walking."
+    },
+    {
+      "id": "B09",
+      "ko": "저는 재미있기 때문에 운동해요.",
+      "en": "I exercise because it's fun."
+    },
+    {
+      "id": "B10",
+      "ko": "저는 게임보다 영화를 더 좋아해요.",
+      "en": "I prefer movies to games."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 요리하는 것을 좋아해요.",
+      "en": "I like cooking."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 추운 날씨를 싫어해요.",
+      "en": "I don't like cold weather."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 독서를 즐겨요.",
+      "en": "I enjoy reading."
+    },
+    {
+      "id": "B14",
+      "ko": "저는 스트레스가 풀리기 때문에 운동해요.",
+      "en": "I exercise because it relieves stress."
+    },
+    {
+      "id": "B15",
+      "ko": "저는 겨울보다 여름을 더 좋아해요.",
+      "en": "I prefer summer to winter."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 책 읽는 것을 좋아해요.",
+      "en": "I like reading books."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 일찍 일어나는 것을 싫어해요.",
+      "en": "I don't like getting up early."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 수영을 즐겨요.",
+      "en": "I enjoy swimming."
+    },
+    {
+      "id": "B19",
+      "ko": "저는 기분이 좋아지기 때문에 운동해요.",
+      "en": "I exercise because it makes me feel good."
+    },
+    {
+      "id": "B20",
+      "ko": "저는 버스보다 지하철을 더 좋아해요.",
+      "en": "I prefer the subway to the bus."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 산책하는 것을 좋아해요.",
+      "en": "I like taking walks."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 긴 줄을 싫어해요.",
+      "en": "I don't like long lines."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 그림 그리기를 즐겨요.",
+      "en": "I enjoy drawing."
+    },
+    {
+      "id": "B24",
+      "ko": "저는 체력을 키우고 싶기 때문에 운동해요.",
+      "en": "I exercise because I want to get stronger."
+    },
+    {
+      "id": "B25",
+      "ko": "저는 외식보다 집밥을 더 좋아해요.",
+      "en": "I prefer home-cooked meals to eating out."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 여행하는 것을 좋아해요.",
+      "en": "I like traveling."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 시끄러운 음악을 싫어해요.",
+      "en": "I don't like loud music."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 노래 부르기를 즐겨요.",
+      "en": "I enjoy singing."
+    },
+    {
+      "id": "B29",
+      "ko": "저는 잠을 더 잘 자기 때문에 운동해요.",
+      "en": "I exercise because I sleep better."
+    },
+    {
+      "id": "B30",
+      "ko": "저는 쇼핑보다 운동을 더 좋아해요.",
+      "en": "I prefer exercise to shopping."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I like traveling.",
+      "ko": "저는 여행하는 것을 좋아해요."
+    },
+    {
+      "id": "C02",
+      "en": "I don't like loud music.",
+      "ko": "저는 시끄러운 음악을 싫어해요."
+    },
+    {
+      "id": "C03",
+      "en": "I enjoy singing.",
+      "ko": "저는 노래 부르기를 즐겨요."
+    },
+    {
+      "id": "C04",
+      "en": "I exercise because I sleep better.",
+      "ko": "저는 잠을 더 잘 자기 때문에 운동해요."
+    },
+    {
+      "id": "C05",
+      "en": "I prefer exercise to shopping.",
+      "ko": "저는 쇼핑보다 운동을 더 좋아해요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What do you like to do?",
+      "example": "I like listening to music."
+    },
+    {
+      "id": "C07",
+      "question": "Do you enjoy watching movies?",
+      "example": "I like watching movies."
+    },
+    {
+      "id": "C08",
+      "question": "What food don't you like?",
+      "example": "I don't like spicy food."
+    },
+    {
+      "id": "C09",
+      "question": "Do you like crowded places?",
+      "example": "I don't like crowded places."
+    },
+    {
+      "id": "C10",
+      "question": "What do you enjoy doing at home?",
+      "example": "I enjoy cooking."
+    },
+    {
+      "id": "C11",
+      "question": "What outdoor activity do you enjoy?",
+      "example": "I enjoy walking."
+    },
+    {
+      "id": "C12",
+      "question": "Why do you exercise?",
+      "example": "I exercise because it's good for my health."
+    },
+    {
+      "id": "C13",
+      "question": "What is another reason you exercise?",
+      "example": "I exercise because it's fun."
+    },
+    {
+      "id": "C14",
+      "question": "Which do you prefer, coffee or tea?",
+      "example": "I prefer coffee to tea."
+    },
+    {
+      "id": "C15",
+      "question": "Which do you prefer, movies or games?",
+      "example": "I prefer movies to games."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "What do you like to do in your free time? Why?",
+      "model": "I enjoy listening to music. I usually listen at home. I like pop music because it makes me feel good. I also enjoy walking in the park."
+    },
+    {
+      "id": "D02",
+      "question": "Do you prefer spending time at home or going out?",
+      "model": "I prefer staying at home. It is quiet and comfortable. I usually watch movies or cook. I don't like crowded places very much."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I enjoy to cook.",
+      "correct": "I enjoy cooking.",
+      "explanation": "enjoy 뒤에는 동명사(-ing)를 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I very like coffee.",
+      "correct": "I really like coffee.",
+      "explanation": "일반동사를 강조할 때 really를 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I don't likes running.",
+      "correct": "I don't like running.",
+      "explanation": "don't 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I like listen to music.",
+      "correct": "I like listening to music.",
+      "explanation": "활동을 좋아한다고 할 때 like + -ing를 쓸 수 있어요."
+    },
+    {
+      "id": "E05",
+      "wrong": "My favorite food are pizza.",
+      "correct": "My favorite food is pizza.",
+      "explanation": "단수 주어 food 뒤에 is를 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I like coffee because is good.",
+      "correct": "I like coffee because it is good.",
+      "explanation": "because 뒤의 절에도 주어가 필요해요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I prefer tea than coffee.",
+      "correct": "I prefer tea to coffee.",
+      "explanation": "prefer A to B 구조를 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I don't enjoy to run.",
+      "correct": "I don't enjoy running.",
+      "explanation": "enjoy 뒤에는 -ing를 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

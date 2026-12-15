@@ -1,0 +1,406 @@
+{
+  "number": 25,
+  "week": 9,
+  "title": "Inquiry role-play: gym",
+  "titleKo": "문의 롤플레이: 헬스장",
+  "objective": "Ask about prices, hours, facilities and conditions.",
+  "objectiveKo": "비용, 운영시간, 시설을 질문한다.",
+  "grammarNote": "",
+  "review": [
+    {
+      "ko": "저는 운동이 중요하다고 생각해요.",
+      "en": "I think exercise is important."
+    },
+    {
+      "ko": "한 가지 이유는 건강에 좋기 때문이에요.",
+      "en": "One reason is that it's good for your health."
+    },
+    {
+      "ko": "예를 들어, 저는 매일 걸어요.",
+      "en": "For example, I walk every day."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "How much is [...]?",
+      "ko": "월 회원권은 얼마인가요?",
+      "en": "How much is the monthly membership?"
+    },
+    {
+      "pattern": "Do you have [...]?",
+      "ko": "러닝머신이 있나요?",
+      "en": "Do you have treadmills?"
+    },
+    {
+      "pattern": "When is [...]?",
+      "ko": "가장 붐비는 시간은 언제인가요?",
+      "en": "When is your busiest time?"
+    },
+    {
+      "pattern": "Could I [...]?",
+      "ko": "제가 무료 체험을 해 볼 수 있을까요?",
+      "en": "Could I try a free session?"
+    },
+    {
+      "pattern": "Could you tell me [...]?",
+      "ko": "운영시간을 알려주실 수 있나요?",
+      "en": "Could you tell me your opening hours?"
+    }
+  ],
+  "build": [
+    "How much is it?",
+    "How much is a monthly membership?",
+    "How much is a monthly membership, and is there a registration fee?"
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "개인 레슨은 얼마인가요?",
+      "en": "How much is a personal training session?"
+    },
+    {
+      "id": "A02",
+      "ko": "등록비는 얼마인가요?",
+      "en": "How much is the registration fee?"
+    },
+    {
+      "id": "A03",
+      "ko": "사물함이 있나요?",
+      "en": "Do you have lockers?"
+    },
+    {
+      "id": "A04",
+      "ko": "수영장이 있나요?",
+      "en": "Do you have a pool?"
+    },
+    {
+      "id": "A05",
+      "ko": "정기 휴무일은 언제인가요?",
+      "en": "When is your regular day off?"
+    },
+    {
+      "id": "A06",
+      "ko": "다음 상담은 언제인가요?",
+      "en": "When is the next consultation?"
+    },
+    {
+      "id": "A07",
+      "ko": "제가 회원권을 연장할 수 있을까요?",
+      "en": "Could I extend my membership?"
+    },
+    {
+      "id": "A08",
+      "ko": "제가 트레이너와 상담할 수 있을까요?",
+      "en": "Could I talk to a trainer?"
+    },
+    {
+      "id": "A09",
+      "ko": "가입 방법을 알려주실 수 있나요?",
+      "en": "Could you tell me how to sign up?"
+    },
+    {
+      "id": "A10",
+      "ko": "운동복 대여 방법을 알려주실 수 있나요?",
+      "en": "Could you tell me how to rent gym clothes?"
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "월 회원권은 얼마인가요?",
+      "en": "How much is the monthly membership?"
+    },
+    {
+      "id": "B02",
+      "ko": "러닝머신이 있나요?",
+      "en": "Do you have treadmills?"
+    },
+    {
+      "id": "B03",
+      "ko": "가장 붐비는 시간은 언제인가요?",
+      "en": "When is your busiest time?"
+    },
+    {
+      "id": "B04",
+      "ko": "제가 무료 체험을 해 볼 수 있을까요?",
+      "en": "Could I try a free session?"
+    },
+    {
+      "id": "B05",
+      "ko": "운영시간을 알려주실 수 있나요?",
+      "en": "Could you tell me your opening hours?"
+    },
+    {
+      "id": "B06",
+      "ko": "일일 이용권은 얼마인가요?",
+      "en": "How much is a day pass?"
+    },
+    {
+      "id": "B07",
+      "ko": "샤워실이 있나요?",
+      "en": "Do you have showers?"
+    },
+    {
+      "id": "B08",
+      "ko": "다음 수업은 언제인가요?",
+      "en": "When is the next class?"
+    },
+    {
+      "id": "B09",
+      "ko": "제가 카드로 결제할 수 있을까요?",
+      "en": "Could I pay by card?"
+    },
+    {
+      "id": "B10",
+      "ko": "취소 규정을 알려주실 수 있나요?",
+      "en": "Could you tell me your cancellation policy?"
+    },
+    {
+      "id": "B11",
+      "ko": "개인 레슨은 얼마인가요?",
+      "en": "How much is a personal training session?"
+    },
+    {
+      "id": "B12",
+      "ko": "사물함이 있나요?",
+      "en": "Do you have lockers?"
+    },
+    {
+      "id": "B13",
+      "ko": "정기 휴무일은 언제인가요?",
+      "en": "When is your regular day off?"
+    },
+    {
+      "id": "B14",
+      "ko": "제가 회원권을 연장할 수 있을까요?",
+      "en": "Could I extend my membership?"
+    },
+    {
+      "id": "B15",
+      "ko": "가입 방법을 알려주실 수 있나요?",
+      "en": "Could you tell me how to sign up?"
+    },
+    {
+      "id": "B16",
+      "ko": "등록비는 얼마인가요?",
+      "en": "How much is the registration fee?"
+    },
+    {
+      "id": "B17",
+      "ko": "수영장이 있나요?",
+      "en": "Do you have a pool?"
+    },
+    {
+      "id": "B18",
+      "ko": "다음 상담은 언제인가요?",
+      "en": "When is the next consultation?"
+    },
+    {
+      "id": "B19",
+      "ko": "제가 트레이너와 상담할 수 있을까요?",
+      "en": "Could I talk to a trainer?"
+    },
+    {
+      "id": "B20",
+      "ko": "운동복 대여 방법을 알려주실 수 있나요?",
+      "en": "Could you tell me how to rent gym clothes?"
+    },
+    {
+      "id": "B21",
+      "ko": "사물함 이용료는 얼마인가요?",
+      "en": "How much is the locker fee?"
+    },
+    {
+      "id": "B22",
+      "ko": "주차장이 있나요?",
+      "en": "Do you have a parking lot?"
+    },
+    {
+      "id": "B23",
+      "ko": "등록 시작일은 언제인가요?",
+      "en": "When is the registration start date?"
+    },
+    {
+      "id": "B24",
+      "ko": "제가 수업을 예약할 수 있을까요?",
+      "en": "Could I book a class?"
+    },
+    {
+      "id": "B25",
+      "ko": "주차 요금을 알려주실 수 있나요?",
+      "en": "Could you tell me the parking fee?"
+    },
+    {
+      "id": "B26",
+      "ko": "운동복 대여료는 얼마인가요?",
+      "en": "How much is the clothing rental fee?"
+    },
+    {
+      "id": "B27",
+      "ko": "개인 트레이너가 있나요?",
+      "en": "Do you have personal trainers?"
+    },
+    {
+      "id": "B28",
+      "ko": "무료 체험일은 언제인가요?",
+      "en": "When is the free trial day?"
+    },
+    {
+      "id": "B29",
+      "ko": "제가 시설을 둘러볼 수 있을까요?",
+      "en": "Could I look around?"
+    },
+    {
+      "id": "B30",
+      "ko": "체험 수업 일정을 알려주실 수 있나요?",
+      "en": "Could you tell me the trial class schedule?"
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "How much is the clothing rental fee?",
+      "ko": "운동복 대여료는 얼마인가요?"
+    },
+    {
+      "id": "C02",
+      "en": "Do you have personal trainers?",
+      "ko": "개인 트레이너가 있나요?"
+    },
+    {
+      "id": "C03",
+      "en": "When is the free trial day?",
+      "ko": "무료 체험일은 언제인가요?"
+    },
+    {
+      "id": "C04",
+      "en": "Could I look around?",
+      "ko": "제가 시설을 둘러볼 수 있을까요?"
+    },
+    {
+      "id": "C05",
+      "en": "Could you tell me the trial class schedule?",
+      "ko": "체험 수업 일정을 알려주실 수 있나요?"
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "Ask about the monthly membership fee.",
+      "example": "How much is the monthly membership?"
+    },
+    {
+      "id": "C07",
+      "question": "Ask about the day pass price.",
+      "example": "How much is a day pass?"
+    },
+    {
+      "id": "C08",
+      "question": "Ask whether the gym has treadmills.",
+      "example": "Do you have treadmills?"
+    },
+    {
+      "id": "C09",
+      "question": "Ask whether the gym has showers.",
+      "example": "Do you have showers?"
+    },
+    {
+      "id": "C10",
+      "question": "Ask when the gym's busiest time is.",
+      "example": "When is your busiest time?"
+    },
+    {
+      "id": "C11",
+      "question": "Ask when the next class is.",
+      "example": "When is the next class?"
+    },
+    {
+      "id": "C12",
+      "question": "Ask for a free trial.",
+      "example": "Could I try a free session?"
+    },
+    {
+      "id": "C13",
+      "question": "Ask whether you can pay by card.",
+      "example": "Could I pay by card?"
+    },
+    {
+      "id": "C14",
+      "question": "Ask about opening hours.",
+      "example": "Could you tell me your opening hours?"
+    },
+    {
+      "id": "C15",
+      "question": "Ask about cancellation policy.",
+      "example": "Could you tell me your cancellation policy?"
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "You want to join a gym. Call and ask three or four relevant questions.",
+      "model": "Hello, I'm interested in joining your gym. How much is the monthly membership? What time do you open and close? Do you offer personal training? Is there an extra fee for lockers? Thank you for your help."
+    },
+    {
+      "id": "D02",
+      "question": "You want to try a fitness class. Call and ask about the class.",
+      "model": "Hi, I'm calling about your yoga classes. When is the next class? How much does it cost? Could I try a class before joining? Do I need to bring a yoga mat? Thanks for the information."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "How much the membership is?",
+      "correct": "How much is the membership?",
+      "explanation": "직접 의문문은 be동사를 주어 앞으로 보내요."
+    },
+    {
+      "id": "E02",
+      "wrong": "Can you tell me what time do you open?",
+      "correct": "Can you tell me what time you open?",
+      "explanation": "간접의문문은 주어 + 동사 순서예요."
+    },
+    {
+      "id": "E03",
+      "wrong": "What time you close?",
+      "correct": "What time do you close?",
+      "explanation": "일반동사 질문에는 do가 필요해요."
+    },
+    {
+      "id": "E04",
+      "wrong": "Do you has lockers?",
+      "correct": "Do you have lockers?",
+      "explanation": "do 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "Is there any extra fees?",
+      "correct": "Are there any extra fees?",
+      "explanation": "복수 fees에는 are를 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "Can I to try a class?",
+      "correct": "Can I try a class?",
+      "explanation": "can 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "How much does it costs?",
+      "correct": "How much does it cost?",
+      "explanation": "does 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "Could you explain me the price?",
+      "correct": "Could you explain the price to me?",
+      "explanation": "explain + 내용 + to + 사람 구조를 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

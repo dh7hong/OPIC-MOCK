@@ -1,0 +1,406 @@
+{
+  "number": 12,
+  "week": 4,
+  "title": "Foundation review and assessment",
+  "titleKo": "기초 종합 평가",
+  "objective": "Switch accurately among present, past, future, and questions.",
+  "objectiveKo": "시제와 질문을 섞어서 연습한다.",
+  "grammarNote": "현재·과거·미래를 시간 표현으로 구분합니다. 틀린 문장을 스스로 고치고 질문에 맞는 시제를 사용합니다.",
+  "review": [
+    {
+      "ko": "저는 피곤했기 때문에 집에 있었어요.",
+      "en": "I stayed home because I was tired."
+    },
+    {
+      "ko": "저는 배고파서 샌드위치를 샀어요.",
+      "en": "I was hungry, so I bought a sandwich."
+    },
+    {
+      "ko": "저는 커피를 좋아하지만 밤에는 마시지 않아요.",
+      "en": "I like coffee, but I don't drink it at night."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I usually [...].",
+      "ko": "저는 보통 아침을 먹어요.",
+      "en": "I usually eat breakfast."
+    },
+    {
+      "pattern": "Yesterday, I [...].",
+      "ko": "저는 어제 친구를 만났어요.",
+      "en": "Yesterday, I met a friend."
+    },
+    {
+      "pattern": "I'm going to [...] tomorrow.",
+      "ko": "저는 내일 운동할 예정이에요.",
+      "en": "I'm going to exercise tomorrow."
+    },
+    {
+      "pattern": "I like it because [...].",
+      "ko": "저는 건강에 좋기 때문에 좋아해요.",
+      "en": "I like it because it's healthy."
+    },
+    {
+      "pattern": "Where do you [...]?",
+      "ko": "어디에서 일하나요?",
+      "en": "Where do you work?"
+    }
+  ],
+  "build": [
+    "I exercise.",
+    "I usually exercise after work, but yesterday I stayed home.",
+    "Tomorrow, I'm going to exercise because I feel better now."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 보통 운동해요.",
+      "en": "I usually exercise."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 보통 커피를 마셔요.",
+      "en": "I usually drink coffee."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 어제 쇼핑했어요.",
+      "en": "Yesterday, I went shopping."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 어제 일했어요.",
+      "en": "Yesterday, I worked."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 내일 요리할 예정이에요.",
+      "en": "I'm going to cook tomorrow."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 내일 친구를 만날 예정이에요.",
+      "en": "I'm going to meet a friend tomorrow."
+    },
+    {
+      "id": "A07",
+      "ko": "저는 재미있기 때문에 좋아해요.",
+      "en": "I like it because it's fun."
+    },
+    {
+      "id": "A08",
+      "ko": "저는 맛있기 때문에 좋아해요.",
+      "en": "I like it because it's delicious."
+    },
+    {
+      "id": "A09",
+      "ko": "어디에서 운동하나요?",
+      "en": "Where do you exercise?"
+    },
+    {
+      "id": "A10",
+      "ko": "어디에서 공부하나요?",
+      "en": "Where do you study?"
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 보통 아침을 먹어요.",
+      "en": "I usually eat breakfast."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 어제 친구를 만났어요.",
+      "en": "Yesterday, I met a friend."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 내일 운동할 예정이에요.",
+      "en": "I'm going to exercise tomorrow."
+    },
+    {
+      "id": "B04",
+      "ko": "저는 건강에 좋기 때문에 좋아해요.",
+      "en": "I like it because it's healthy."
+    },
+    {
+      "id": "B05",
+      "ko": "어디에서 일하나요?",
+      "en": "Where do you work?"
+    },
+    {
+      "id": "B06",
+      "ko": "저는 보통 집에서 쉬어요.",
+      "en": "I usually relax at home."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 어제 치킨을 먹었어요.",
+      "en": "Yesterday, I ate chicken."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 내일 영어를 공부할 예정이에요.",
+      "en": "I'm going to study English tomorrow."
+    },
+    {
+      "id": "B09",
+      "ko": "저는 편안하기 때문에 좋아해요.",
+      "en": "I like it because it's comfortable."
+    },
+    {
+      "id": "B10",
+      "ko": "어디에서 점심을 먹나요?",
+      "en": "Where do you eat lunch?"
+    },
+    {
+      "id": "B11",
+      "ko": "저는 보통 운동해요.",
+      "en": "I usually exercise."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 어제 쇼핑했어요.",
+      "en": "Yesterday, I went shopping."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 내일 요리할 예정이에요.",
+      "en": "I'm going to cook tomorrow."
+    },
+    {
+      "id": "B14",
+      "ko": "저는 재미있기 때문에 좋아해요.",
+      "en": "I like it because it's fun."
+    },
+    {
+      "id": "B15",
+      "ko": "어디에서 운동하나요?",
+      "en": "Where do you exercise?"
+    },
+    {
+      "id": "B16",
+      "ko": "저는 보통 커피를 마셔요.",
+      "en": "I usually drink coffee."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 어제 일했어요.",
+      "en": "Yesterday, I worked."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 내일 친구를 만날 예정이에요.",
+      "en": "I'm going to meet a friend tomorrow."
+    },
+    {
+      "id": "B19",
+      "ko": "저는 맛있기 때문에 좋아해요.",
+      "en": "I like it because it's delicious."
+    },
+    {
+      "id": "B20",
+      "ko": "어디에서 공부하나요?",
+      "en": "Where do you study?"
+    },
+    {
+      "id": "B21",
+      "ko": "저는 보통 음악을 들어요.",
+      "en": "I usually listen to music."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 어제 영화를 봤어요.",
+      "en": "Yesterday, I watched a movie."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 내일 휴식을 취할 예정이에요.",
+      "en": "I'm going to take a break tomorrow."
+    },
+    {
+      "id": "B24",
+      "ko": "저는 저렴하기 때문에 좋아해요.",
+      "en": "I like it because it's affordable."
+    },
+    {
+      "id": "B25",
+      "ko": "어디에서 쇼핑하나요?",
+      "en": "Where do you shop?"
+    },
+    {
+      "id": "B26",
+      "ko": "저는 보통 책을 읽어요.",
+      "en": "I usually read books."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 어제 버스를 탔어요.",
+      "en": "Yesterday, I took the bus."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 내일 쇼핑할 예정이에요.",
+      "en": "I'm going to go shopping tomorrow."
+    },
+    {
+      "id": "B29",
+      "ko": "저는 편리하기 때문에 좋아해요.",
+      "en": "I like it because it's convenient."
+    },
+    {
+      "id": "B30",
+      "ko": "어디에서 사나요?",
+      "en": "Where do you live?"
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I usually read books.",
+      "ko": "저는 보통 책을 읽어요."
+    },
+    {
+      "id": "C02",
+      "en": "Yesterday, I took the bus.",
+      "ko": "저는 어제 버스를 탔어요."
+    },
+    {
+      "id": "C03",
+      "en": "I'm going to go shopping tomorrow.",
+      "ko": "저는 내일 쇼핑할 예정이에요."
+    },
+    {
+      "id": "C04",
+      "en": "I like it because it's convenient.",
+      "ko": "저는 편리하기 때문에 좋아해요."
+    },
+    {
+      "id": "C05",
+      "en": "Where do you live?",
+      "ko": "어디에서 사나요?"
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What do you usually do in the morning?",
+      "example": "I usually eat breakfast."
+    },
+    {
+      "id": "C07",
+      "question": "What do you usually do after work?",
+      "example": "I usually relax at home."
+    },
+    {
+      "id": "C08",
+      "question": "What did you do yesterday?",
+      "example": "Yesterday, I met a friend."
+    },
+    {
+      "id": "C09",
+      "question": "What did you eat yesterday?",
+      "example": "Yesterday, I ate chicken."
+    },
+    {
+      "id": "C10",
+      "question": "What are you going to do tomorrow?",
+      "example": "I'm going to exercise tomorrow."
+    },
+    {
+      "id": "C11",
+      "question": "What are you going to study?",
+      "example": "I'm going to study English tomorrow."
+    },
+    {
+      "id": "C12",
+      "question": "Why do you like exercising?",
+      "example": "I like it because it's healthy."
+    },
+    {
+      "id": "C13",
+      "question": "Why do you like staying home?",
+      "example": "I like it because it's comfortable."
+    },
+    {
+      "id": "C14",
+      "question": "Ask where I work.",
+      "example": "Where do you work?"
+    },
+    {
+      "id": "C15",
+      "question": "Ask where I eat lunch.",
+      "example": "Where do you eat lunch?"
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about your usual weekend and what you did last weekend.",
+      "model": "I usually relax at home on weekends. I watch TV and cook. Last weekend, I went to the park with my friend. We took a walk and drank coffee. It was fun."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about yourself and your plans for tomorrow.",
+      "model": "I'm an office worker in Seoul. I like exercise because it's good for my health. Tomorrow, I'm going to work and then go to the gym. After that, I'll have dinner at home."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "Yesterday I go; tomorrow I went.",
+      "correct": "Yesterday I went; tomorrow I'll go.",
+      "explanation": "시간 표현에 맞는 시제를 선택해요."
+    },
+    {
+      "id": "E02",
+      "wrong": "Where do you works?",
+      "correct": "Where do you work?",
+      "explanation": "do 뒤에는 동사원형이에요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I am work every day.",
+      "correct": "I work every day.",
+      "explanation": "습관의 일반동사 앞에 am을 붙이지 않아요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I didn't ate breakfast.",
+      "correct": "I didn't eat breakfast.",
+      "explanation": "didn't 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "Tomorrow I going to rest.",
+      "correct": "Tomorrow I'm going to rest.",
+      "explanation": "be going to에 am을 넣어요."
+    },
+    {
+      "id": "E06",
+      "wrong": "Where you went yesterday?",
+      "correct": "Where did you go yesterday?",
+      "explanation": "과거 질문에는 did + 동사원형을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I can speaks English.",
+      "correct": "I can speak English.",
+      "explanation": "can 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "My friend live in Seoul.",
+      "correct": "My friend lives in Seoul.",
+      "explanation": "3인칭 단수에 -s를 붙여요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

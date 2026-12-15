@@ -1,0 +1,406 @@
+{
+  "number": 15,
+  "week": 5,
+  "title": "Cafés, restaurants and parks",
+  "titleKo": "카페, 식당, 공원",
+  "objective": "Describe atmosphere, preferences and a visit to a place.",
+  "objectiveKo": "장소 분위기와 이용 경험을 말한다.",
+  "grammarNote": "장소의 분위기, 서비스, 자주 하는 행동을 묘사합니다. 장소별로 같은 답변 틀을 적용합니다.",
+  "review": [
+    {
+      "ko": "제 집 근처에는 카페가 있어요.",
+      "en": "There is a café near my home."
+    },
+    {
+      "ko": "은행은 마트 맞은편에 있어요.",
+      "en": "The bank is across from the supermarket."
+    },
+    {
+      "ko": "제 동네는 조용해요.",
+      "en": "My neighborhood is quiet."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I often go to [...].",
+      "ko": "제가 자주 가는 곳은 작은 카페예요.",
+      "en": "I often go to a small café."
+    },
+    {
+      "pattern": "The atmosphere there is [...].",
+      "ko": "그곳의 분위기는 편안해요.",
+      "en": "The atmosphere there is relaxing."
+    },
+    {
+      "pattern": "I usually [...] there.",
+      "ko": "저는 거기에서 보통 책을 읽어요.",
+      "en": "I usually read a book there."
+    },
+    {
+      "pattern": "I like that place because [...].",
+      "ko": "저는 그곳을 조용하기 때문에 좋아해요.",
+      "en": "I like that place because it's quiet."
+    },
+    {
+      "pattern": "The last time I went there, I [...].",
+      "ko": "지난번에 저는 친구와 이야기했어요.",
+      "en": "The last time I went there, I talked with my friend."
+    }
+  ],
+  "build": [
+    "I like a local café.",
+    "The café is quiet and cozy.",
+    "I usually order a latte there because the coffee tastes great."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "제가 자주 가는 곳은 동네 공원이에요.",
+      "en": "I often go to a local park."
+    },
+    {
+      "id": "A02",
+      "ko": "제가 자주 가는 곳은 빵집이에요.",
+      "en": "I often go to a bakery."
+    },
+    {
+      "id": "A03",
+      "ko": "그곳의 분위기는 따뜻해요.",
+      "en": "The atmosphere there is warm."
+    },
+    {
+      "id": "A04",
+      "ko": "그곳의 분위기는 활기차요.",
+      "en": "The atmosphere there is lively."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 거기에서 보통 친구를 만나요.",
+      "en": "I usually meet a friend there."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 거기에서 보통 사진을 찍어요.",
+      "en": "I usually take pictures there."
+    },
+    {
+      "id": "A07",
+      "ko": "저는 그곳을 음식이 맛있기 때문에 좋아해요.",
+      "en": "I like that place because the food is delicious."
+    },
+    {
+      "id": "A08",
+      "ko": "저는 그곳을 가격이 저렴하기 때문에 좋아해요.",
+      "en": "I like that place because it's affordable."
+    },
+    {
+      "id": "A09",
+      "ko": "지난번에 저는 샌드위치를 먹었어요.",
+      "en": "The last time I went there, I ate a sandwich."
+    },
+    {
+      "id": "A10",
+      "ko": "지난번에 저는 혼자 갔어요.",
+      "en": "The last time I went there, I went alone."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "제가 자주 가는 곳은 작은 카페예요.",
+      "en": "I often go to a small café."
+    },
+    {
+      "id": "B02",
+      "ko": "그곳의 분위기는 편안해요.",
+      "en": "The atmosphere there is relaxing."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 거기에서 보통 책을 읽어요.",
+      "en": "I usually read a book there."
+    },
+    {
+      "id": "B04",
+      "ko": "저는 그곳을 조용하기 때문에 좋아해요.",
+      "en": "I like that place because it's quiet."
+    },
+    {
+      "id": "B05",
+      "ko": "지난번에 저는 친구와 이야기했어요.",
+      "en": "The last time I went there, I talked with my friend."
+    },
+    {
+      "id": "B06",
+      "ko": "제가 자주 가는 곳은 한식당이에요.",
+      "en": "I often go to a Korean restaurant."
+    },
+    {
+      "id": "B07",
+      "ko": "그곳의 분위기는 조용해요.",
+      "en": "The atmosphere there is quiet."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 거기에서 보통 커피를 주문해요.",
+      "en": "I usually order coffee there."
+    },
+    {
+      "id": "B09",
+      "ko": "저는 그곳을 집에서 가깝기 때문에 좋아해요.",
+      "en": "I like that place because it's close to home."
+    },
+    {
+      "id": "B10",
+      "ko": "지난번에 저는 라테를 주문했어요.",
+      "en": "The last time I went there, I ordered a latte."
+    },
+    {
+      "id": "B11",
+      "ko": "제가 자주 가는 곳은 동네 공원이에요.",
+      "en": "I often go to a local park."
+    },
+    {
+      "id": "B12",
+      "ko": "그곳의 분위기는 따뜻해요.",
+      "en": "The atmosphere there is warm."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 거기에서 보통 친구를 만나요.",
+      "en": "I usually meet a friend there."
+    },
+    {
+      "id": "B14",
+      "ko": "저는 그곳을 음식이 맛있기 때문에 좋아해요.",
+      "en": "I like that place because the food is delicious."
+    },
+    {
+      "id": "B15",
+      "ko": "지난번에 저는 샌드위치를 먹었어요.",
+      "en": "The last time I went there, I ate a sandwich."
+    },
+    {
+      "id": "B16",
+      "ko": "제가 자주 가는 곳은 빵집이에요.",
+      "en": "I often go to a bakery."
+    },
+    {
+      "id": "B17",
+      "ko": "그곳의 분위기는 활기차요.",
+      "en": "The atmosphere there is lively."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 거기에서 보통 사진을 찍어요.",
+      "en": "I usually take pictures there."
+    },
+    {
+      "id": "B19",
+      "ko": "저는 그곳을 가격이 저렴하기 때문에 좋아해요.",
+      "en": "I like that place because it's affordable."
+    },
+    {
+      "id": "B20",
+      "ko": "지난번에 저는 혼자 갔어요.",
+      "en": "The last time I went there, I went alone."
+    },
+    {
+      "id": "B21",
+      "ko": "제가 자주 가는 곳은 피자 가게예요.",
+      "en": "I often go to a pizza place."
+    },
+    {
+      "id": "B22",
+      "ko": "그곳의 분위기는 아늑해요.",
+      "en": "The atmosphere there is cozy."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 거기에서 보통 음식을 먹어요.",
+      "en": "I usually eat there."
+    },
+    {
+      "id": "B24",
+      "ko": "저는 그곳을 직원들이 친절하기 때문에 좋아해요.",
+      "en": "I like that place because the staff are friendly."
+    },
+    {
+      "id": "B25",
+      "ko": "지난번에 저는 한 시간 동안 쉬었어요.",
+      "en": "The last time I went there, I relaxed for an hour."
+    },
+    {
+      "id": "B26",
+      "ko": "제가 자주 가는 곳은 커피숍이에요.",
+      "en": "I often go to a coffee shop."
+    },
+    {
+      "id": "B27",
+      "ko": "그곳의 분위기는 친근해요.",
+      "en": "The atmosphere there is friendly."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 거기에서 보통 산책해요.",
+      "en": "I usually take a walk there."
+    },
+    {
+      "id": "B29",
+      "ko": "저는 그곳을 깨끗하기 때문에 좋아해요.",
+      "en": "I like that place because it's clean."
+    },
+    {
+      "id": "B30",
+      "ko": "지난번에 저는 사진을 찍었어요.",
+      "en": "The last time I went there, I took pictures."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I often go to a coffee shop.",
+      "ko": "제가 자주 가는 곳은 커피숍이에요."
+    },
+    {
+      "id": "C02",
+      "en": "The atmosphere there is friendly.",
+      "ko": "그곳의 분위기는 친근해요."
+    },
+    {
+      "id": "C03",
+      "en": "I usually take a walk there.",
+      "ko": "저는 거기에서 보통 산책해요."
+    },
+    {
+      "id": "C04",
+      "en": "I like that place because it's clean.",
+      "ko": "저는 그곳을 깨끗하기 때문에 좋아해요."
+    },
+    {
+      "id": "C05",
+      "en": "The last time I went there, I took pictures.",
+      "ko": "지난번에 저는 사진을 찍었어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "Where do you often go?",
+      "example": "I often go to a small café."
+    },
+    {
+      "id": "C07",
+      "question": "Where do you go for a meal?",
+      "example": "I often go to a Korean restaurant."
+    },
+    {
+      "id": "C08",
+      "question": "What is the atmosphere like?",
+      "example": "The atmosphere there is relaxing."
+    },
+    {
+      "id": "C09",
+      "question": "Is the atmosphere quiet?",
+      "example": "The atmosphere there is quiet."
+    },
+    {
+      "id": "C10",
+      "question": "What do you usually do there?",
+      "example": "I usually read a book there."
+    },
+    {
+      "id": "C11",
+      "question": "What do you order there?",
+      "example": "I usually order coffee there."
+    },
+    {
+      "id": "C12",
+      "question": "Why do you like that place?",
+      "example": "I like that place because it's quiet."
+    },
+    {
+      "id": "C13",
+      "question": "What makes it convenient?",
+      "example": "I like that place because it's close to home."
+    },
+    {
+      "id": "C14",
+      "question": "What did you do the last time you visited?",
+      "example": "The last time I went there, I talked with my friend."
+    },
+    {
+      "id": "C15",
+      "question": "What did you order last time?",
+      "example": "The last time I went there, I ordered a latte."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Describe your favorite café and what you usually do there.",
+      "model": "There is a small café near my home. It is cozy and quiet. I usually go there on Sunday morning. I order an iced latte and read a book. The staff are friendly, and the coffee is delicious. That is why I like it."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about your last visit to a park.",
+      "model": "Last Sunday, I went to a park with my sister. We walked around the lake and took pictures. The weather was nice. We sat on a bench for a while. I felt relaxed."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "The coffee taste delicious.",
+      "correct": "The coffee tastes delicious.",
+      "explanation": "단수 coffee에는 tastes를 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I go there for relax.",
+      "correct": "I go there to relax.",
+      "explanation": "목적을 말할 때 to + 동사원형을 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "The park is very relax.",
+      "correct": "The park is very relaxing.",
+      "explanation": "장소의 특성에는 relaxing을 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "I ordered a coffee yesterday and drink it.",
+      "correct": "I ordered a coffee yesterday and drank it.",
+      "explanation": "과거 이야기에는 drank를 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "There are a lot of tree.",
+      "correct": "There are a lot of trees.",
+      "explanation": "a lot of 뒤의 가산명사는 복수로 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "I like go to cafés.",
+      "correct": "I like going to cafés.",
+      "explanation": "활동을 좋아한다는 뜻으로 like + -ing를 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "The food was very taste.",
+      "correct": "The food was very tasty.",
+      "explanation": "맛있다는 형용사는 tasty예요."
+    },
+    {
+      "id": "E08",
+      "wrong": "We sat on a table. (at a café)",
+      "correct": "We sat at a table.",
+      "explanation": "테이블에 앉아 식사하는 위치는 at a table이에요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

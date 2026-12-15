@@ -1,0 +1,406 @@
+{
+  "number": 9,
+  "week": 3,
+  "title": "Yesterday and last weekend",
+  "titleKo": "어제와 지난 주말 이야기",
+  "objective": "Connect past events in order with first, then and finally.",
+  "objectiveKo": "시간 순서대로 경험을 말한다.",
+  "grammarNote": "first, then, after that, finally로 사건을 시간 순서에 맞게 연결합니다. 과거 이야기는 과거 시제를 유지합니다.",
+  "review": [
+    {
+      "ko": "저는 어제 헬스장에 갔어요.",
+      "en": "Yesterday, I went to the gym."
+    },
+    {
+      "ko": "저는 지난주에 신발을 샀어요.",
+      "en": "Last week, I bought shoes."
+    },
+    {
+      "ko": "저는 어제 쇼핑하러 가지 않았어요.",
+      "en": "I didn't go shopping yesterday."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "First, I [...].",
+      "ko": "먼저 저는 아침을 먹었어요.",
+      "en": "First, I ate breakfast."
+    },
+    {
+      "pattern": "Then, I [...].",
+      "ko": "그다음 저는 커피를 마셨어요.",
+      "en": "Then, I drank coffee."
+    },
+    {
+      "pattern": "After that, we [...].",
+      "ko": "그 후에 우리는 이야기했어요.",
+      "en": "After that, we talked."
+    },
+    {
+      "pattern": "Finally, I [...].",
+      "ko": "마지막으로 저는 집에 왔어요.",
+      "en": "Finally, I came home."
+    },
+    {
+      "pattern": "It was [...].",
+      "ko": "그날은 즐거운 하루였어요.",
+      "en": "It was a fun day."
+    }
+  ],
+  "build": [
+    "I met my friend.",
+    "First, I met my friend at a café.",
+    "Then we went shopping, and finally we went home."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "먼저 저는 일어났어요.",
+      "en": "First, I got up."
+    },
+    {
+      "id": "A02",
+      "ko": "먼저 저는 샤워했어요.",
+      "en": "First, I took a shower."
+    },
+    {
+      "id": "A03",
+      "ko": "그다음 저는 버스를 탔어요.",
+      "en": "Then, I took the bus."
+    },
+    {
+      "id": "A04",
+      "ko": "그다음 저는 점심을 먹었어요.",
+      "en": "Then, I ate lunch."
+    },
+    {
+      "id": "A05",
+      "ko": "그 후에 우리는 영화를 봤어요.",
+      "en": "After that, we watched a movie."
+    },
+    {
+      "id": "A06",
+      "ko": "그 후에 우리는 산책했어요.",
+      "en": "After that, we took a walk."
+    },
+    {
+      "id": "A07",
+      "ko": "마지막으로 저는 샤워했어요.",
+      "en": "Finally, I took a shower."
+    },
+    {
+      "id": "A08",
+      "ko": "마지막으로 저는 가족에게 전화했어요.",
+      "en": "Finally, I called my family."
+    },
+    {
+      "id": "A09",
+      "ko": "그날은 바쁜 하루였어요.",
+      "en": "It was a busy day."
+    },
+    {
+      "id": "A10",
+      "ko": "그날은 조용한 저녁이었어요.",
+      "en": "It was a quiet evening."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "먼저 저는 아침을 먹었어요.",
+      "en": "First, I ate breakfast."
+    },
+    {
+      "id": "B02",
+      "ko": "그다음 저는 커피를 마셨어요.",
+      "en": "Then, I drank coffee."
+    },
+    {
+      "id": "B03",
+      "ko": "그 후에 우리는 이야기했어요.",
+      "en": "After that, we talked."
+    },
+    {
+      "id": "B04",
+      "ko": "마지막으로 저는 집에 왔어요.",
+      "en": "Finally, I came home."
+    },
+    {
+      "id": "B05",
+      "ko": "그날은 즐거운 하루였어요.",
+      "en": "It was a fun day."
+    },
+    {
+      "id": "B06",
+      "ko": "먼저 저는 친구를 만났어요.",
+      "en": "First, I met my friend."
+    },
+    {
+      "id": "B07",
+      "ko": "그다음 저는 공원에 갔어요.",
+      "en": "Then, I went to the park."
+    },
+    {
+      "id": "B08",
+      "ko": "그 후에 우리는 카페에 갔어요.",
+      "en": "After that, we went to a café."
+    },
+    {
+      "id": "B09",
+      "ko": "마지막으로 저는 이를 닦았어요.",
+      "en": "Finally, I brushed my teeth."
+    },
+    {
+      "id": "B10",
+      "ko": "그날은 좋은 여행이었어요.",
+      "en": "It was a great trip."
+    },
+    {
+      "id": "B11",
+      "ko": "먼저 저는 일어났어요.",
+      "en": "First, I got up."
+    },
+    {
+      "id": "B12",
+      "ko": "그다음 저는 버스를 탔어요.",
+      "en": "Then, I took the bus."
+    },
+    {
+      "id": "B13",
+      "ko": "그 후에 우리는 영화를 봤어요.",
+      "en": "After that, we watched a movie."
+    },
+    {
+      "id": "B14",
+      "ko": "마지막으로 저는 샤워했어요.",
+      "en": "Finally, I took a shower."
+    },
+    {
+      "id": "B15",
+      "ko": "그날은 바쁜 하루였어요.",
+      "en": "It was a busy day."
+    },
+    {
+      "id": "B16",
+      "ko": "먼저 저는 샤워했어요.",
+      "en": "First, I took a shower."
+    },
+    {
+      "id": "B17",
+      "ko": "그다음 저는 점심을 먹었어요.",
+      "en": "Then, I ate lunch."
+    },
+    {
+      "id": "B18",
+      "ko": "그 후에 우리는 산책했어요.",
+      "en": "After that, we took a walk."
+    },
+    {
+      "id": "B19",
+      "ko": "마지막으로 저는 가족에게 전화했어요.",
+      "en": "Finally, I called my family."
+    },
+    {
+      "id": "B20",
+      "ko": "그날은 조용한 저녁이었어요.",
+      "en": "It was a quiet evening."
+    },
+    {
+      "id": "B21",
+      "ko": "먼저 저는 가방을 챙겼어요.",
+      "en": "First, I packed my bag."
+    },
+    {
+      "id": "B22",
+      "ko": "그다음 저는 쇼핑했어요.",
+      "en": "Then, I went shopping."
+    },
+    {
+      "id": "B23",
+      "ko": "그 후에 우리는 저녁을 먹었어요.",
+      "en": "After that, we ate dinner."
+    },
+    {
+      "id": "B24",
+      "ko": "마지막으로 저는 책을 읽었어요.",
+      "en": "Finally, I read a book."
+    },
+    {
+      "id": "B25",
+      "ko": "그날은 힘든 하루였어요.",
+      "en": "It was a tough day."
+    },
+    {
+      "id": "B26",
+      "ko": "먼저 저는 집을 나섰어요.",
+      "en": "First, I left home."
+    },
+    {
+      "id": "B27",
+      "ko": "그다음 저는 사진을 찍었어요.",
+      "en": "Then, I took pictures."
+    },
+    {
+      "id": "B28",
+      "ko": "그 후에 우리는 집으로 돌아갔어요.",
+      "en": "After that, we went back home."
+    },
+    {
+      "id": "B29",
+      "ko": "마지막으로 저는 잠자리에 들었어요.",
+      "en": "Finally, I went to bed."
+    },
+    {
+      "id": "B30",
+      "ko": "그날은 특별한 경험이었어요.",
+      "en": "It was a special experience."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "First, I left home.",
+      "ko": "먼저 저는 집을 나섰어요."
+    },
+    {
+      "id": "C02",
+      "en": "Then, I took pictures.",
+      "ko": "그다음 저는 사진을 찍었어요."
+    },
+    {
+      "id": "C03",
+      "en": "After that, we went back home.",
+      "ko": "그 후에 우리는 집으로 돌아갔어요."
+    },
+    {
+      "id": "C04",
+      "en": "Finally, I went to bed.",
+      "ko": "마지막으로 저는 잠자리에 들었어요."
+    },
+    {
+      "id": "C05",
+      "en": "It was a special experience.",
+      "ko": "그날은 특별한 경험이었어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What did you do first yesterday?",
+      "example": "First, I ate breakfast."
+    },
+    {
+      "id": "C07",
+      "question": "What did you do first last Saturday?",
+      "example": "First, I met my friend."
+    },
+    {
+      "id": "C08",
+      "question": "What did you do next?",
+      "example": "Then, I drank coffee."
+    },
+    {
+      "id": "C09",
+      "question": "Where did you go next?",
+      "example": "Then, I went to the park."
+    },
+    {
+      "id": "C10",
+      "question": "What did you and your friend do after lunch?",
+      "example": "After that, we talked."
+    },
+    {
+      "id": "C11",
+      "question": "Where did you go together?",
+      "example": "After that, we went to a café."
+    },
+    {
+      "id": "C12",
+      "question": "What did you do at the end of the day?",
+      "example": "Finally, I came home."
+    },
+    {
+      "id": "C13",
+      "question": "What did you do before sleeping?",
+      "example": "Finally, I brushed my teeth."
+    },
+    {
+      "id": "C14",
+      "question": "How was your day?",
+      "example": "It was a fun day."
+    },
+    {
+      "id": "C15",
+      "question": "How was the trip?",
+      "example": "It was a great trip."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me everything you did last Saturday.",
+      "model": "First, I ate breakfast at home. Then I met my friend at a café. We talked for two hours. After that, we went shopping. Finally, I came home. It was a fun day."
+    },
+    {
+      "id": "D02",
+      "question": "Describe your most recent day off.",
+      "model": "I woke up late on Sunday. I made breakfast and watched TV. Then I went to the park. I took a walk and took pictures. In the evening, I cooked dinner. It was a relaxing day."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "Then I go to the park.",
+      "correct": "Then I went to the park.",
+      "explanation": "과거 이야기에서는 과거 시제를 유지해요."
+    },
+    {
+      "id": "E02",
+      "wrong": "We talked two hours.",
+      "correct": "We talked for two hours.",
+      "explanation": "기간 앞에 for를 써요."
+    },
+    {
+      "id": "E03",
+      "wrong": "First, I wake up at eight yesterday.",
+      "correct": "First, I woke up at eight yesterday.",
+      "explanation": "과거 이야기에서는 woke를 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "After that, we eat dinner.",
+      "correct": "After that, we ate dinner.",
+      "explanation": "과거 시제를 유지해요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I went to shopping.",
+      "correct": "I went shopping.",
+      "explanation": "go shopping은 to 없이 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "We arrived to the hotel.",
+      "correct": "We arrived at the hotel.",
+      "explanation": "특정 장소에 도착할 때 arrive at을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "We was tired.",
+      "correct": "We were tired.",
+      "explanation": "we 뒤에는 were를 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I came back to home.",
+      "correct": "I came back home.",
+      "explanation": "back home은 to 없이 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

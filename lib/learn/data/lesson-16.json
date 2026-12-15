@@ -1,0 +1,406 @@
+{
+  "number": 16,
+  "week": 6,
+  "title": "Music and movies",
+  "titleKo": "음악과 영화",
+  "objective": "Discuss genres, habits, favorite works and experiences.",
+  "objectiveKo": "장르, 습관, 경험을 연결한다.",
+  "grammarNote": "장르, 빈도, 감상 장소, 취향과 이유를 말합니다. like/enjoy 뒤에 -ing를 사용하고 last로 과거 경험을 연결합니다.",
+  "review": [
+    {
+      "ko": "제가 자주 가는 곳은 작은 카페예요.",
+      "en": "I often go to a small café."
+    },
+    {
+      "ko": "그곳의 분위기는 편안해요.",
+      "en": "The atmosphere there is relaxing."
+    },
+    {
+      "ko": "저는 거기에서 보통 책을 읽어요.",
+      "en": "I usually read a book there."
+    }
+  ],
+  "board": [
+    {
+      "pattern": "I like [...].",
+      "ko": "저는 팝 음악을 좋아해요.",
+      "en": "I like pop music."
+    },
+    {
+      "pattern": "I listen to music [...].",
+      "ko": "저는 출근할 때 음악을 들어요.",
+      "en": "I listen to music on my way to work."
+    },
+    {
+      "pattern": "I usually watch movies [...].",
+      "ko": "저는 영화를 보통 집에서 봐요.",
+      "en": "I usually watch movies at home."
+    },
+    {
+      "pattern": "I like music because [...].",
+      "ko": "저는 기분이 좋아지기 때문에 음악을 좋아해요.",
+      "en": "I like music because it makes me feel good."
+    },
+    {
+      "pattern": "Recently, I [...].",
+      "ko": "최근에 저는 영화를 봤어요.",
+      "en": "Recently, I watched a movie."
+    }
+  ],
+  "build": [
+    "I like music.",
+    "I like listening to pop music on the bus.",
+    "When I'm tired, I listen to music because it helps me relax."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 발라드를 좋아해요.",
+      "en": "I like ballads."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 코미디 영화를 좋아해요.",
+      "en": "I like comedies."
+    },
+    {
+      "id": "A03",
+      "ko": "저는 운동할 때 음악을 들어요.",
+      "en": "I listen to music while exercising."
+    },
+    {
+      "id": "A04",
+      "ko": "저는 요리할 때 음악을 들어요.",
+      "en": "I listen to music while cooking."
+    },
+    {
+      "id": "A05",
+      "ko": "저는 영화를 보통 주말에 봐요.",
+      "en": "I usually watch movies on weekends."
+    },
+    {
+      "id": "A06",
+      "ko": "저는 영화를 보통 영화관에서 봐요.",
+      "en": "I usually watch movies at the movie theater."
+    },
+    {
+      "id": "A07",
+      "ko": "저는 편안해지기 때문에 음악을 좋아해요.",
+      "en": "I like music because it helps me relax."
+    },
+    {
+      "id": "A08",
+      "ko": "저는 집중에 도움이 되기 때문에 음악을 좋아해요.",
+      "en": "I like music because it helps me focus."
+    },
+    {
+      "id": "A09",
+      "ko": "최근에 저는 영화관에 갔어요.",
+      "en": "Recently, I went to the movie theater."
+    },
+    {
+      "id": "A10",
+      "ko": "최근에 저는 콘서트에 갔어요.",
+      "en": "Recently, I went to a concert."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 팝 음악을 좋아해요.",
+      "en": "I like pop music."
+    },
+    {
+      "id": "B02",
+      "ko": "저는 출근할 때 음악을 들어요.",
+      "en": "I listen to music on my way to work."
+    },
+    {
+      "id": "B03",
+      "ko": "저는 영화를 보통 집에서 봐요.",
+      "en": "I usually watch movies at home."
+    },
+    {
+      "id": "B04",
+      "ko": "저는 기분이 좋아지기 때문에 음악을 좋아해요.",
+      "en": "I like music because it makes me feel good."
+    },
+    {
+      "id": "B05",
+      "ko": "최근에 저는 영화를 봤어요.",
+      "en": "Recently, I watched a movie."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 액션 영화를 좋아해요.",
+      "en": "I like action movies."
+    },
+    {
+      "id": "B07",
+      "ko": "저는 집에서 음악을 들어요.",
+      "en": "I listen to music at home."
+    },
+    {
+      "id": "B08",
+      "ko": "저는 영화를 보통 친구와 함께 봐요.",
+      "en": "I usually watch movies with my friends."
+    },
+    {
+      "id": "B09",
+      "ko": "저는 스트레스가 풀리기 때문에 음악을 좋아해요.",
+      "en": "I like music because it helps me relieve stress."
+    },
+    {
+      "id": "B10",
+      "ko": "최근에 저는 새 노래를 들었어요.",
+      "en": "Recently, I heard a new song."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 발라드를 좋아해요.",
+      "en": "I like ballads."
+    },
+    {
+      "id": "B12",
+      "ko": "저는 운동할 때 음악을 들어요.",
+      "en": "I listen to music while exercising."
+    },
+    {
+      "id": "B13",
+      "ko": "저는 영화를 보통 주말에 봐요.",
+      "en": "I usually watch movies on weekends."
+    },
+    {
+      "id": "B14",
+      "ko": "저는 편안해지기 때문에 음악을 좋아해요.",
+      "en": "I like music because it helps me relax."
+    },
+    {
+      "id": "B15",
+      "ko": "최근에 저는 영화관에 갔어요.",
+      "en": "Recently, I went to the movie theater."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 코미디 영화를 좋아해요.",
+      "en": "I like comedies."
+    },
+    {
+      "id": "B17",
+      "ko": "저는 요리할 때 음악을 들어요.",
+      "en": "I listen to music while cooking."
+    },
+    {
+      "id": "B18",
+      "ko": "저는 영화를 보통 영화관에서 봐요.",
+      "en": "I usually watch movies at the movie theater."
+    },
+    {
+      "id": "B19",
+      "ko": "저는 집중에 도움이 되기 때문에 음악을 좋아해요.",
+      "en": "I like music because it helps me focus."
+    },
+    {
+      "id": "B20",
+      "ko": "최근에 저는 콘서트에 갔어요.",
+      "en": "Recently, I went to a concert."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 재즈를 좋아해요.",
+      "en": "I like jazz."
+    },
+    {
+      "id": "B22",
+      "ko": "저는 잠들기 전에 음악을 들어요.",
+      "en": "I listen to music before bed."
+    },
+    {
+      "id": "B23",
+      "ko": "저는 영화를 보통 혼자 봐요.",
+      "en": "I usually watch movies alone."
+    },
+    {
+      "id": "B24",
+      "ko": "저는 에너지를 주기 때문에 음악을 좋아해요.",
+      "en": "I like music because it gives me energy."
+    },
+    {
+      "id": "B25",
+      "ko": "최근에 저는 플레이리스트를 만들었어요.",
+      "en": "Recently, I made a playlist."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 공포 영화를 좋아해요.",
+      "en": "I like horror movies."
+    },
+    {
+      "id": "B27",
+      "ko": "저는 버스에서 음악을 들어요.",
+      "en": "I listen to music on the bus."
+    },
+    {
+      "id": "B28",
+      "ko": "저는 영화를 보통 저녁에 봐요.",
+      "en": "I usually watch movies in the evening."
+    },
+    {
+      "id": "B29",
+      "ko": "저는 좋은 추억이 떠오르기 때문에 음악을 좋아해요.",
+      "en": "I like music because it reminds me of good memories."
+    },
+    {
+      "id": "B30",
+      "ko": "최근에 저는 친구에게 노래를 추천했어요.",
+      "en": "Recently, I recommended a song to a friend."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "I like horror movies.",
+      "ko": "저는 공포 영화를 좋아해요."
+    },
+    {
+      "id": "C02",
+      "en": "I listen to music on the bus.",
+      "ko": "저는 버스에서 음악을 들어요."
+    },
+    {
+      "id": "C03",
+      "en": "I usually watch movies in the evening.",
+      "ko": "저는 영화를 보통 저녁에 봐요."
+    },
+    {
+      "id": "C04",
+      "en": "I like music because it reminds me of good memories.",
+      "ko": "저는 좋은 추억이 떠오르기 때문에 음악을 좋아해요."
+    },
+    {
+      "id": "C05",
+      "en": "Recently, I recommended a song to a friend.",
+      "ko": "최근에 저는 친구에게 노래를 추천했어요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What kind of music do you like?",
+      "example": "I like pop music."
+    },
+    {
+      "id": "C07",
+      "question": "What kind of movies do you like?",
+      "example": "I like action movies."
+    },
+    {
+      "id": "C08",
+      "question": "When do you listen to music?",
+      "example": "I listen to music on my way to work."
+    },
+    {
+      "id": "C09",
+      "question": "Where do you usually listen to music?",
+      "example": "I listen to music at home."
+    },
+    {
+      "id": "C10",
+      "question": "Where do you usually watch movies?",
+      "example": "I usually watch movies at home."
+    },
+    {
+      "id": "C11",
+      "question": "Who do you usually watch movies with?",
+      "example": "I usually watch movies with my friends."
+    },
+    {
+      "id": "C12",
+      "question": "Why do you like music?",
+      "example": "I like music because it makes me feel good."
+    },
+    {
+      "id": "C13",
+      "question": "How does music make you feel?",
+      "example": "I like music because it helps me relieve stress."
+    },
+    {
+      "id": "C14",
+      "question": "What did you do recently related to music or movies?",
+      "example": "Recently, I watched a movie."
+    },
+    {
+      "id": "C15",
+      "question": "What song did you hear recently?",
+      "example": "Recently, I heard a new song."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about the kind of music you like and when you listen to it.",
+      "model": "I really like pop music and ballads. I listen to music on my way to work and while exercising. When I feel stressed, I play slow songs. Music makes me feel better. Recently, I made a new playlist."
+    },
+    {
+      "id": "D02",
+      "question": "Tell me about the last movie you watched.",
+      "model": "Last Friday, I watched a comedy at home with my friend. We ordered pizza and laughed a lot. The story was simple, but it was really funny. I would like to watch another movie like it."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I listen music.",
+      "correct": "I listen to music.",
+      "explanation": "listen 뒤 목적어 앞에는 to가 필요해요."
+    },
+    {
+      "id": "E02",
+      "wrong": "I like movie.",
+      "correct": "I like movies.",
+      "explanation": "일반적인 영화 종류는 복수 movies로 말해요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I like to listening to music.",
+      "correct": "I like listening to music.",
+      "explanation": "like + -ing 또는 like + to + 동사원형을 써요."
+    },
+    {
+      "id": "E04",
+      "wrong": "My favorite singer are IU.",
+      "correct": "My favorite singer is IU.",
+      "explanation": "단수 주어에는 is를 써요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I watched movie last night.",
+      "correct": "I watched a movie last night.",
+      "explanation": "단수 가산명사 앞에 a를 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "The movie was bored.",
+      "correct": "The movie was boring.",
+      "explanation": "영화의 특성에는 boring을 써요."
+    },
+    {
+      "id": "E07",
+      "wrong": "I hear music every morning. (deliberately)",
+      "correct": "I listen to music every morning.",
+      "explanation": "의도적으로 음악을 듣는 것은 listen to예요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I went to the concert with my friend and sing.",
+      "correct": "I went to the concert with my friend and sang.",
+      "explanation": "과거에 노래했다는 뜻은 sang이에요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ]
+}

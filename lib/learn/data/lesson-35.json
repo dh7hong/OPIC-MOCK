@@ -1,0 +1,473 @@
+{
+  "number": 35,
+  "week": 12,
+  "title": "Final practice examination B",
+  "titleKo": "최종 실전 모의고사 B",
+  "objective": "Perform a fresh test with mixed time frames, situations and follow-ups.",
+  "objectiveKo": "새로운 질문에 독립적으로 답한다.",
+  "grammarNote": "",
+  "review": [],
+  "board": [
+    {
+      "pattern": "On weekends, I [...].",
+      "ko": "저는 주말에 공원에 가요.",
+      "en": "On weekends, I go to the park."
+    },
+    {
+      "pattern": "The place I often visit is [...].",
+      "ko": "제가 자주 가는 장소는 동네 카페예요.",
+      "en": "The place I often visit is a local café."
+    },
+    {
+      "pattern": "Recently, I [...].",
+      "ko": "최근에 저는 새로운 식당에 갔어요.",
+      "en": "Recently, I went to a new restaurant."
+    },
+    {
+      "pattern": "There was a problem, so I [...].",
+      "ko": "문제가 생겨서 직원에게 전화했어요.",
+      "en": "There was a problem, so I called a staff member."
+    },
+    {
+      "pattern": "I think [...] is more important.",
+      "ko": "저는 시간이 더 중요하다고 생각해요.",
+      "en": "I think time is more important."
+    }
+  ],
+  "build": [
+    "I bought a shirt.",
+    "I bought a shirt online last week, but it was too small.",
+    "I contacted the seller and asked for an exchange, and they sent a larger size."
+  ],
+  "a": [
+    {
+      "id": "A01",
+      "ko": "저는 주말에 음악을 들어요.",
+      "en": "On weekends, I listen to music."
+    },
+    {
+      "id": "A02",
+      "ko": "저는 주말에 가족과 시간을 보내요.",
+      "en": "On weekends, I spend time with my family."
+    },
+    {
+      "id": "A03",
+      "ko": "제가 자주 가는 장소는 공원이에요.",
+      "en": "The place I often visit is the park."
+    },
+    {
+      "id": "A04",
+      "ko": "제가 자주 가는 장소는 도서관이에요.",
+      "en": "The place I often visit is the library."
+    },
+    {
+      "id": "A05",
+      "ko": "최근에 저는 친구를 만났어요.",
+      "en": "Recently, I met a friend."
+    },
+    {
+      "id": "A06",
+      "ko": "최근에 저는 새 휴대폰을 샀어요.",
+      "en": "Recently, I bought a new phone."
+    },
+    {
+      "id": "A07",
+      "ko": "문제가 생겨서 다른 계획을 세웠어요.",
+      "en": "There was a problem, so I made another plan."
+    },
+    {
+      "id": "A08",
+      "ko": "문제가 생겨서 다른 버스를 탔어요.",
+      "en": "There was a problem, so I took another bus."
+    },
+    {
+      "id": "A09",
+      "ko": "저는 가족이 더 중요하다고 생각해요.",
+      "en": "I think family is more important."
+    },
+    {
+      "id": "A10",
+      "ko": "저는 편안함이 더 중요하다고 생각해요.",
+      "en": "I think comfort is more important."
+    }
+  ],
+  "b": [
+    {
+      "id": "B01",
+      "ko": "저는 주말에 공원에 가요.",
+      "en": "On weekends, I go to the park."
+    },
+    {
+      "id": "B02",
+      "ko": "제가 자주 가는 장소는 동네 카페예요.",
+      "en": "The place I often visit is a local café."
+    },
+    {
+      "id": "B03",
+      "ko": "최근에 저는 새로운 식당에 갔어요.",
+      "en": "Recently, I went to a new restaurant."
+    },
+    {
+      "id": "B04",
+      "ko": "문제가 생겨서 직원에게 전화했어요.",
+      "en": "There was a problem, so I called a staff member."
+    },
+    {
+      "id": "B05",
+      "ko": "저는 시간이 더 중요하다고 생각해요.",
+      "en": "I think time is more important."
+    },
+    {
+      "id": "B06",
+      "ko": "저는 주말에 친구와 외식해요.",
+      "en": "On weekends, I eat out with friends."
+    },
+    {
+      "id": "B07",
+      "ko": "제가 자주 가는 장소는 헬스장이에요.",
+      "en": "The place I often visit is the gym."
+    },
+    {
+      "id": "B08",
+      "ko": "최근에 저는 부산에 갔어요.",
+      "en": "Recently, I went to Busan."
+    },
+    {
+      "id": "B09",
+      "ko": "문제가 생겨서 도움을 요청했어요.",
+      "en": "There was a problem, so I asked for help."
+    },
+    {
+      "id": "B10",
+      "ko": "저는 건강이 더 중요하다고 생각해요.",
+      "en": "I think health is more important."
+    },
+    {
+      "id": "B11",
+      "ko": "저는 주말에 음악을 들어요.",
+      "en": "On weekends, I listen to music."
+    },
+    {
+      "id": "B12",
+      "ko": "제가 자주 가는 장소는 공원이에요.",
+      "en": "The place I often visit is the park."
+    },
+    {
+      "id": "B13",
+      "ko": "최근에 저는 친구를 만났어요.",
+      "en": "Recently, I met a friend."
+    },
+    {
+      "id": "B14",
+      "ko": "문제가 생겨서 다른 계획을 세웠어요.",
+      "en": "There was a problem, so I made another plan."
+    },
+    {
+      "id": "B15",
+      "ko": "저는 가족이 더 중요하다고 생각해요.",
+      "en": "I think family is more important."
+    },
+    {
+      "id": "B16",
+      "ko": "저는 주말에 가족과 시간을 보내요.",
+      "en": "On weekends, I spend time with my family."
+    },
+    {
+      "id": "B17",
+      "ko": "제가 자주 가는 장소는 도서관이에요.",
+      "en": "The place I often visit is the library."
+    },
+    {
+      "id": "B18",
+      "ko": "최근에 저는 새 휴대폰을 샀어요.",
+      "en": "Recently, I bought a new phone."
+    },
+    {
+      "id": "B19",
+      "ko": "문제가 생겨서 다른 버스를 탔어요.",
+      "en": "There was a problem, so I took another bus."
+    },
+    {
+      "id": "B20",
+      "ko": "저는 편안함이 더 중요하다고 생각해요.",
+      "en": "I think comfort is more important."
+    },
+    {
+      "id": "B21",
+      "ko": "저는 주말에 집을 청소해요.",
+      "en": "On weekends, I clean my home."
+    },
+    {
+      "id": "B22",
+      "ko": "제가 자주 가는 장소는 쇼핑몰이에요.",
+      "en": "The place I often visit is the mall."
+    },
+    {
+      "id": "B23",
+      "ko": "최근에 저는 집에서 파티를 열었어요.",
+      "en": "Recently, I had a party at home."
+    },
+    {
+      "id": "B24",
+      "ko": "문제가 생겨서 환불을 요청했어요.",
+      "en": "There was a problem, so I asked for a refund."
+    },
+    {
+      "id": "B25",
+      "ko": "저는 품질이 더 중요하다고 생각해요.",
+      "en": "I think quality is more important."
+    },
+    {
+      "id": "B26",
+      "ko": "저는 주말에 온라인으로 쇼핑해요.",
+      "en": "On weekends, I shop online."
+    },
+    {
+      "id": "B27",
+      "ko": "제가 자주 가는 장소는 식당이에요.",
+      "en": "The place I often visit is a restaurant."
+    },
+    {
+      "id": "B28",
+      "ko": "최근에 저는 새 취미를 시작했어요.",
+      "en": "Recently, I started a new hobby."
+    },
+    {
+      "id": "B29",
+      "ko": "문제가 생겨서 예약을 변경했어요.",
+      "en": "There was a problem, so I changed my reservation."
+    },
+    {
+      "id": "B30",
+      "ko": "저는 안전이 더 중요하다고 생각해요.",
+      "en": "I think safety is more important."
+    }
+  ],
+  "listening": [
+    {
+      "id": "C01",
+      "en": "On weekends, I shop online.",
+      "ko": "저는 주말에 온라인으로 쇼핑해요."
+    },
+    {
+      "id": "C02",
+      "en": "The place I often visit is a restaurant.",
+      "ko": "제가 자주 가는 장소는 식당이에요."
+    },
+    {
+      "id": "C03",
+      "en": "Recently, I started a new hobby.",
+      "ko": "최근에 저는 새 취미를 시작했어요."
+    },
+    {
+      "id": "C04",
+      "en": "There was a problem, so I changed my reservation.",
+      "ko": "문제가 생겨서 예약을 변경했어요."
+    },
+    {
+      "id": "C05",
+      "en": "I think safety is more important.",
+      "ko": "저는 안전이 더 중요하다고 생각해요."
+    }
+  ],
+  "conversation": [
+    {
+      "id": "C06",
+      "question": "What do you do on weekends?",
+      "example": "On weekends, I go to the park."
+    },
+    {
+      "id": "C07",
+      "question": "What do you do with your friends?",
+      "example": "On weekends, I eat out with friends."
+    },
+    {
+      "id": "C08",
+      "question": "Describe a place you visit often.",
+      "example": "The place I often visit is a local café."
+    },
+    {
+      "id": "C09",
+      "question": "Where do you go for exercise?",
+      "example": "The place I often visit is the gym."
+    },
+    {
+      "id": "C10",
+      "question": "What did you do recently?",
+      "example": "Recently, I went to a new restaurant."
+    },
+    {
+      "id": "C11",
+      "question": "Where did you travel recently?",
+      "example": "Recently, I went to Busan."
+    },
+    {
+      "id": "C12",
+      "question": "What did you do when there was a problem?",
+      "example": "There was a problem, so I called a staff member."
+    },
+    {
+      "id": "C13",
+      "question": "Who did you ask when you needed help?",
+      "example": "There was a problem, so I asked for help."
+    },
+    {
+      "id": "C14",
+      "question": "What is more important to you than saving money?",
+      "example": "I think time is more important."
+    },
+    {
+      "id": "C15",
+      "question": "What is more important than buying expensive things?",
+      "example": "I think health is more important."
+    }
+  ],
+  "speaking": [
+    {
+      "id": "D01",
+      "question": "Tell me about a recent trip and a memorable moment.",
+      "model": "Last month, I went to Busan with my family. We stayed near the beach and ate seafood. One evening, we walked along the beach and watched the sunset. It was beautiful, and I took many pictures. I felt relaxed and happy."
+    },
+    {
+      "id": "D02",
+      "question": "You booked a table at a restaurant but need a different time. Call and suggest alternatives.",
+      "model": "Hello, I have a reservation for four people at six tonight, but my friend will arrive late. Could we move the reservation to seven thirty? If that is not possible, could we come tomorrow instead? Please let me know what is available."
+    }
+  ],
+  "mistakes": [
+    {
+      "id": "E01",
+      "wrong": "I have went to Busan.",
+      "correct": "I've been to Busan.",
+      "explanation": "경험을 말할 때 have been to가 자연스러워요. have 뒤에는 과거분사를 써요."
+    },
+    {
+      "id": "E02",
+      "wrong": "Could you change it for seven?",
+      "correct": "Could you change it to seven?",
+      "explanation": "새로운 시간은 to로 표현해요."
+    },
+    {
+      "id": "E03",
+      "wrong": "I was go to the beach yesterday.",
+      "correct": "I went to the beach yesterday.",
+      "explanation": "완료된 과거 행동은 went로 표현해요."
+    },
+    {
+      "id": "E04",
+      "wrong": "It was more easier before.",
+      "correct": "It was easier before.",
+      "explanation": "비교급 easier에 more를 붙이지 않아요."
+    },
+    {
+      "id": "E05",
+      "wrong": "I couldn't to find it.",
+      "correct": "I couldn't find it.",
+      "explanation": "couldn't 뒤에는 동사원형을 써요."
+    },
+    {
+      "id": "E06",
+      "wrong": "Could you tell me where is it?",
+      "correct": "Could you tell me where it is?",
+      "explanation": "간접 질문은 주어 + 동사 순서예요."
+    },
+    {
+      "id": "E07",
+      "wrong": "The trip made me happily.",
+      "correct": "The trip made me happy.",
+      "explanation": "make + 사람 + 형용사를 써요."
+    },
+    {
+      "id": "E08",
+      "wrong": "I used to went to the park.",
+      "correct": "I used to go to the park.",
+      "explanation": "used to 뒤에는 동사원형을 써요."
+    }
+  ],
+  "homework": [
+    "B01–B10 다시 영어로 말하기",
+    "E에서 틀린 문장과 남은 문장 고치기",
+    "D01 두 번 녹음하기 (핵심 단어로 1회, 메모 없이 1회)",
+    "오늘 틀린 표현 세 개 복습하기"
+  ],
+  "mock": {
+    "name": "Mock examination B — New questions and mixed functions",
+    "questions": [
+      {
+        "id": "B01",
+        "question": "Please introduce yourself and tell me about your free time.",
+        "model": "Hi, my name is Minho. I work in Seoul and live in an apartment. I like cooking and watching movies. In my free time, I often take walks with my friends."
+      },
+      {
+        "id": "B02",
+        "question": "Describe a café or restaurant that you enjoy visiting.",
+        "model": "I often visit a small café near my office. It has large windows and comfortable chairs. The staff are friendly, and the coffee is good. I like sitting there when I need a quiet break."
+      },
+      {
+        "id": "B03",
+        "question": "When do you usually go there, and what do you do there?",
+        "model": "I usually go there during my lunch break or after work. I order an iced latte and sometimes a sandwich. If I go alone, I read a book. If I go with a friend, we talk about our day."
+      },
+      {
+        "id": "B04",
+        "question": "Tell me about the last time you visited that place.",
+        "model": "Last Friday, I went there with my coworker after lunch. We ordered coffee and shared a piece of cake. It was raining outside, so we stayed for about an hour. I felt refreshed when I returned to work."
+      },
+      {
+        "id": "B05",
+        "question": "Tell me about the kind of exercise you like.",
+        "model": "I like walking and lifting weights. I usually go to a gym after work three times a week. Walking is easy, and I can do it almost anywhere. Exercise helps me sleep better."
+      },
+      {
+        "id": "B06",
+        "question": "Describe the place where you usually exercise.",
+        "model": "My gym is near my apartment. It has treadmills, weights, and a small locker room. It is usually busy in the evening. The equipment is clean, and the staff are helpful."
+      },
+      {
+        "id": "B07",
+        "question": "Tell me about a time your exercise plans changed unexpectedly.",
+        "model": "Last Sunday, I planned to go running in the park, but it started raining. I didn't want to skip my workout, so I exercised at home instead. I followed a short workout video and stretched. I was glad I still exercised."
+      },
+      {
+        "id": "B08",
+        "question": "How do you usually travel around your city?",
+        "model": "I usually take the subway because it is fast and convenient. I walk to the station near my home and take a train to work. Sometimes I take a bus if I need to go somewhere without a subway station."
+      },
+      {
+        "id": "B09",
+        "question": "Tell me about an interesting experience you had using public transportation.",
+        "model": "One day, I took the wrong subway train while going to meet a friend. I realized my mistake after three stops. I got off, checked the map, and took a train in the other direction. I arrived late but safely."
+      },
+      {
+        "id": "B10",
+        "question": "How has transportation changed since you were younger?",
+        "model": "When I was younger, I used to ask people for directions or use paper maps. Now I can use my phone to find the fastest route. Public transportation is much easier to use. I can also check when my bus will arrive."
+      },
+      {
+        "id": "B11",
+        "question": "You want to book a hotel room. Call and ask three or four questions.",
+        "model": "Hello, I'd like to book a room for two people next Saturday. Do you have any rooms available? How much is a room per night? Is breakfast included? What time can I check in? Thank you."
+      },
+      {
+        "id": "B12",
+        "question": "You cannot travel on the date you booked. Call the hotel and offer two alternatives.",
+        "model": "Hello, I booked a room for Saturday, but I can't travel that day because of work. Could I change my reservation to Sunday? If that's not possible, could I move it to next weekend? Please let me know if there is an extra fee."
+      },
+      {
+        "id": "B13",
+        "question": "Tell me about a time you had to change your plans.",
+        "model": "Last month, I planned to go on a trip with my friends. One friend got sick, so we decided to postpone it. We chose another weekend and changed our reservation. I was disappointed at first, but we eventually had a great trip."
+      },
+      {
+        "id": "B14",
+        "question": "Compare shopping online with shopping in person.",
+        "model": "Shopping online is more convenient because I can compare prices at home. However, I can't try on clothes. When I go to a store, I can check the quality before buying. I use both depending on what I need."
+      },
+      {
+        "id": "B15",
+        "question": "What do you think is important for a healthy lifestyle?",
+        "model": "I think regular exercise, good food, and enough sleep are important. For example, when I walk after work, I feel less stressed and sleep better. I also try to eat vegetables and drink water. Small daily habits can make a big difference."
+      }
+    ]
+  }
+}
