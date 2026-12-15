@@ -54,7 +54,11 @@ export function lessonItems(lesson: Lesson): Item[] {
   if (last) add(`S${lesson.build.length + 1}`, "extend", last, { answer: last }, true);
 
   lesson.b.forEach((b, i) => add(b.id, "translate", b.ko, { answer: b.en }, i >= 10));
-  lesson.listening.forEach((c) => add(c.id, "listen", "", { answer: c.ko, note: c.en }, false, c.en));
+  lesson.listening.forEach((c) => {
+    add(c.id, "listen", "", { answer: c.ko, note: c.en }, false, c.en);
+    // Then say the English back twice. No prompt: the sentence stays hidden until the meaning is answered.
+    add(`${c.id}:repeat`, "repeat", "", { answer: c.en }, true);
+  });
   lesson.conversation.forEach((c, i) => add(c.id, "converse", c.question, { answer: c.example }, i >= 5));
   lesson.speaking.forEach((d, i) => {
     for (const step of SPEAKING_STEPS) add(`${d.id}:${step}`, "speak", d.question, { answer: d.model }, i > 0);

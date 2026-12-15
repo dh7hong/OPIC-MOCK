@@ -869,6 +869,22 @@ a.learn-lesson:hover {
   font-weight: 600;
   color: var(--text-secondary);
 }
+.learn-repeat {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-strong);
+}
+.learn-repeat-tries {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.learn-repeat-feedback {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
 .learn-said {
   margin-left: 0.5rem;
   font-weight: 400;

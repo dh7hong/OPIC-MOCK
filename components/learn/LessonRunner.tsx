@@ -783,7 +783,7 @@ function ItemCard({
           </p>
           {item.kind === "fix" && outcome.reveal.note && <p className="learn-note">{outcome.reveal.note}</p>}
           {item.kind === "listen" ? (
-            <p className="learn-instruction">영어 문장을 두 번 따라 말해 보세요.</p>
+            <RepeatTwice id={`${item.id}:repeat`} sentence={outcome.reveal.note ?? ""} lesson={lesson} />
           ) : item.kind === "speak" || item.kind === "converse" ? (
             <p className="learn-instruction">예문을 외우지 말고 본인 이야기로 바꿔 말해 보세요.</p>
           ) : item.kind === "extend" ? (
@@ -803,6 +803,82 @@ function ItemCard({
         </div>
       )}
     </li>
+  );
+}
+
+/** After a listening item: say the English sentence back twice, each try scored. */
+function RepeatTwice({ id, sentence, lesson }: { id: string; sentence: string; lesson: number }) {
+  const voice = useContext(VoiceContext)!;
+  const [tries, setTries] = useState<{ said: string; stars: number; feedback: string }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const mine = voice.activeId === id;
+  const otherBusy = voice.activeId !== null && !mine;
+  const done = tries.length >= 2;
+
+  const toggle = async () => {
+    if (!mine || !voice.recording) {
+      setError(null);
+      await voice.begin(id, "en");
+      return;
+    }
+    const said = await voice.finish();
+    if (!said) {
+      setError("말한 내용이 인식되지 않았어요. 마이크 가까이에서 다시 말해 보세요.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const r = await post<CheckResult>({ action: "check", lesson, itemId: id, answer: said, mode: "voice", usedHint: false });
+      setTries((t) => [...t, { said, stars: r.stars, feedback: r.stars < 5 ? r.feedback : "" }]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not check the answer.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="learn-repeat">
+      <p className="learn-instruction">
+        이제 영어 문장을 두 번 따라 말해 보세요. ({Math.min(tries.length, 2)}/2)
+      </p>
+      {tries.length > 0 && (
+        <ol className="learn-repeat-tries">
+          {tries.map((t, i) => (
+            <li key={i}>
+              <Stars value={t.stars} />
+              <span className="learn-said" lang="en">“{t.said}”</span>
+              {t.feedback && <span className="learn-repeat-feedback">{t.feedback}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="learn-actions">
+        <SpeakButton text={sentence} compact label="Listen again" />
+        <button
+          type="button"
+          className={`btn ${mine && voice.recording ? "btn-danger" : done ? "btn-secondary" : "btn-primary"}`}
+          onClick={toggle}
+          disabled={busy || otherBusy || (mine && voice.transcribing)}
+        >
+          {busy || (mine && voice.transcribing)
+            ? "Checking…"
+            : mine && voice.recording
+              ? `■ Done (${voice.elapsedSec}s)`
+              : done
+                ? "🎤 한 번 더"
+                : `🎤 따라 말하기 ${tries.length + 1}회`}
+        </button>
+      </div>
+      {mine && voice.recording && (
+        <p className="learn-live" aria-live="polite">
+          <span className="learn-level" style={{ transform: `scaleX(${Math.max(0.05, voice.level)})` }} />
+          {voice.liveText || "Listening… 따라 말해 보세요"}
+        </p>
+      )}
+      {error && <p className="learn-alert" role="alert">{error}</p>}
+    </div>
   );
 }
 
