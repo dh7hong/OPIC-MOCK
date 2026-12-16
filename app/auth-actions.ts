@@ -105,8 +105,9 @@ export async function login(_prev: AuthFormState, form: FormData): Promise<AuthF
 
   failures.delete(`e:${email}`);
   await startSession(user.id);
-  // Every sign-in and sign-up lands on the home page.
-  redirect("/");
+  // Every sign-in and sign-up starts with the speaker and microphone check,
+  // which then goes on to the home page.
+  redirect("/check");
 }
 
 export async function signup(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
@@ -148,8 +149,9 @@ export async function signup(_prev: AuthFormState, form: FormData): Promise<Auth
   }
 
   await startSession(userId);
-  // Every sign-in and sign-up lands on the home page.
-  redirect("/");
+  // Every sign-in and sign-up starts with the speaker and microphone check,
+  // which then goes on to the home page.
+  redirect("/check");
 }
 
 export async function logout(): Promise<void> {

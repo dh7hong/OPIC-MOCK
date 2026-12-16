@@ -12,7 +12,7 @@ import {
 } from "@/lib/question-speech";
 
 /**
- * The first step of a sitting: set the question volume on a sample question
+ * Shown once after signing in: set the speaker volume on a sample question
  * and check that the microphone picks up speech, in English and in Korean.
  * Nothing here is part of the exam or lesson, or graded.
  */
@@ -24,30 +24,17 @@ const SAMPLE_QUESTION =
 const TEST_SECONDS = 8;
 const TRANSCRIBE_TIMEOUT_MS = 30_000;
 
-/** Re-exported for the exam runner. */
-export { loadQuestionVolume };
-
-/** Wording that differs between the exam and the course. */
+/** The page's wording. Kept in one place so another context can be added. */
 const CONTEXT_TEXT = {
-  exam: {
-    notPart: "Nothing on this page is part of the exam or graded.",
-    notPartKo: "이 페이지는 시험에 포함되지 않으며 채점되지 않아요.",
-    usedFor: "this volume is used for every question in the exam.",
-    usedForKo: "여기서 정한 음량이 시험 질문에 그대로 적용돼요.",
-    sample: "Sample question — not part of the exam",
-    sampleKo: "예시 질문 (시험 문항 아님)",
-    cont: "Continue to the survey",
-    contKo: "설문으로 이동",
-  },
-  course: {
-    notPart: "Nothing on this page is part of the lesson or saved to your progress.",
-    notPartKo: "이 페이지는 수업에 포함되지 않으며 진도에 기록되지 않아요.",
-    usedFor: "this volume is used for all lesson audio.",
-    usedForKo: "여기서 정한 음량이 수업 음성에 그대로 적용돼요.",
-    sample: "Sample question — not part of the lesson",
-    sampleKo: "예시 질문 (수업 내용 아님)",
-    cont: "Continue to the lesson",
-    contKo: "수업으로 이동",
+  signin: {
+    notPart: "Nothing on this page is graded or saved to your progress.",
+    notPartKo: "이 페이지는 채점되지 않으며 진도에 기록되지 않아요.",
+    usedFor: "this volume is used for every exam question and all lesson audio.",
+    usedForKo: "여기서 정한 음량이 모든 시험 질문과 수업 음성에 적용돼요.",
+    sample: "Sample question — not part of any exam or lesson",
+    sampleKo: "예시 질문 (시험·수업 내용 아님)",
+    cont: "Continue",
+    contKo: "계속",
   },
 } as const;
 
@@ -60,7 +47,7 @@ interface Props {
   mobile: boolean;
   ios: boolean;
   onContinue: () => void;
-  /** Where the check leads; changes the wording. Default "exam". */
+  /** Where the check is shown; picks the wording. */
   context?: CheckContext;
   /** Overrides the continue button's text, e.g. "Continue lesson 3". */
   continueLabel?: { en: string; ko: string };
@@ -75,7 +62,7 @@ export function DeviceCheck({
   mobile,
   ios,
   onContinue,
-  context = "exam",
+  context = "signin",
   continueLabel,
   headingLevel = "h1",
 }: Props) {

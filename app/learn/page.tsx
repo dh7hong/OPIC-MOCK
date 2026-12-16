@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { CourseStart } from "@/components/learn/CourseStart";
 import { requireUser } from "@/lib/auth";
 import { COURSE, coreItemIds, getLesson } from "@/lib/learn/content";
 import { courseProgress } from "@/lib/learn/progress";
@@ -82,23 +81,12 @@ export default async function LearnHome() {
             </p>
           </div>
         )}
+        {next && (
+          <Link href={`/learn/${next.number}`} className="btn btn-primary" style={{ padding: "0.7rem 1.4rem" }}>
+            {(percent.get(next.number) ?? 0) > 0 ? "Continue" : "Start"} lesson {next.number}: {next.title}
+          </Link>
+        )}
       </section>
-
-      {next && (
-        <section style={{ marginTop: "0.25rem", maxWidth: 820 }}>
-          <CourseStart
-            sessionId={user.sessionId}
-            href={`/learn/${next.number}`}
-            label={
-              (percent.get(next.number) ?? 0) > 0
-                ? { en: `Continue lesson ${next.number}: ${next.title}`, ko: `${next.number}강 이어서 하기` }
-                : started > 0
-                  ? { en: `Start lesson ${next.number}: ${next.title}`, ko: `${next.number}강 시작하기` }
-                  : { en: `Start the course: lesson ${next.number}`, ko: "과정 시작하기" }
-            }
-          />
-        </section>
-      )}
 
       <section style={{ marginTop: "3rem", display: "grid", gap: "1rem" }}>
         {COURSE.map((week) => (
