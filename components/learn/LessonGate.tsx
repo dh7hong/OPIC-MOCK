@@ -6,12 +6,35 @@ import { DeviceCheck } from "@/components/DeviceCheck";
 import { getDevice, type DeviceInfo } from "@/lib/device";
 import { loadQuestionVolume } from "@/lib/question-speech";
 
-/** Set once the speaker and microphone have been checked this browser session. */
-const CHECKED_KEY = "opic-mock:learn-device-checked";
+/**
+ * Set by the course map's check just before it opens a lesson, and used up
+ * by that lesson, so the student is not asked twice in a row.
+ */
+const JUST_CHECKED_KEY = "opic-mock:learn-just-checked";
+const JUST_CHECKED_MS = 2 * 60 * 1000;
+
+export function markLessonChecked(): void {
+  try {
+    sessionStorage.setItem(JUST_CHECKED_KEY, String(Date.now()));
+  } catch {
+    /* storage blocked: the lesson asks again */
+  }
+}
+
+function consumeJustChecked(): boolean {
+  try {
+    const at = Number(sessionStorage.getItem(JUST_CHECKED_KEY));
+    sessionStorage.removeItem(JUST_CHECKED_KEY);
+    return Number.isFinite(at) && at > 0 && Date.now() - at < JUST_CHECKED_MS;
+  } catch {
+    return false;
+  }
+}
 
 /**
- * Shows the speaker and microphone check before a lesson, once per browser
- * session, so moving on to the next lesson does not ask again.
+ * Shows the speaker and microphone check every time a lesson is opened —
+ * starting, continuing, or picking a lesson — unless the student has just
+ * done it on the course map.
  */
 export function LessonGate({ children }: { children: React.ReactNode }) {
   // null until read in the browser, so server and client render the same.
@@ -21,12 +44,7 @@ export function LessonGate({ children }: { children: React.ReactNode }) {
   const [whisperAvailable, setWhisperAvailable] = useState<boolean | null>(null);
 
   useEffect(() => {
-    let done = false;
-    try {
-      done = sessionStorage.getItem(CHECKED_KEY) === "1";
-    } catch {
-      /* storage blocked: check every time */
-    }
+    const done = consumeJustChecked();
     setChecked(done);
     setVolume(loadQuestionVolume());
     setDevice(getDevice());
@@ -42,22 +60,20 @@ export function LessonGate({ children }: { children: React.ReactNode }) {
   if (checked) return <>{children}</>;
 
   return (
-    <DeviceCheck
-      context="course"
-      volume={volume}
-      onVolumeChange={setVolume}
-      whisperAvailable={whisperAvailable}
-      mobile={device.mobile}
-      ios={device.ios}
-      onContinue={() => {
-        try {
-          sessionStorage.setItem(CHECKED_KEY, "1");
-        } catch {
-          /* storage blocked */
-        }
-        setChecked(true);
-        window.scrollTo({ top: 0 });
-      }}
-    />
+    <div className="card" style={{ padding: "1.5rem" }}>
+      <DeviceCheck
+        context="course"
+        headingLevel="h2"
+        volume={volume}
+        onVolumeChange={setVolume}
+        whisperAvailable={whisperAvailable}
+        mobile={device.mobile}
+        ios={device.ios}
+        onContinue={() => {
+          setChecked(true);
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    </div>
   );
 }

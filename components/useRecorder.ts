@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getDevice } from "@/lib/device";
+import { stopAllSpeech } from "@/lib/question-speech";
 
 export interface RecorderOptions {
   /**
@@ -295,6 +296,7 @@ export function useRecorder(options: RecorderOptions = {}) {
   // ---- public API ---------------------------------------------------------
   const start = useCallback(async () => {
     // Anything still being read aloud would end up in the recording.
+    stopAllSpeech();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }

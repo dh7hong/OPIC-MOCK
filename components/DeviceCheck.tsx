@@ -62,15 +62,30 @@ interface Props {
   onContinue: () => void;
   /** Where the check leads; changes the wording. Default "exam". */
   context?: CheckContext;
+  /** Overrides the continue button's text, e.g. "Continue lesson 3". */
+  continueLabel?: { en: string; ko: string };
+  /** "h2" when the page already has its own h1. Default "h1". */
+  headingLevel?: "h1" | "h2";
 }
 
-export function DeviceCheck({ volume, onVolumeChange, whisperAvailable, mobile, ios, onContinue, context = "exam" }: Props) {
+export function DeviceCheck({
+  volume,
+  onVolumeChange,
+  whisperAvailable,
+  mobile,
+  ios,
+  onContinue,
+  context = "exam",
+  continueLabel,
+  headingLevel = "h1",
+}: Props) {
+  const Heading = headingLevel;
   const t = CONTEXT_TEXT[context];
   return (
     <div>
-      <h1 style={{ fontSize: "1.5rem", fontWeight: 600, margin: "0 0 0.35rem" }}>
+      <Heading style={{ fontSize: "1.5rem", fontWeight: 600, margin: "0 0 0.35rem" }}>
         Check your speaker and microphone
-      </h1>
+      </Heading>
       <p style={{ margin: "0 0 0.25rem", color: "var(--text-secondary)" }} lang="ko">
         스피커와 마이크 확인
       </p>
@@ -112,7 +127,7 @@ export function DeviceCheck({ volume, onVolumeChange, whisperAvailable, mobile, 
 
       <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", marginTop: "1.5rem", flexWrap: "wrap" }}>
         <button type="button" className="btn btn-primary" onClick={onContinue}>
-          {t.cont} · <span lang="ko">{t.contKo}</span>
+          {continueLabel?.en ?? t.cont} · <span lang="ko">{continueLabel?.ko ?? t.contKo}</span>
         </button>
       </div>
     </div>

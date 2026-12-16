@@ -79,6 +79,13 @@ export interface Playback {
   stop: () => void;
 }
 
+const active = new Set<Playback>();
+
+/** Stops everything playing, e.g. before the microphone starts recording. */
+export function stopAllSpeech(): void {
+  for (const p of [...active]) p.stop();
+}
+
 /**
  * Plays `text` at `volume` (0–1, where 1 = MAX_GAIN). Call from a click
  * handler: browsers only allow audio to start from a user gesture.
@@ -99,6 +106,7 @@ export function playQuestion(
   const end = () => {
     if (ended) return;
     ended = true;
+    active.delete(playback);
     onEnd();
   };
 
@@ -113,6 +121,21 @@ export function playQuestion(
   // Resume inside the click itself; later, after the fetch, it is too late.
   const ac = audioContext();
   void ac?.resume().catch(() => undefined);
+
+
+  const playback: Playback = {
+    stop: () => {
+      stopped = true;
+      try {
+        source?.stop();
+      } catch {
+        /* already stopped */
+      }
+      fallback?.cancel();
+      end();
+    },
+  };
+  active.add(playback);
 
   (async () => {
     try {
@@ -144,19 +167,7 @@ export function playQuestion(
       fallback = speakWithBrowser(text, volume, end, opts.rate ?? 0.95);
     }
   })();
-
-  return {
-    stop: () => {
-      stopped = true;
-      try {
-        source?.stop();
-      } catch {
-        /* already stopped */
-      }
-      fallback?.cancel();
-      end();
-    },
-  };
+  return playback;
 }
 
 /** Last resort: the browser's voice, in sentence-sized chunks (Chrome cuts long ones). */
