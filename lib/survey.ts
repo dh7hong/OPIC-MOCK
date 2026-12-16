@@ -311,3 +311,213 @@ export function describeSurvey(s: Survey): string {
     .map((sec) => `${sec.title.replace(/^\d+ · /, "")}: ${lookup(sec.key, s[sec.key])}`)
     .join("\n");
 }
+
+// ---------------------------------------------------------------------------
+// Korean version of the form. Only the wording changes: the stored values
+// are the same, so the question set and the grader see the same survey
+// whichever language the examinee filled it in.
+
+export type SurveyLanguage = "en" | "ko";
+
+interface SurveySectionKo {
+  title: string;
+  prompt: string;
+  options: Record<string, string>;
+}
+
+export const SURVEY_KO: Record<SurveyKey, SurveySectionKo> = {
+  occupation: {
+    title: "1 · 직업",
+    prompt: "현재 상황을 가장 잘 설명하는 것은 무엇인가요?",
+    options: {
+      student: "학생이에요",
+      employed: "회사나 기관에 다니고 있어요",
+      "self-employed": "자영업을 하거나 사업을 운영하고 있어요",
+      "between-jobs": "현재 구직 중이에요",
+      homemaker: "집안 살림을 하고 있어요",
+    },
+  },
+  tenure: {
+    title: "2 · 현재 역할을 해 온 기간",
+    prompt: "지금 하고 있는 일(직장, 학업, 집안일 등)을 얼마나 오래 해 왔나요?",
+    options: {
+      "under-1": "1년 미만",
+      "1-3": "1년 이상 3년 미만",
+      "3-5": "3년 이상 5년 미만",
+      "over-5": "5년 이상",
+    },
+  },
+  leadership: {
+    title: "3 · 다른 사람 이끌기",
+    prompt: "직장, 학교, 또는 소속된 모임에서 다른 사람을 이끌거나 관리하나요?",
+    options: {
+      manager: "네, 팀을 관리하고 있어요",
+      sometimes: "가끔 프로젝트나 모임을 이끌어요",
+      no: "아니요, 주로 혼자 일하거나 팀원으로 일해요",
+    },
+  },
+  classes: {
+    title: "4 · 수업",
+    prompt: "현재 듣고 있는 수업이 있나요? 또는 최근에 들은 적이 있나요?",
+    options: {
+      degree: "네, 학위 과정을 밟고 있어요",
+      continuing: "네, 어학이나 평생교육 수업을 듣고 있어요",
+      recent: "지금은 아니지만 최근 5년 안에 들었어요",
+      none: "최근 5년 동안 들은 적이 없어요",
+    },
+  },
+  living: {
+    title: "5 · 거주 형태",
+    prompt: "현재 누구와 함께 살고 있나요?",
+    options: {
+      alone: "혼자 살아요",
+      "with-family": "가족과 함께 살아요",
+      "with-roommate": "룸메이트와 함께 살아요",
+      dorm: "기숙사나 학생 숙소에 살아요",
+    },
+  },
+  homeType: {
+    title: "6 · 집의 종류",
+    prompt: "어떤 종류의 집에 살고 있나요?",
+    options: {
+      apartment: "아파트",
+      house: "단독주택",
+      studio: "원룸 또는 오피스텔",
+      shared: "기숙사 또는 셰어하우스",
+    },
+  },
+  area: {
+    title: "7 · 사는 지역",
+    prompt: "사는 지역을 가장 잘 설명하는 것은 무엇인가요?",
+    options: {
+      "city-center": "번화한 도심",
+      suburb: "주거 지역 또는 교외",
+      town: "작은 마을",
+      countryside: "시골",
+    },
+  },
+  commute: {
+    title: "8 · 이동 수단",
+    prompt: "평소에 주로 어떻게 이동하나요? 하나 이상 고르세요.",
+    options: {
+      "public-transport": "지하철 또는 버스",
+      car: "자동차",
+      bike: "자전거 또는 킥보드",
+      "on-foot": "걸어서",
+      taxi: "택시 또는 차량 호출 서비스",
+    },
+  },
+  leisure: {
+    title: "9 · 여가 활동",
+    prompt: "여가 시간에 무엇을 하나요? 두 개 이상 고르세요.",
+    options: {
+      parks: "공원 가기",
+      cafes: "카페 가기",
+      movies: "영화관에서 영화 보기",
+      concerts: "콘서트나 공연 보기",
+      museums: "박물관이나 미술관 가기",
+      shopping: "쇼핑하기",
+      beach: "해변 가기",
+      "sports-events": "스포츠 경기 관람하기",
+      "eating-out": "식당에서 외식하기",
+      camping: "캠핑하기",
+      bars: "술집이나 펍 가기",
+      drives: "드라이브하기",
+      volunteering: "자원봉사하기",
+      "tv-shows": "TV나 리얼리티 쇼 보기",
+    },
+  },
+  hobbies: {
+    title: "10 · 취미와 관심사",
+    prompt: "취미나 관심사는 무엇인가요? 하나 이상 고르세요.",
+    options: {
+      music: "음악 감상",
+      reading: "독서",
+      cooking: "요리",
+      pets: "반려동물 키우기",
+      photography: "사진 찍기",
+      instrument: "악기 연주",
+      gaming: "비디오 게임",
+      drawing: "그림 그리기",
+      gardening: "정원 가꾸기",
+      writing: "글쓰기 (일기, 블로그, 이야기)",
+      singing: "노래 부르기 또는 노래방",
+      "board-games": "보드게임",
+    },
+  },
+  sports: {
+    title: "11 · 운동",
+    prompt: "어떤 운동을 하나요? 하나 이상 고르세요.",
+    options: {
+      walking: "걷기",
+      jogging: "조깅 또는 달리기",
+      yoga: "요가 또는 필라테스",
+      swimming: "수영",
+      cycling: "자전거 타기",
+      hiking: "등산",
+      gym: "헬스장에서 운동하기",
+      "team-sport": "단체 운동 (축구, 농구 등)",
+      tennis: "테니스",
+      golf: "골프",
+      skiing: "스키 또는 스노보드",
+      "martial-arts": "무술 (태권도, 유도, 복싱 등)",
+      none: "규칙적으로 운동하지 않아요",
+    },
+  },
+  travel: {
+    title: "12 · 여행",
+    prompt: "최근 몇 년 동안 어떤 여행을 했나요? 하나 이상 고르세요.",
+    options: {
+      "domestic-travel": "국내 여행",
+      "international-travel": "해외여행",
+      "business-trip": "출장",
+      "home-vacation": "집에서 보내는 휴가",
+      "road-trip": "자동차 여행",
+      "visiting-relatives": "다른 도시에 사는 친척 방문",
+    },
+  },
+  holidays: {
+    title: "13 · 공휴일",
+    prompt: "공휴일은 주로 어떻게 보내나요?",
+    options: {
+      family: "가족 모임을 해요",
+      trips: "짧은 여행을 가요",
+      rest: "집에서 쉬어요",
+      working: "일하거나 공부해요",
+    },
+  },
+  tech: {
+    title: "14 · 기술",
+    prompt: "일상생활에서 가장 많이 사용하는 것은 무엇인가요? 하나 이상 고르세요.",
+    options: {
+      "social-media": "소셜 미디어",
+      streaming: "영상 또는 음악 스트리밍",
+      apps: "은행, 쇼핑, 배달 앱",
+      "smart-home": "스마트홈 기기",
+      "ai-tools": "AI 비서 또는 챗봇",
+    },
+  },
+  english: {
+    title: "15 · 영어 사용",
+    prompt: "영어를 주로 어디에서 사용하나요? 하나 이상 고르세요.",
+    options: {
+      work: "직장에서",
+      school: "학교에서",
+      travel: "여행할 때",
+      online: "온라인에서 (영상, 게임, 읽기)",
+      rarely: "거의 사용하지 않아요",
+    },
+  },
+};
+
+/** A section's wording in the chosen language. */
+export function localizedSection(section: SurveySection, lang: SurveyLanguage): SurveySection {
+  if (lang === "en") return section;
+  const ko = SURVEY_KO[section.key];
+  return {
+    ...section,
+    title: ko.title,
+    prompt: ko.prompt,
+    options: section.options.map((o) => ({ ...o, label: ko.options[o.value] ?? o.label })),
+  };
+}
