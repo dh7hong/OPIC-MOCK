@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { pickAmericanVoice } from "@/lib/voice";
+
 export const MAX_PLAYS = 2;
 
 interface Props {
@@ -48,15 +50,8 @@ export function QuestionAudio({
     }
 
     const choose = () => {
-      const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
-      if (voices.length === 0) return;
-      // Prefer a natural en-US voice; fall back to any English voice.
-      const preferred =
-        voices.find((v) => /natural|neural|google us english|samantha|aria/i.test(v.name)) ??
-        voices.find((v) => v.lang === "en-US" && v.localService) ??
-        voices.find((v) => v.lang === "en-US") ??
-        voices[0];
-      setVoice(preferred ?? null);
+      // An American voice, or null to let the browser pick its en-US default.
+      setVoice(pickAmericanVoice(window.speechSynthesis.getVoices()));
     };
 
     choose();
@@ -122,7 +117,7 @@ export function QuestionAudio({
     parts.forEach((part, i) => {
       const u = new SpeechSynthesisUtterance(part);
       if (voice) u.voice = voice;
-      u.lang = voice?.lang ?? "en-US";
+      u.lang = "en-US";
       u.rate = 0.95;
       u.pitch = 1;
       if (i === parts.length - 1) {
