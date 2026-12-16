@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { SurveyForm } from "./SurveyForm";
+import { DeviceCheck, loadQuestionVolume } from "./DeviceCheck";
 import { QuestionAudio, MAX_PLAYS } from "./QuestionAudio";
 import { Timer, formatClock } from "./Timer";
 import { useRecorder } from "./useRecorder";
@@ -22,7 +23,7 @@ import type {
   TranscriptSource,
 } from "@/lib/types";
 
-type Stage = "survey" | "briefing" | "exam" | "submitting";
+type Stage = "check" | "survey" | "briefing" | "exam" | "submitting";
 
 /** Which survey questions the last sitting asked, so the next one differs. */
 const LAST_SURVEY_KEY = "opic-mock:last-survey-questions";
@@ -119,7 +120,10 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
     lang: korean ? "ko-KR" : "en-US",
   });
 
-  const [stage, setStage] = useState<Stage>("survey");
+  const [stage, setStage] = useState<Stage>("check");
+  // Question volume, chosen on the device-check page and remembered.
+  const [volume, setVolume] = useState(1);
+  useEffect(() => setVolume(loadQuestionVolume()), []);
   const [survey, setSurvey] = useState<Survey>(EMPTY_SURVEY);
   // A new survey form for every sitting. Built after mount: it is random, so
   // building it during server rendering would not match the browser.
@@ -518,6 +522,22 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
   }, [idx, advance]);
 
   // =========================================================================
+  if (stage === "check") {
+    return (
+      <Shell>
+        <ModeBanner korean={korean} />
+        <DeviceCheck
+          volume={volume}
+          onVolumeChange={setVolume}
+          whisperAvailable={whisperAvailable}
+          mobile={device.mobile}
+          ios={device.ios}
+          onContinue={() => setStage("survey")}
+        />
+      </Shell>
+    );
+  }
+
   if (stage === "survey") {
     return (
       <Shell>
@@ -651,6 +671,7 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
             onPlay={handlePlay}
             disabled={recording}
             onSpeakingChange={setPromptSpeaking}
+            volume={volume}
           />
         )}
 

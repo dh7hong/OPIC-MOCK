@@ -15,6 +15,8 @@ interface Props {
   disabled?: boolean;
   /** Told whenever the prompt starts or stops being read aloud. */
   onSpeakingChange?: (speaking: boolean) => void;
+  /** 0–1, set on the device-check page. Default full volume. */
+  volume?: number;
 }
 
 /**
@@ -31,6 +33,7 @@ export function QuestionAudio({
   onPlay,
   disabled,
   onSpeakingChange,
+  volume = 1,
 }: Props) {
   const [speaking, setSpeaking] = useState(false);
 
@@ -120,6 +123,7 @@ export function QuestionAudio({
       u.lang = "en-US";
       u.rate = 0.95;
       u.pitch = 1;
+      u.volume = volume;
       if (i === parts.length - 1) {
         u.onend = finish;
         u.onerror = finish;
@@ -135,7 +139,7 @@ export function QuestionAudio({
       if (Date.now() - startedAt < 1500) return;
       if (!synth.speaking && !synth.pending) finish();
     }, 500);
-  }, [supported, disabled, speaking, playCount, onPlay, chunk, text, voice]);
+  }, [supported, disabled, speaking, playCount, onPlay, chunk, text, voice, volume]);
 
   useEffect(
     () => () => {
