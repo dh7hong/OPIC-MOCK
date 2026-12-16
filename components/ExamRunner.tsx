@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { SurveyForm } from "./SurveyForm";
 import { DeviceCheck, loadQuestionVolume } from "./DeviceCheck";
+import { preloadQuestionAudio } from "@/lib/question-speech";
 import { QuestionAudio, MAX_PLAYS } from "./QuestionAudio";
 import { Timer, formatClock } from "./Timer";
 import { useRecorder } from "./useRecorder";
@@ -150,6 +151,11 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
   const [promptSpeaking, setPromptSpeaking] = useState(false);
 
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
+  // Fetch every question's audio as soon as the set is ready, so no Play
+  // press waits on the speech service.
+  useEffect(() => {
+    questions.forEach((q) => preloadQuestionAudio(q.text));
+  }, [questions]);
   const [answers, setAnswers] = useState<AnswerState[]>([]);
   const [idx, setIdx] = useState(0);
   const [deadline, setDeadline] = useState(0);

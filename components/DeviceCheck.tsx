@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useRecorder } from "./useRecorder";
-import { pickAmericanVoice } from "@/lib/voice";
+import { playQuestion, preloadQuestionAudio, type Playback } from "@/lib/question-speech";
 
 /**
  * The first step of a sitting: set the question volume on a sample question
@@ -115,38 +115,27 @@ function SpeakerCheck({
 }) {
   const [speaking, setSpeaking] = useState(false);
   const [supported, setSupported] = useState(true);
+  const playbackRef = useRef<Playback | null>(null);
 
   useEffect(() => {
-    if (!("speechSynthesis" in window)) setSupported(false);
-    // Loads the voice list early so the first play uses the American voice.
-    else window.speechSynthesis.getVoices();
-    return () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    };
+    const webAudio = "AudioContext" in window || "webkitAudioContext" in window;
+    if (!webAudio && !("speechSynthesis" in window)) setSupported(false);
+    preloadQuestionAudio(SAMPLE_QUESTION);
+    return () => playbackRef.current?.stop();
   }, []);
 
-  const play = useCallback(
-    (vol: number) => {
-      if (!("speechSynthesis" in window)) return;
-      const synth = window.speechSynthesis;
-      if (synth.speaking || synth.pending) synth.cancel();
-      if (synth.paused) synth.resume();
-      const u = new SpeechSynthesisUtterance(SAMPLE_QUESTION);
-      const voice = pickAmericanVoice(synth.getVoices());
-      if (voice) u.voice = voice;
-      u.lang = "en-US";
-      u.rate = 0.95;
-      u.volume = vol;
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
-      setSpeaking(true);
-      synth.speak(u);
-    },
-    [],
-  );
+  const play = useCallback((vol: number) => {
+    playbackRef.current?.stop();
+    setSpeaking(true);
+    const mine = playQuestion(SAMPLE_QUESTION, vol, () => {
+      if (playbackRef.current === mine) setSpeaking(false);
+    });
+    playbackRef.current = mine;
+  }, []);
 
   const stop = () => {
-    window.speechSynthesis.cancel();
+    playbackRef.current?.stop();
+    playbackRef.current = null;
     setSpeaking(false);
   };
 
@@ -230,8 +219,8 @@ function SpeakerCheck({
 
       {ios && (
         <p style={{ margin: "0.875rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
-          On iPhone and iPad the slider has no effect: use the side volume buttons, and turn the
-          silent switch off. · <span lang="ko">아이폰과 아이패드에서는 측면 음량 버튼으로 조절하세요.</span>
+          On iPhone and iPad, also turn the side volume buttons up and the silent switch off. ·{" "}
+          <span lang="ko">아이폰과 아이패드에서는 측면 음량 버튼도 올리고 무음 모드를 꺼 주세요.</span>
         </p>
       )}
     </section>

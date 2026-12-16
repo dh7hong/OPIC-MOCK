@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { pickAmericanVoice } from "@/lib/voice";
+import { playQuestion, preloadQuestionAudio, type Playback } from "@/lib/question-speech";
 
 export const MAX_PLAYS = 2;
 
@@ -20,11 +20,9 @@ interface Props {
 }
 
 /**
- * Reads the prompt aloud with the browser's speech synthesizer, capped at two
- * plays per question exactly as the real exam allows.
- *
- * Chrome truncates long single utterances, so the prompt is split into
- * sentence-sized chunks and queued.
+ * Reads the prompt aloud, capped at two plays per question exactly as the
+ * real exam allows. Playback (an amplified American voice, with the browser's
+ * voice as fallback) lives in lib/question-speech.
  */
 export function QuestionAudio({
   questionId,
@@ -36,63 +34,33 @@ export function QuestionAudio({
   volume = 1,
 }: Props) {
   const [speaking, setSpeaking] = useState(false);
+  const [supported, setSupported] = useState(true);
+  const playbackRef = useRef<Playback | null>(null);
+  const activeIdRef = useRef(questionId);
 
   useEffect(() => {
     onSpeakingChange?.(speaking);
   }, [speaking, onSpeakingChange]);
-  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
-  const [supported, setSupported] = useState(true);
-  const activeIdRef = useRef(questionId);
-  const watchdogRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!("speechSynthesis" in window)) {
-      setSupported(false);
-      return;
-    }
-
-    const choose = () => {
-      // An American voice, or null to let the browser pick its en-US default.
-      setVoice(pickAmericanVoice(window.speechSynthesis.getVoices()));
-    };
-
-    choose();
-    window.speechSynthesis.addEventListener("voiceschanged", choose);
-    return () => window.speechSynthesis.removeEventListener("voiceschanged", choose);
+    const webAudio = "AudioContext" in window || "webkitAudioContext" in window;
+    if (!webAudio && !("speechSynthesis" in window)) setSupported(false);
   }, []);
 
-  // Cancel any in-flight speech when the question changes or on unmount.
+  // Fetch the audio as soon as the question appears, so Play starts at once.
+  useEffect(() => {
+    preloadQuestionAudio(text);
+  }, [text]);
+
+  // Stop any playback when the question changes or on unmount.
   useEffect(() => {
     activeIdRef.current = questionId;
     setSpeaking(false);
-    if (watchdogRef.current) clearInterval(watchdogRef.current);
-    watchdogRef.current = null;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      playbackRef.current?.stop();
+      playbackRef.current = null;
     };
   }, [questionId]);
-
-  const chunk = useCallback((input: string): string[] => {
-    const sentences = input.match(/[^.!?]+[.!?]*/g) ?? [input];
-    const out: string[] = [];
-    let buf = "";
-    for (const s of sentences) {
-      if ((buf + s).length > 170 && buf.length > 0) {
-        out.push(buf.trim());
-        buf = s;
-      } else {
-        buf += s;
-      }
-    }
-    if (buf.trim()) out.push(buf.trim());
-    return out;
-  }, []);
 
   const play = useCallback(() => {
     if (!supported || disabled || speaking || playCount >= MAX_PLAYS) return;
@@ -100,60 +68,16 @@ export function QuestionAudio({
     // Count the play on press, so stopping early does not buy an extra listen.
     onPlay();
 
-    const synth = window.speechSynthesis;
-    // Mobile Chrome drops the next utterance when cancel() runs on an idle
-    // queue, so only clear it if something is actually queued.
-    if (synth.speaking || synth.pending) synth.cancel();
-    // iOS can leave the synthesizer paused after the page was backgrounded.
-    if (synth.paused) synth.resume();
-
     const idAtStart = activeIdRef.current;
-    const parts = chunk(text);
     setSpeaking(true);
-
-    const finish = () => {
-      if (watchdogRef.current) clearInterval(watchdogRef.current);
-      watchdogRef.current = null;
+    playbackRef.current = playQuestion(text, volume, () => {
       if (activeIdRef.current === idAtStart) setSpeaking(false);
-    };
-
-    parts.forEach((part, i) => {
-      const u = new SpeechSynthesisUtterance(part);
-      if (voice) u.voice = voice;
-      u.lang = "en-US";
-      u.rate = 0.95;
-      u.pitch = 1;
-      u.volume = volume;
-      if (i === parts.length - 1) {
-        u.onend = finish;
-        u.onerror = finish;
-      }
-      synth.speak(u);
     });
-
-    // Android and iOS sometimes never fire onend, which would leave the
-    // button stuck on "Stop playback". Watch the queue directly as a backstop.
-    if (watchdogRef.current) clearInterval(watchdogRef.current);
-    const startedAt = Date.now();
-    watchdogRef.current = setInterval(() => {
-      if (Date.now() - startedAt < 1500) return;
-      if (!synth.speaking && !synth.pending) finish();
-    }, 500);
-  }, [supported, disabled, speaking, playCount, onPlay, chunk, text, voice, volume]);
-
-  useEffect(
-    () => () => {
-      if (watchdogRef.current) clearInterval(watchdogRef.current);
-    },
-    [],
-  );
+  }, [supported, disabled, speaking, playCount, onPlay, text, volume]);
 
   const stop = useCallback(() => {
-    if (watchdogRef.current) clearInterval(watchdogRef.current);
-    watchdogRef.current = null;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    playbackRef.current?.stop();
+    playbackRef.current = null;
     setSpeaking(false);
   }, []);
 
