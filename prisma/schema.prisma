@@ -128,6 +128,9 @@ model Answer {
   questionId   String
   questionType String
   questionText String
+  /// Korean translation of the question, shown on the score report so the
+  /// examinee can check what was asked. Filled after the sitting.
+  questionTextKo String?
   topic        String?
 
   /// What is graded: the spoken transcript, or for a Korean-answer sitting

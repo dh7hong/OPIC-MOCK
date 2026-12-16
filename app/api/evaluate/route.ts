@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { TranslationError, translateAnswers } from "@/lib/translate";
+import { TranslationError, ensureKoreanQuestions, translateAnswers } from "@/lib/translate";
 import { aggregateMetrics, computeMetrics } from "@/lib/metrics";
 import { gradeExam, GRADER_MODEL, GraderNotConfiguredError } from "@/lib/grader";
 import { EXAM_TIME_LIMIT_SEC } from "@/lib/questions";
@@ -139,8 +139,16 @@ export async function POST(request: Request) {
     );
   }
 
+  // Korean versions of the questions for the score report, made while the
+  // grader runs. It never throws; the results page retries anything missing.
+  const questionsKo = ensureKoreanQuestions(
+    sessionId,
+    withMetrics.map((a) => ({ index: a.index, questionText: a.questionText, questionTextKo: null })),
+  );
+
   // ---- grade --------------------------------------------------------------
   if (translationError) {
+    await questionsKo;
     await prisma.examSession
       .update({
         where: { id: sessionId },
@@ -216,6 +224,7 @@ export async function POST(request: Request) {
         ),
     ]);
 
+    await questionsKo;
     const payload: EvaluateResponse = {
       sessionId,
       evaluation,
@@ -242,6 +251,7 @@ export async function POST(request: Request) {
       })
       .catch(() => undefined);
 
+    await questionsKo;
     const payload: EvaluateResponse = {
       sessionId,
       evaluation: null,

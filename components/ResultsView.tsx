@@ -22,6 +22,8 @@ export interface ResultsAnswer {
   index: number;
   questionType: string;
   questionText: string;
+  /** Korean translation of the question, when available. */
+  questionTextKo?: string | null;
   topic: string | null;
   transcript: string;
   /** Korean-answer sittings: what was said, before translation. */
@@ -823,9 +825,35 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
         }}
       >
         <SectionLabel>질문</SectionLabel>
-        <p style={{ margin: "0 0 1.25rem", fontSize: "0.9375rem", lineHeight: 1.65 }}>
+        <p
+          lang="en"
+          style={{
+            margin: a.questionTextKo ? "0 0 0.5rem" : "0 0 1.25rem",
+            fontSize: "0.9375rem",
+            lineHeight: 1.65,
+          }}
+        >
           {a.questionText}
         </p>
+        {a.questionTextKo && (
+          <p
+            lang="ko"
+            style={{
+              margin: "0 0 1.25rem",
+              padding: "0.625rem 0.875rem",
+              background: "var(--surface-2)",
+              borderRadius: 8,
+              fontSize: "0.875rem",
+              lineHeight: 1.65,
+              color: "var(--text-secondary)",
+            }}
+          >
+            <span style={{ fontWeight: 650, color: "var(--text-primary)", marginRight: "0.4rem" }}>
+              한국어 해석
+            </span>
+            {a.questionTextKo}
+          </p>
+        )}
 
         {a.originalTranscript != null && (
           <>

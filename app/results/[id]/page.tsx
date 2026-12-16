@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { canView, requireUser } from "@/lib/auth";
 import { ResultsView, type ResultsSession } from "@/components/ResultsView";
+import { ensureKoreanQuestions } from "@/lib/translate";
 import type { SessionMetrics } from "@/lib/metrics";
 import type { Correction } from "@/lib/types";
 
@@ -64,6 +65,10 @@ export default async function ResultsPage({
   // Someone else's attempt looks exactly like a missing one.
   if (!row || !canView(user, row.userId)) notFound();
 
+  // Sittings saved before questions were translated get their Korean
+  // questions on first view; later views read them from the database.
+  const questionsKo = await ensureKoreanQuestions(row.id, row.answers);
+
   const session: ResultsSession = {
     id: row.id,
     createdAt: row.createdAt.toISOString(),
@@ -98,6 +103,7 @@ export default async function ResultsPage({
       index: a.index,
       questionType: a.questionType,
       questionText: a.questionText,
+      questionTextKo: a.questionTextKo ?? questionsKo.get(a.index) ?? null,
       topic: a.topic,
       transcript: a.transcript,
       originalTranscript: row.answerLanguage === "ko" ? (a.originalTranscript ?? "") : null,

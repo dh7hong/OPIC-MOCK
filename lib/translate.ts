@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 
+import { prisma } from "./prisma";
+
 /**
  * Translates the Korean answers of a Korean-answer sitting into English so
  * the standard grader can rate them.
@@ -104,4 +106,118 @@ export async function translateAnswers(
     );
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// Questions → Korean, for the score report.
+
+const QUESTION_SYSTEM_PROMPT = `You translate OPIc exam questions from English into natural Korean for a Korean test-taker reviewing their score report. The goal is that they understand exactly what the question asked.
+
+Rules:
+- Translate each question completely and faithfully, keeping every part of a multi-part question (e.g. "describe it, then tell me about a time...").
+- Use natural, polite spoken Korean (해요체), the way a Korean OPIc prep teacher would explain the question.
+- Keep proper nouns as they are; translate everything else.
+- Do not answer the question, add hints, or add commentary.`;
+
+const QUESTION_SCHEMA = {
+  type: "object",
+  properties: {
+    translations: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          index: { type: "integer" },
+          korean: { type: "string" },
+        },
+        required: ["index", "korean"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["translations"],
+  additionalProperties: false,
+} as const;
+
+/**
+ * Translates exam questions into Korean. Returns whatever it could translate;
+ * a missing entry just means the report shows the English question alone.
+ */
+export async function translateQuestionsToKorean(
+  questions: { index: number; questionText: string }[],
+): Promise<Map<number, string>> {
+  const out = new Map<number, string>();
+  const todo = questions.filter((q) => q.questionText.trim().length > 0);
+  if (todo.length === 0) return out;
+
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw new TranslationError("ANTHROPIC_API_KEY is not configured, so the questions could not be translated.");
+
+  const client = new Anthropic({ apiKey });
+  const body = todo.map((q) => `### Question index ${q.index}\n${q.questionText.trim()}`).join("\n\n");
+
+  const stream = client.beta.messages.stream({
+    model: TRANSLATION_MODEL,
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: QUESTION_SYSTEM_PROMPT,
+    output_config: { effort: "low", format: { type: "json_schema", schema: QUESTION_SCHEMA } },
+    messages: [
+      {
+        role: "user",
+        content: `Translate each question into Korean. Return one entry per question index below.\n\n${body}`,
+      },
+    ],
+  });
+  const message = await stream.finalMessage();
+
+  if (message.stop_reason === "refusal") throw new TranslationError("The translator declined to translate the questions.");
+  if (message.stop_reason === "max_tokens") throw new TranslationError("The question translation was cut off before it finished.");
+
+  const text = message.content
+    .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("");
+  let parsed: { translations?: { index?: number; korean?: string }[] };
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new TranslationError("The translator returned output that could not be read.");
+  }
+
+  const wanted = new Set(todo.map((q) => q.index));
+  for (const t of parsed.translations ?? []) {
+    if (typeof t.index === "number" && wanted.has(t.index) && typeof t.korean === "string" && t.korean.trim()) {
+      out.set(t.index, t.korean.trim());
+    }
+  }
+  return out;
+}
+
+/**
+ * Fills in the Korean question text for any answer of a sitting that lacks
+ * it, and saves it. Never throws: on failure the report shows English only.
+ */
+export async function ensureKoreanQuestions(
+  sessionId: string,
+  answers: { index: number; questionText: string; questionTextKo: string | null }[],
+): Promise<Map<number, string>> {
+  const missing = answers.filter((a) => !a.questionTextKo);
+  if (missing.length === 0) return new Map();
+  try {
+    const translated = await translateQuestionsToKorean(missing);
+    await prisma.$transaction(
+      [...translated].map(([index, korean]) =>
+        prisma.answer.update({
+          where: { sessionId_index: { sessionId, index } },
+          data: { questionTextKo: korean },
+        }),
+      ),
+    );
+    return translated;
+  } catch (e) {
+    console.error("[translate] could not translate the questions", e);
+    return new Map();
+  }
 }
