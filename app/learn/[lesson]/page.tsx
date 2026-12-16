@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { LessonGate } from "@/components/learn/LessonGate";
 import { LessonRunner } from "@/components/learn/LessonRunner";
 import { requireUser } from "@/lib/auth";
 import { COURSE, getLesson, isAdvanced, publicItems } from "@/lib/learn/content";
@@ -52,6 +53,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         {lesson.objectiveKo && <span style={{ display: "block" }}>목표: {lesson.objectiveKo}</span>}
       </p>
 
+      <LessonGate>
       <LessonRunner
         lesson={{
           number: lesson.number,
@@ -66,6 +68,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         initialProgress={progress}
         next={nextLesson && nextLesson.available ? { number: nextLesson.number, title: nextLesson.title } : null}
       />
+      </LessonGate>
     </main>
   );
 }

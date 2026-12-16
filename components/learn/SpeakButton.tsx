@@ -1,39 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { pickAmericanVoice } from "@/lib/voice";
+import { loadQuestionVolume, playQuestion, type Playback } from "@/lib/question-speech";
 
 /**
- * Reads English aloud with the browser's speech synthesizer. Unlike the
- * exam's QuestionAudio there is no play limit: beginners replay as often as
- * they need, and can slow it down.
+ * Reads English aloud in the same amplified American voice as the exam, at
+ * the volume chosen on the speaker check. Unlike the exam's QuestionAudio
+ * there is no play limit: beginners replay as often as they need, and can
+ * slow it down.
  */
 
-let cachedVoice: SpeechSynthesisVoice | null | undefined;
-
-function englishVoice(): SpeechSynthesisVoice | null {
-  if (cachedVoice !== undefined) return cachedVoice;
-  const voices = window.speechSynthesis.getVoices();
-  if (voices.length === 0) return null; // not loaded yet; try again next time
-  cachedVoice = pickAmericanVoice(voices);
-  return cachedVoice;
-}
-
-export function speak(text: string, rate = 0.9, onEnd?: () => void): boolean {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-  const synth = window.speechSynthesis;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const voice = englishVoice();
-  if (voice) u.voice = voice;
-  u.lang = "en-US";
-  u.rate = rate;
-  u.onend = () => onEnd?.();
-  u.onerror = () => onEnd?.();
-  synth.speak(u);
-  return true;
-}
+/** Only one sentence plays at a time across the whole lesson. */
+let current: Playback | null = null;
 
 export function SpeakButton({
   text,
@@ -49,17 +28,17 @@ export function SpeakButton({
 }) {
   const [playing, setPlaying] = useState(false);
   const [supported, setSupported] = useState(true);
+  const mineRef = useRef<Playback | null>(null);
 
   useEffect(() => {
-    if (!("speechSynthesis" in window)) {
-      setSupported(false);
-      return;
-    }
-    // Voices load asynchronously in Chrome.
-    const warm = () => englishVoice();
-    warm();
-    window.speechSynthesis.addEventListener?.("voiceschanged", warm);
-    return () => window.speechSynthesis.removeEventListener?.("voiceschanged", warm);
+    const webAudio = "AudioContext" in window || "webkitAudioContext" in window;
+    if (!webAudio && !("speechSynthesis" in window)) setSupported(false);
+    return () => {
+      if (mineRef.current) {
+        mineRef.current.stop();
+        if (current === mineRef.current) current = null;
+      }
+    };
   }, []);
 
   if (!supported) return null;
@@ -68,10 +47,25 @@ export function SpeakButton({
     <button
       type="button"
       className={`btn btn-ghost learn-speak${compact ? " learn-speak-compact" : ""}`}
-      aria-label={`${label}: play audio`}
+      aria-label={`${label}: ${playing ? "stop audio" : "play audio"}`}
       onClick={() => {
+        if (playing && mineRef.current) {
+          mineRef.current.stop();
+          return;
+        }
+        current?.stop();
         setPlaying(true);
-        if (!speak(text, slow ? 0.65 : 0.9, () => setPlaying(false))) setPlaying(false);
+        const mine = playQuestion(
+          text,
+          loadQuestionVolume(),
+          () => {
+            if (mineRef.current === mine) setPlaying(false);
+            if (current === mine) current = null;
+          },
+          { slow, rate: slow ? 0.65 : 0.9 },
+        );
+        mineRef.current = mine;
+        current = mine;
       }}
     >
       <span aria-hidden="true">{playing ? "◼" : "▶"}</span>

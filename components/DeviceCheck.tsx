@@ -3,12 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useRecorder } from "./useRecorder";
-import { playQuestion, preloadQuestionAudio, type Playback } from "@/lib/question-speech";
+import {
+  loadQuestionVolume,
+  playQuestion,
+  preloadQuestionAudio,
+  saveQuestionVolume,
+  type Playback,
+} from "@/lib/question-speech";
 
 /**
  * The first step of a sitting: set the question volume on a sample question
  * and check that the microphone picks up speech, in English and in Korean.
- * Nothing here is part of the exam or graded.
+ * Nothing here is part of the exam or lesson, or graded.
  */
 
 const SAMPLE_QUESTION =
@@ -18,25 +24,34 @@ const SAMPLE_QUESTION =
 const TEST_SECONDS = 8;
 const TRANSCRIBE_TIMEOUT_MS = 30_000;
 
-export const VOLUME_KEY = "opic-mock:question-volume";
+/** Re-exported for the exam runner. */
+export { loadQuestionVolume };
 
-/** The saved question volume (0–1); full volume until one is chosen. */
-export function loadQuestionVolume(): number {
-  try {
-    const v = Number(localStorage.getItem(VOLUME_KEY));
-    return localStorage.getItem(VOLUME_KEY) !== null && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
-  } catch {
-    return 1;
-  }
-}
+/** Wording that differs between the exam and the course. */
+const CONTEXT_TEXT = {
+  exam: {
+    notPart: "Nothing on this page is part of the exam or graded.",
+    notPartKo: "이 페이지는 시험에 포함되지 않으며 채점되지 않아요.",
+    usedFor: "this volume is used for every question in the exam.",
+    usedForKo: "여기서 정한 음량이 시험 질문에 그대로 적용돼요.",
+    sample: "Sample question — not part of the exam",
+    sampleKo: "예시 질문 (시험 문항 아님)",
+    cont: "Continue to the survey",
+    contKo: "설문으로 이동",
+  },
+  course: {
+    notPart: "Nothing on this page is part of the lesson or saved to your progress.",
+    notPartKo: "이 페이지는 수업에 포함되지 않으며 진도에 기록되지 않아요.",
+    usedFor: "this volume is used for all lesson audio.",
+    usedForKo: "여기서 정한 음량이 수업 음성에 그대로 적용돼요.",
+    sample: "Sample question — not part of the lesson",
+    sampleKo: "예시 질문 (수업 내용 아님)",
+    cont: "Continue to the lesson",
+    contKo: "수업으로 이동",
+  },
+} as const;
 
-function saveQuestionVolume(v: number) {
-  try {
-    localStorage.setItem(VOLUME_KEY, String(v));
-  } catch {
-    // Private browsing: the volume still applies for this sitting.
-  }
-}
+type CheckContext = keyof typeof CONTEXT_TEXT;
 
 interface Props {
   volume: number;
@@ -45,9 +60,12 @@ interface Props {
   mobile: boolean;
   ios: boolean;
   onContinue: () => void;
+  /** Where the check leads; changes the wording. Default "exam". */
+  context?: CheckContext;
 }
 
-export function DeviceCheck({ volume, onVolumeChange, whisperAvailable, mobile, ios, onContinue }: Props) {
+export function DeviceCheck({ volume, onVolumeChange, whisperAvailable, mobile, ios, onContinue, context = "exam" }: Props) {
+  const t = CONTEXT_TEXT[context];
   return (
     <div>
       <h1 style={{ fontSize: "1.5rem", fontWeight: 600, margin: "0 0 0.35rem" }}>
@@ -57,12 +75,11 @@ export function DeviceCheck({ volume, onVolumeChange, whisperAvailable, mobile, 
         스피커와 마이크 확인
       </p>
       <p style={{ margin: "0 0 1.5rem", color: "var(--text-secondary)", maxWidth: "62ch" }}>
-        Set the question volume and make sure your microphone works before the exam. Nothing on
-        this page is part of the exam or graded. ·{" "}
-        <span lang="ko">이 페이지는 시험에 포함되지 않으며 채점되지 않아요.</span>
+        Set the speaker volume and make sure your microphone works before you begin. {t.notPart} ·{" "}
+        <span lang="ko">{t.notPartKo}</span>
       </p>
 
-      <SpeakerCheck volume={volume} onVolumeChange={onVolumeChange} ios={ios} />
+      <SpeakerCheck volume={volume} onVolumeChange={onVolumeChange} ios={ios} context={context} />
 
       <section className="card" style={{ padding: "1.25rem 1.5rem", marginTop: "1rem" }}>
         <h2 style={{ fontSize: "1rem", fontWeight: 650, margin: "0 0 0.25rem" }}>
@@ -95,7 +112,7 @@ export function DeviceCheck({ volume, onVolumeChange, whisperAvailable, mobile, 
 
       <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", marginTop: "1.5rem", flexWrap: "wrap" }}>
         <button type="button" className="btn btn-primary" onClick={onContinue}>
-          Continue to the survey · <span lang="ko">설문으로 이동</span>
+          {t.cont} · <span lang="ko">{t.contKo}</span>
         </button>
       </div>
     </div>
@@ -108,11 +125,14 @@ function SpeakerCheck({
   volume,
   onVolumeChange,
   ios,
+  context,
 }: {
   volume: number;
   onVolumeChange: (v: number) => void;
   ios: boolean;
+  context: CheckContext;
 }) {
+  const t = CONTEXT_TEXT[context];
   const [speaking, setSpeaking] = useState(false);
   const [supported, setSupported] = useState(true);
   const playbackRef = useRef<Playback | null>(null);
@@ -147,12 +167,12 @@ function SpeakerCheck({
   return (
     <section className="card" style={{ padding: "1.25rem 1.5rem" }}>
       <h2 style={{ fontSize: "1rem", fontWeight: 650, margin: "0 0 0.25rem" }}>
-        1 · Question volume <span style={{ fontWeight: 500, color: "var(--text-secondary)" }} lang="ko">· 질문 음량</span>
+        1 · Speaker volume <span style={{ fontWeight: 500, color: "var(--text-secondary)" }} lang="ko">· 스피커 음량</span>
       </h2>
       <p style={{ margin: "0 0 1rem", fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
         Play the sample question and adjust the volume until it is clear. You can play it as many
-        times as you like; this volume is used for every question in the exam. ·{" "}
-        <span lang="ko">예시 질문을 들으며 음량을 맞추세요. 여기서 정한 음량이 시험 질문에 그대로 적용돼요.</span>
+        times as you like; {t.usedFor} ·{" "}
+        <span lang="ko">예시 질문을 들으며 음량을 맞추세요. {t.usedForKo}</span>
       </p>
 
       <div
@@ -176,7 +196,7 @@ function SpeakerCheck({
             marginBottom: "0.2rem",
           }}
         >
-          Sample question — not part of the exam · <span lang="ko">예시 질문 (시험 문항 아님)</span>
+          {t.sample} · <span lang="ko">{t.sampleKo}</span>
         </span>
         {SAMPLE_QUESTION}
       </div>

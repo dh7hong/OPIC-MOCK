@@ -12,7 +12,7 @@ const SPEECH_VOICE = process.env.OPIC_SPEECH_VOICE ?? "marin";
 const MAX_CHARS = 1200;
 
 /**
- * Reads an exam question aloud as an MP3, in an American voice.
+ * Reads an exam question or lesson sentence aloud as an MP3, in an American voice.
  *
  * The browser's own speech synthesizer cannot be made louder than its
  * maximum, so the exam plays this audio instead and can amplify it. Any
@@ -28,9 +28,11 @@ export async function POST(request: Request) {
   if (!apiKey) return NextResponse.json({ error: "OPENAI_API_KEY is not configured." }, { status: 503 });
 
   let text = "";
+  let slow = false;
   try {
-    const body = (await request.json()) as { text?: unknown };
+    const body = (await request.json()) as { text?: unknown; slow?: unknown };
     text = typeof body.text === "string" ? body.text.trim() : "";
+    slow = body.slow === true;
   } catch {
     return NextResponse.json({ error: "Request body was not valid JSON." }, { status: 400 });
   }
@@ -44,8 +46,9 @@ export async function POST(request: Request) {
       model: SPEECH_MODEL,
       voice: SPEECH_VOICE,
       input: text,
-      instructions:
-        "You are the interviewer in an English speaking test. Speak in a clear, neutral General American accent, warm and professional, at a steady, moderate pace, with natural pauses between sentences.",
+      instructions: slow
+        ? "You are reading to a beginner learner of English. Speak in a clear, neutral General American accent, slowly and distinctly, pausing briefly between phrases, without sounding unnatural."
+        : "You are the interviewer in an English speaking test. Speak in a clear, neutral General American accent, warm and professional, at a steady, moderate pace, with natural pauses between sentences.",
       response_format: "mp3",
     });
     const audio = await speech.arrayBuffer();

@@ -16,31 +16,53 @@ import { pickAmericanVoice } from "./voice";
 /** Gain at 100% on the volume slider. */
 export const MAX_GAIN = 2;
 
+export const VOLUME_KEY = "opic-mock:question-volume";
+
+/** The saved speaker volume (0–1), chosen on the device check; full until set. */
+export function loadQuestionVolume(): number {
+  try {
+    const raw = localStorage.getItem(VOLUME_KEY);
+    const v = Number(raw);
+    return raw !== null && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function saveQuestionVolume(v: number): void {
+  try {
+    localStorage.setItem(VOLUME_KEY, String(v));
+  } catch {
+    // Private browsing: the volume still applies until the page is left.
+  }
+}
+
 const audioCache = new Map<string, Promise<ArrayBuffer>>();
 
-function fetchAudio(text: string): Promise<ArrayBuffer> {
-  const cached = audioCache.get(text);
+function fetchAudio(text: string, slow = false): Promise<ArrayBuffer> {
+  const key = `${slow ? "slow" : "normal"}:${text}`;
+  const cached = audioCache.get(key);
   if (cached) return cached;
   const p = (async () => {
     const res = await fetch("/api/speak", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, slow }),
     });
     if (!res.ok) throw new Error(`speech ${res.status}`);
     return res.arrayBuffer();
   })();
   // A failure must not stick: the next attempt fetches again.
   p.catch(() => {
-    if (audioCache.get(text) === p) audioCache.delete(text);
+    if (audioCache.get(key) === p) audioCache.delete(key);
   });
-  audioCache.set(text, p);
+  audioCache.set(key, p);
   return p;
 }
 
 /** Starts fetching a question's audio so the first play does not wait. */
-export function preloadQuestionAudio(text: string): void {
-  if (text.trim()) fetchAudio(text).catch(() => undefined);
+export function preloadQuestionAudio(text: string, slow = false): void {
+  if (text.trim()) fetchAudio(text, slow).catch(() => undefined);
 }
 
 let ctx: AudioContext | null = null;
@@ -66,7 +88,8 @@ export function playQuestion(
   text: string,
   volume: number,
   onEnd: () => void,
-  opts: { rate?: number } = {},
+  /** slow: read at a beginner's pace. rate: the browser voice's rate, if it is used. */
+  opts: { slow?: boolean; rate?: number } = {},
 ): Playback {
   let ended = false;
   let stopped = false;
@@ -94,7 +117,7 @@ export function playQuestion(
   (async () => {
     try {
       if (!ac) throw new Error("no Web Audio");
-      const data = await fetchAudio(text);
+      const data = await fetchAudio(text, opts.slow);
       if (stopped) return;
       // decodeAudioData detaches the buffer it is given, so decode a copy
       // and keep the cached original for the second play.

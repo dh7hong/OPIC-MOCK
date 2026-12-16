@@ -29,6 +29,14 @@ export default async function LearnHome() {
     }
   }
 
+  // Whole-course figures for the summary at the top.
+  const available = [...percent.keys()];
+  const completed = available.filter((n) => (percent.get(n) ?? 0) >= 100).length;
+  const started = available.filter((n) => (percent.get(n) ?? 0) > 0).length;
+  const overall = available.length
+    ? Math.round(available.reduce((sum, n) => sum + (percent.get(n) ?? 0), 0) / available.length)
+    : 0;
+
   const next =
     COURSE.flatMap((w) => w.lessons).find((l) => l.available && (percent.get(l.number) ?? 0) < 100) ??
     COURSE.flatMap((w) => w.lessons).find((l) => l.available);
@@ -49,6 +57,30 @@ export default async function LearnHome() {
           매 수업은 패턴 학습, 순간 영작, 듣기와 회화, 오픽 답변, 오류 교정으로 이루어져
           있어요. 소리 내어 말하고, 틀리면 다시 말하면서 익혀 보세요.
         </p>
+        {started > 0 && (
+          <div className="card" style={{ padding: "1rem 1.25rem", margin: "0 0 1.5rem" }}>
+            <p style={{ margin: "0 0 0.5rem", fontWeight: 650 }}>
+              Your progress · <span lang="ko">나의 진도</span>
+            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <span
+                className="learn-bar"
+                style={{ flex: 1, maxWidth: 320 }}
+                role="img"
+                aria-label={`${overall}% of the available lessons' core exercises done`}
+              >
+                <span style={{ width: `${overall}%` }} />
+              </span>
+              <span className="mono" style={{ fontWeight: 650 }}>{overall}%</span>
+            </div>
+            <p style={{ margin: "0.5rem 0 0", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
+              {completed} of {available.length} lessons completed · {started} started ·{" "}
+              <span lang="ko">
+                {available.length}개 수업 중 {completed}개 완료, {started}개 시작
+              </span>
+            </p>
+          </div>
+        )}
         {next && (
           <Link href={`/learn/${next.number}`} className="btn btn-primary" style={{ padding: "0.7rem 1.4rem" }}>
             {(percent.get(next.number) ?? 0) > 0 ? "Continue" : "Start"} lesson {next.number}: {next.title}
