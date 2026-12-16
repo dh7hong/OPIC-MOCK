@@ -53,7 +53,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         {lesson.objectiveKo && <span style={{ display: "block" }}>목표: {lesson.objectiveKo}</span>}
       </p>
 
-      <LessonGate>
+      <LessonGate sessionId={user.sessionId}>
       <LessonRunner
         lesson={{
           number: lesson.number,

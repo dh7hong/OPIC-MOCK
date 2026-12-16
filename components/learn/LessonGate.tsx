@@ -4,39 +4,15 @@ import { useEffect, useState } from "react";
 
 import { DeviceCheck } from "@/components/DeviceCheck";
 import { getDevice, type DeviceInfo } from "@/lib/device";
+import { deviceCheckedThisLogin, markDeviceChecked } from "@/lib/learn/device-check";
 import { loadQuestionVolume } from "@/lib/question-speech";
 
 /**
- * Set by the course map's check just before it opens a lesson, and used up
- * by that lesson, so the student is not asked twice in a row.
+ * Shows the speaker and microphone check before a lesson only if it has not
+ * been done during this login. Once done, every lesson opens straight away
+ * and plays at the volume chosen then.
  */
-const JUST_CHECKED_KEY = "opic-mock:learn-just-checked";
-const JUST_CHECKED_MS = 2 * 60 * 1000;
-
-export function markLessonChecked(): void {
-  try {
-    sessionStorage.setItem(JUST_CHECKED_KEY, String(Date.now()));
-  } catch {
-    /* storage blocked: the lesson asks again */
-  }
-}
-
-function consumeJustChecked(): boolean {
-  try {
-    const at = Number(sessionStorage.getItem(JUST_CHECKED_KEY));
-    sessionStorage.removeItem(JUST_CHECKED_KEY);
-    return Number.isFinite(at) && at > 0 && Date.now() - at < JUST_CHECKED_MS;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Shows the speaker and microphone check every time a lesson is opened —
- * starting, continuing, or picking a lesson — unless the student has just
- * done it on the course map.
- */
-export function LessonGate({ children }: { children: React.ReactNode }) {
+export function LessonGate({ sessionId, children }: { sessionId: string; children: React.ReactNode }) {
   // null until read in the browser, so server and client render the same.
   const [checked, setChecked] = useState<boolean | null>(null);
   const [volume, setVolume] = useState(1);
@@ -44,17 +20,16 @@ export function LessonGate({ children }: { children: React.ReactNode }) {
   const [whisperAvailable, setWhisperAvailable] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const done = consumeJustChecked();
+    const done = deviceCheckedThisLogin(sessionId);
     setChecked(done);
+    if (done) return;
     setVolume(loadQuestionVolume());
     setDevice(getDevice());
-    if (!done) {
-      fetch("/api/transcribe")
-        .then((r) => (r.ok ? r.json() : { available: false }))
-        .then((d: { available?: boolean }) => setWhisperAvailable(Boolean(d.available)))
-        .catch(() => setWhisperAvailable(false));
-    }
-  }, []);
+    fetch("/api/transcribe")
+      .then((r) => (r.ok ? r.json() : { available: false }))
+      .then((d: { available?: boolean }) => setWhisperAvailable(Boolean(d.available)))
+      .catch(() => setWhisperAvailable(false));
+  }, [sessionId]);
 
   if (checked === null) return null;
   if (checked) return <>{children}</>;
@@ -70,6 +45,7 @@ export function LessonGate({ children }: { children: React.ReactNode }) {
         mobile={device.mobile}
         ios={device.ios}
         onContinue={() => {
+          markDeviceChecked(sessionId);
           setChecked(true);
           window.scrollTo({ top: 0 });
         }}

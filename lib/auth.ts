@@ -28,6 +28,11 @@ export type CurrentUser = {
   email: string;
   name: string | null;
   role: "user" | "admin";
+  /**
+   * The id of this sign-in (the AuthSession row, not the secret token), so
+   * the browser can remember things for the length of one login.
+   */
+  sessionId: string;
 };
 
 export function normalizeEmail(email: string): string {
@@ -153,6 +158,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     email: row.user.email,
     name: row.user.name,
     role: row.user.role === "admin" ? "admin" : "user",
+    sessionId: row.id,
   };
 });
 

@@ -87,6 +87,7 @@ export default async function LearnHome() {
       {next && (
         <section style={{ marginTop: "0.25rem", maxWidth: 820 }}>
           <CourseStart
+            sessionId={user.sessionId}
             href={`/learn/${next.number}`}
             label={
               (percent.get(next.number) ?? 0) > 0
