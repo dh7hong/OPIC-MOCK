@@ -34,7 +34,11 @@ Level-6 requirements, keep all of them:
 - the closing pair is an abstract/societal opinion question followed by a hypothetical, both on the given theme;
 - the self-introduction slot stays an invitation to introduce oneself, but vary its wording and what it invites them to include.
 
-Use the examinee's survey answers (home, area, how they get around, holidays, technology, where they use English, how long they have been in their role, whether they lead others) to make questions concrete and personal where it fits the slot, without changing the slot's topic.
+The examinee's survey changes every sitting, so it can include any mix of profile answers (home, neighbors, chores, how they get around, weekends, who they spend time with, music, films, meals, health, holidays, seasons, shopping, technology, English, goals, work and study). The question set must reflect THIS survey:
+- Every topic slot is built on something the examinee selected. Mention the specific choice (e.g. the sport, the place, the kind of trip) rather than the general topic.
+- Weave the profile answers into the slots where they fit naturally, so that across the 15 questions most of the profile answers come up at least once: e.g. who they go with, the season, the area they live in, their meals, their reason for learning English. Keep each slot's topic and question type.
+- Build the role play and the closing abstract/hypothetical pair around the examinee's life as the survey describes it where the theme allows.
+- Never contradict an answer: do not ask someone who lives alone about their family at home, someone who does not exercise about their training routine, or a student about their manager.
 
 Style: the voice of the OPIc virtual interviewer — natural spoken English, second person, 2–4 sentences, no numbering, no quotation marks around the whole question. Mention the survey choice where the template does ("You indicated in the survey that…") but word it differently.
 
@@ -115,7 +119,8 @@ async function askClaude(
     .map(([slot, texts]) => `- ${slot}: ${texts.map((t) => JSON.stringify(t)).join(" | ")}`)
     .join("\n");
 
-  const prompt = `Examinee's survey: ${describeSurvey(survey)}
+  const prompt = `## Examinee's survey for this sitting
+${describeSurvey(survey)}
 
 ## Slots to write (return exactly one question per slot id)
 ${slots.map(describeSlot).join("\n\n")}

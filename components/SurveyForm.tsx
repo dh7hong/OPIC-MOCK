@@ -3,28 +3,27 @@
 import { useState } from "react";
 
 import {
-  SURVEY_SECTIONS,
   type Survey,
+  type SurveyItem,
   type SurveyLanguage,
   surveyComplete,
-  DEFAULT_SURVEY,
-  localizedSection,
+  sampleSurvey,
 } from "@/lib/survey";
 
 interface Props {
+  /** This sitting's questions; a new set is drawn for every exam. */
+  form: SurveyItem[];
   value: Survey;
   onChange: (next: Survey) => void;
   onContinue: () => void;
 }
 
-/** Options that cannot be combined with any other choice in their question. */
-const EXCLUSIVE: Partial<Record<keyof Survey, string>> = { sports: "none", english: "rarely" };
 
 const TEXT = {
   en: {
     heading: "Background survey",
     intro: (n: number) =>
-      `The real OPIc builds your question set from this survey, and so does this mock. Answer all ${n} questions honestly — you will be asked to speak at length about whatever you select here.`,
+      `The real OPIc builds your question set from this survey, and so does this mock. Answer all ${n} questions honestly — you will be asked to speak at length about whatever you select here. The survey asks different questions each time you take the exam.`,
     min: (n: number) => `Select at least ${n}.`,
     continue: "Continue",
     sample: "Use a sample profile",
@@ -35,7 +34,7 @@ const TEXT = {
   ko: {
     heading: "배경 설문",
     intro: (n: number) =>
-      `실제 OPIc처럼 이 모의고사도 설문 답변을 바탕으로 질문을 만들어요. ${n}개 질문에 모두 솔직하게 답하세요. 여기서 고른 주제에 대해 길게 말하게 돼요. 설문은 한국어로 보여도 시험 질문은 영어로 나와요.`,
+      `실제 OPIc처럼 이 모의고사도 설문 답변을 바탕으로 질문을 만들어요. ${n}개 질문에 모두 솔직하게 답하세요. 여기서 고른 주제에 대해 길게 말하게 돼요. 설문 질문은 시험을 볼 때마다 달라져요. 설문은 한국어로 보여도 시험 질문은 영어로 나와요.`,
     min: (n: number) => `${n}개 이상 고르세요.`,
     continue: "계속",
     sample: "예시 프로필 사용하기",
@@ -45,11 +44,12 @@ const TEXT = {
   },
 } as const;
 
-export function SurveyForm({ value, onChange, onContinue }: Props) {
+export function SurveyForm({ form, value, onChange, onContinue }: Props) {
   const [lang, setLang] = useState<SurveyLanguage>("en");
   const t = TEXT[lang];
 
-  const toggle = (sectionKey: keyof Survey, option: string, multi: boolean) => {
+  const toggle = (item: SurveyItem, option: string) => {
+    const { key: sectionKey, multi } = item;
     const current = value[sectionKey] ?? [];
     let next: string[];
     if (multi) {
@@ -57,7 +57,7 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
         ? current.filter((v) => v !== option)
         : [...current, option];
       // e.g. "I do not exercise regularly" rules out every sport.
-      const exclusive = EXCLUSIVE[sectionKey];
+      const exclusive = item.exclusive;
       if (exclusive) {
         if (option === exclusive && next.includes(exclusive)) next = [exclusive];
         else if (option !== exclusive) next = next.filter((v) => v !== exclusive);
@@ -68,8 +68,8 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
     onChange({ ...value, [sectionKey]: next });
   };
 
-  const ready = surveyComplete(value);
-  const answered = SURVEY_SECTIONS.filter((sec) => (value[sec.key] ?? []).length >= sec.min).length;
+  const ready = surveyComplete(value, form);
+  const answered = form.filter((sec) => (value[sec.key] ?? []).length >= sec.min).length;
 
   return (
     <div>
@@ -95,13 +95,12 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
           </div>
         </div>
         <p style={{ margin: 0, color: "var(--text-secondary)", maxWidth: "62ch" }}>
-          {t.intro(SURVEY_SECTIONS.length)}
+          {t.intro(form.length)}
         </p>
       </header>
 
       <div style={{ display: "grid", gap: "1rem" }} lang={lang}>
-        {SURVEY_SECTIONS.map((base) => {
-          const section = localizedSection(base, lang);
+        {form.map((section, i) => {
           const chosen = value[section.key] ?? [];
           const unmet = chosen.length < section.min;
           return (
@@ -111,9 +110,9 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
               style={{ padding: "1.125rem 1.25rem", border: "1px solid var(--border)", margin: 0 }}
             >
               <legend style={{ padding: "0 0.4rem", fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                {section.title}
+                {i + 1} · {section.title[lang]}
               </legend>
-              <p style={{ margin: "0 0 0.875rem", fontWeight: 500 }}>{section.prompt}</p>
+              <p style={{ margin: "0 0 0.875rem", fontWeight: 500 }}>{section.prompt[lang]}</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
                 {section.options.map((opt) => (
                   <button
@@ -121,9 +120,9 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
                     type="button"
                     className="chip"
                     aria-pressed={chosen.includes(opt.value)}
-                    onClick={() => toggle(section.key, opt.value, section.multi)}
+                    onClick={() => toggle(section, opt.value)}
                   >
-                    {opt.label}
+                    {opt.label[lang]}
                   </button>
                 ))}
               </div>
@@ -149,11 +148,11 @@ export function SurveyForm({ value, onChange, onContinue }: Props) {
         <button type="button" className="btn btn-primary" disabled={!ready} onClick={onContinue}>
           {t.continue}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => onChange(DEFAULT_SURVEY)}>
+        <button type="button" className="btn btn-ghost" onClick={() => onChange(sampleSurvey(form))}>
           {t.sample}
         </button>
         <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }} aria-live="polite">
-          {ready ? t.done(SURVEY_SECTIONS.length) : t.progress(answered, SURVEY_SECTIONS.length)}
+          {ready ? t.done(form.length) : t.progress(answered, form.length)}
         </span>
       </div>
     </div>

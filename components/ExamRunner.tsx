@@ -14,7 +14,7 @@ import {
   type ExamQuestion,
 } from "@/lib/questions";
 import { getDevice, type DeviceInfo } from "@/lib/device";
-import { EMPTY_SURVEY, type Survey } from "@/lib/survey";
+import { EMPTY_SURVEY, buildSurveyForm, type Survey, type SurveyItem } from "@/lib/survey";
 import type {
   AnswerLanguage,
   AnswerSubmission,
@@ -23,6 +23,9 @@ import type {
 } from "@/lib/types";
 
 type Stage = "survey" | "briefing" | "exam" | "submitting";
+
+/** Which survey questions the last sitting asked, so the next one differs. */
+const LAST_SURVEY_KEY = "opic-mock:last-survey-questions";
 
 /** Longest the examinee waits on one answer's transcription before moving on is allowed. */
 const TRANSCRIBE_TIMEOUT_MS = 90_000;
@@ -118,6 +121,25 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
 
   const [stage, setStage] = useState<Stage>("survey");
   const [survey, setSurvey] = useState<Survey>(EMPTY_SURVEY);
+  // A new survey form for every sitting. Built after mount: it is random, so
+  // building it during server rendering would not match the browser.
+  const [surveyForm, setSurveyForm] = useState<SurveyItem[] | null>(null);
+  useEffect(() => {
+    let avoid: string[] = [];
+    try {
+      avoid = JSON.parse(localStorage.getItem(LAST_SURVEY_KEY) ?? "[]");
+      if (!Array.isArray(avoid)) avoid = [];
+    } catch {
+      avoid = [];
+    }
+    const form = buildSurveyForm(Math.random, avoid);
+    setSurveyForm(form);
+    try {
+      localStorage.setItem(LAST_SURVEY_KEY, JSON.stringify(form.map((f) => f.key)));
+    } catch {
+      // Private browsing: the next form just may repeat some questions.
+    }
+  }, []);
   const [examinee, setExaminee] = useState("");
   const [revealText, setRevealText] = useState(false);
   // Answering stays locked while the prompt is being read aloud.
@@ -500,7 +522,16 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
     return (
       <Shell>
         <ModeBanner korean={korean} />
-        <SurveyForm value={survey} onChange={setSurvey} onContinue={() => setStage("briefing")} />
+        {surveyForm ? (
+          <SurveyForm
+            form={surveyForm}
+            value={survey}
+            onChange={setSurvey}
+            onContinue={() => setStage("briefing")}
+          />
+        ) : (
+          <p style={{ color: "var(--text-muted)" }}>Preparing your survey… · 설문을 준비하고 있어요…</p>
+        )}
       </Shell>
     );
   }
