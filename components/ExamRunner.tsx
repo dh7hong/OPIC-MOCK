@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { SurveyForm } from "./SurveyForm";
+import { LevelPicker } from "./LevelPicker";
 import { loadQuestionVolume, preloadQuestionAudio } from "@/lib/question-speech";
 import { QuestionAudio, MAX_PLAYS } from "./QuestionAudio";
 import { Timer, formatClock } from "./Timer";
@@ -15,6 +16,7 @@ import {
   type ExamQuestion,
 } from "@/lib/questions";
 import { getDevice, type DeviceInfo } from "@/lib/device";
+import { DIFFICULTY_INFO, FIRST_PART_COUNT, type Difficulty } from "@/lib/levels";
 import { EMPTY_SURVEY, buildSurveyForm, type Survey, type SurveyItem } from "@/lib/survey";
 import type {
   AnswerLanguage,
@@ -23,10 +25,17 @@ import type {
   TranscriptSource,
 } from "@/lib/types";
 
-type Stage = "survey" | "briefing" | "exam" | "submitting";
+/**
+ * survey → level (first difficulty choice) → briefing → exam (questions 1–6)
+ * → level2 (second choice; the clock is paused) → exam (7–15) → submitting.
+ */
+type Stage = "survey" | "level" | "briefing" | "exam" | "level2" | "submitting";
 
 /** Which survey questions the last sitting asked, so the next one differs. */
 const LAST_SURVEY_KEY = "opic-mock:last-survey-questions";
+
+/** Rough grading time, for the progress bar. Korean sittings are translated first. */
+const EXPECTED_GRADING_SEC = { en: 100, ko: 160 } as const;
 
 /** Longest the examinee waits on one answer's transcription before moving on is allowed. */
 const TRANSCRIBE_TIMEOUT_MS = 90_000;
@@ -149,6 +158,14 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
   // Answering stays locked while the prompt is being read aloud.
   const [promptSpeaking, setPromptSpeaking] = useState(false);
 
+  // Difficulty chosen before question 1, and again before question 7.
+  const [level1, setLevel1] = useState<Difficulty | null>(null);
+  const [level2, setLevel2] = useState<Difficulty | null>(null);
+  // Draws the topic form, so questions 7–15 continue the form 1–6 began.
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+  // When the clock was paused for the second level choice.
+  const pausedAtRef = useRef(0);
+
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   // Fetch every question's audio as soon as the set is ready, so no Play
   // press waits on the speech service.
@@ -159,20 +176,23 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
   const [idx, setIdx] = useState(0);
   const [deadline, setDeadline] = useState(0);
 
-  // A fresh, never-seen-before question set is prepared on the server while
-  // the examinee reads the briefing, so Start rarely has to wait for it.
-  const prepRef = useRef<{ key: string; promise: Promise<ExamQuestion[]> } | null>(null);
+  // Fresh, never-seen-before questions are prepared on the server ahead of
+  // need: questions 1–6 while the examinee reads the briefing, and 7–15 (at
+  // the first level, the likeliest second choice) while they answer 5 and 6.
+  const prepRef = useRef(new Map<string, Promise<ExamQuestion[]>>());
   const [preparing, setPreparing] = useState(false);
   const [prepError, setPrepError] = useState<string | null>(null);
 
-  const requestQuestions = useCallback((s: Survey): Promise<ExamQuestion[]> => {
-    const key = JSON.stringify(s);
-    if (prepRef.current?.key === key) return prepRef.current.promise;
+  const requestQuestions = useCallback(
+    (s: Survey, part: 1 | 2, level: Difficulty): Promise<ExamQuestion[]> => {
+    const key = JSON.stringify({ s, part, level, seed });
+    const existing = prepRef.current.get(key);
+    if (existing) return existing;
     const promise = (async () => {
       const res = await fetch("/api/exam/questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ survey: s }),
+        body: JSON.stringify({ survey: s, part, level, seed }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         questions?: ExamQuestion[];
@@ -185,17 +205,22 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
     })();
     // A failed attempt must not be reused; the next request starts over.
     promise.catch(() => {
-      if (prepRef.current?.promise === promise) prepRef.current = null;
+      if (prepRef.current.get(key) === promise) prepRef.current.delete(key);
     });
-    prepRef.current = { key, promise };
+    prepRef.current.set(key, promise);
     return promise;
-  }, []);
+    },
+    [seed],
+  );
 
   useEffect(() => {
-    if (stage === "briefing") requestQuestions(survey).catch(() => undefined);
-  }, [stage, survey, requestQuestions]);
+    if (stage === "briefing" && level1) requestQuestions(survey, 1, level1).catch(() => undefined);
+  }, [stage, survey, level1, requestQuestions]);
 
   const [submitNote, setSubmitNote] = useState("");
+  // For the progress bar: when grading began, and whether the report is ready.
+  const [gradingStartedAt, setGradingStartedAt] = useState<number | null>(null);
+  const [submitDone, setSubmitDone] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const transcriptionsRef = useRef(
@@ -207,11 +232,11 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
   const current = questions[idx];
   const currentAnswer = answers[idx] ?? BLANK;
 
-  useWakeLock(stage === "exam" || stage === "submitting");
+  useWakeLock(stage === "exam" || stage === "level2" || stage === "submitting");
 
   // ---- warn before leaving mid-exam ---------------------------------------
   useEffect(() => {
-    if (stage !== "exam") return;
+    if (stage !== "exam" && stage !== "level2") return;
     const handler = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = "";
@@ -329,6 +354,8 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
       submittingRef.current = true;
       setStage("submitting");
       setSubmitError(null);
+      setGradingStartedAt(null);
+      setSubmitDone(false);
 
       let liveAnswers = answers;
 
@@ -387,8 +414,9 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
       setSubmitNote(
         korean
           ? "Translating your Korean answers into English, then grading — this takes a minute or two…"
-          : "Grading — a certified-rater pass over all 15 answers takes a minute…",
+          : `Grading — a certified-rater pass over all ${submissions.length} answers takes a minute or two…`,
       );
+      setGradingStartedAt(Date.now());
 
       try {
         const res = await fetch("/api/evaluate", {
@@ -397,6 +425,7 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
           body: JSON.stringify({
             examinee: examinee.trim() || undefined,
             answerLanguage,
+            difficulty: level1 ? { start: level1, final: level2 ?? level1 } : undefined,
             survey,
             timeUsedSec:
               reason === "expired"
@@ -415,6 +444,10 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
         }
 
         const data = (await res.json()) as EvaluateResponse;
+        setSubmitDone(true);
+        setSubmitNote("Your report is ready — opening it…");
+        // Let the bar be seen reaching 100% before the page changes.
+        await new Promise((r) => setTimeout(r, 600));
         router.push(`/results/${data.sessionId}`);
       } catch (e) {
         submittingRef.current = false;
@@ -430,6 +463,8 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
       questions,
       examinee,
       survey,
+      level1,
+      level2,
       deadline,
       router,
       queueTranscription,
@@ -445,6 +480,7 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
 
   // ---- exam actions -------------------------------------------------------
   const beginExam = useCallback(async () => {
+    if (!level1) return;
     try {
       await recorder.ensureStream();
     } catch {
@@ -454,15 +490,14 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
     setPreparing(true);
     let built: ExamQuestion[];
     try {
-      built = await requestQuestions(survey);
+      built = await requestQuestions(survey, 1, level1);
     } catch (e) {
       setPrepError(e instanceof Error ? e.message : "Could not prepare your questions.");
       return;
     } finally {
       setPreparing(false);
     }
-    // This set is now used; another sitting gets a new one.
-    prepRef.current = null;
+    setLevel2(null);
     setQuestions(built);
     setAnswers(built.map(() => ({ ...BLANK })));
     setIdx(0);
@@ -471,7 +506,38 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
     attemptRef.current = new Map();
     setDeadline(Date.now() + EXAM_TIME_LIMIT_SEC * 1000);
     setStage("exam");
-  }, [recorder, survey, requestQuestions]);
+  }, [recorder, survey, level1, requestQuestions]);
+
+  // Questions 7–15 at the first level are prepared during questions 5–6, so
+  // keeping the same level needs no wait.
+  useEffect(() => {
+    if (stage === "exam" && level1 && questions.length === FIRST_PART_COUNT && idx >= FIRST_PART_COUNT - 2) {
+      requestQuestions(survey, 2, level1).catch(() => undefined);
+    }
+  }, [stage, idx, questions.length, survey, level1, requestQuestions]);
+
+  /** Second level chosen: fetch questions 7–15 and restart the clock. */
+  const continueExam = useCallback(async () => {
+    if (!level2) return;
+    setPrepError(null);
+    setPreparing(true);
+    let built: ExamQuestion[];
+    try {
+      built = await requestQuestions(survey, 2, level2);
+    } catch (e) {
+      setPrepError(e instanceof Error ? e.message : "Could not prepare your questions.");
+      return;
+    } finally {
+      setPreparing(false);
+    }
+    // The choice and the wait for questions do not count against the clock.
+    const pausedFor = Date.now() - pausedAtRef.current;
+    setDeadline((d) => d + pausedFor);
+    setQuestions((prev) => [...prev.slice(0, FIRST_PART_COUNT), ...built]);
+    setAnswers((prev) => [...prev.slice(0, FIRST_PART_COUNT), ...built.map(() => ({ ...BLANK }))]);
+    setIdx(FIRST_PART_COUNT);
+    setStage("exam");
+  }, [level2, survey, requestQuestions]);
 
   const handlePlay = useCallback(() => {
     patchAnswer(idx, { playCount: Math.min(MAX_PLAYS, currentAnswer.playCount + 1) });
@@ -513,12 +579,20 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
   }, [idx, patchAnswer]);
 
   const advance = useCallback(() => {
+    // After question 6, choose the difficulty again before question 7.
+    if (idx + 1 === FIRST_PART_COUNT && questions.length <= FIRST_PART_COUNT) {
+      pausedAtRef.current = Date.now();
+      setPrepError(null);
+      setLevel2((l) => l ?? level1);
+      setStage("level2");
+      return;
+    }
     if (idx + 1 >= questions.length) {
       void submit("finished");
       return;
     }
     setIdx(idx + 1);
-  }, [idx, questions.length, submit]);
+  }, [idx, questions.length, submit, level1]);
 
   const skipQuestion = useCallback(() => {
     patchAnswer(idx, { skipped: true, recorded: false });
@@ -536,11 +610,72 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
             form={surveyForm}
             value={survey}
             onChange={setSurvey}
-            onContinue={() => setStage("briefing")}
+            onContinue={() => setStage("level")}
           />
         ) : (
           <p style={{ color: "var(--text-muted)" }}>Preparing your survey… · 설문을 준비하고 있어요…</p>
         )}
+      </Shell>
+    );
+  }
+
+  if (stage === "level") {
+    return (
+      <Shell>
+        <LevelPicker
+          heading="Choose your difficulty"
+          intro={
+            <>
+              <p style={{ margin: "0 0 0.5rem" }}>
+                As in the real OPIc, pick one of six levels. Play each sample question to hear how
+                hard that level is, then choose the one that fits you. This level sets questions
+                1–6; you will choose again before question 7.
+              </p>
+              <p style={{ margin: 0 }}>
+                실제 OPIc처럼 1~6단계 중 하나를 고르세요. 샘플 질문을 들어 보고 자신에게 맞는
+                난이도를 선택하면 돼요. 7번 문제 전에 한 번 더 고를 수 있어요.
+              </p>
+            </>
+          }
+          value={level1}
+          onChange={setLevel1}
+          onConfirm={() => setStage("briefing")}
+          confirmLabel="Continue"
+          onBack={() => setStage("survey")}
+          backLabel="Back to survey"
+          volume={volume}
+        />
+      </Shell>
+    );
+  }
+
+  if (stage === "level2") {
+    return (
+      <Shell>
+        <LevelPicker
+          heading="Choose your difficulty again"
+          intro={
+            <>
+              <p style={{ margin: "0 0 0.5rem" }}>
+                You have finished question {FIRST_PART_COUNT}. Choose the difficulty for questions{" "}
+                {FIRST_PART_COUNT + 1}–{EXAM_QUESTION_COUNT}. This choice also sets the highest
+                grade this sitting can award. The clock is paused while you choose.
+              </p>
+              <p style={{ margin: 0 }}>
+                {FIRST_PART_COUNT}번까지 끝났어요. {FIRST_PART_COUNT + 1}~{EXAM_QUESTION_COUNT}번의
+                난이도를 다시 고르세요. 이 선택이 받을 수 있는 최고 등급을 정해요. 고르는 동안
+                시계는 멈춰 있어요.
+              </p>
+            </>
+          }
+          value={level2}
+          onChange={setLevel2}
+          onConfirm={continueExam}
+          confirmLabel={`Continue to question ${FIRST_PART_COUNT + 1}`}
+          busy={preparing ? "Preparing your next questions…" : null}
+          error={prepError}
+          volume={volume}
+        />
       </Shell>
     );
   }
@@ -550,11 +685,12 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
       <Shell>
         <ModeBanner korean={korean} />
         <Briefing
+          level={level1 ?? 6}
           examinee={examinee}
           setExaminee={setExaminee}
           revealText={revealText}
           setRevealText={setRevealText}
-          onBack={() => setStage("survey")}
+          onBack={() => setStage("level")}
           onStart={beginExam}
           preparing={preparing}
           prepError={prepError}
@@ -575,6 +711,9 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
           note={submitNote}
           error={submitError}
           pending={pendingTranscriptions}
+          gradingStartedAt={gradingStartedAt}
+          expectedGradingSec={EXPECTED_GRADING_SEC[answerLanguage]}
+          done={submitDone}
           onRetry={() => {
             submittingRef.current = false;
             void submit("finished");
@@ -622,7 +761,8 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
               color: "var(--text-muted)",
             }}
           >
-            Question {idx + 1} of {EXAM_QUESTION_COUNT} · Difficulty 6 of 6
+            Question {idx + 1} of {EXAM_QUESTION_COUNT} · Difficulty{" "}
+            {(idx < FIRST_PART_COUNT ? level1 : level2) ?? 6} of 6
           </div>
           <div style={{ fontSize: "1.0625rem", fontWeight: 600, marginTop: 2 }}>
             {current?.topicLabel}
@@ -946,6 +1086,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }
 }
 
 function Briefing({
+  level,
   examinee,
   setExaminee,
   revealText,
@@ -960,6 +1101,7 @@ function Briefing({
   whisperAvailable,
   mobile,
 }: {
+  level: Difficulty;
   examinee: string;
   setExaminee: (v: string) => void;
   revealText: boolean;
@@ -980,8 +1122,8 @@ function Briefing({
         Before you begin
       </h1>
       <p style={{ margin: "0 0 1.5rem", color: "var(--text-secondary)", maxWidth: "62ch" }}>
-        This is a full-length sitting at difficulty 6 of 6 — the hardest standard OPIc form. Set
-        aside the full 40 minutes and find somewhere quiet.
+        This is a full-length sitting starting at difficulty {level} of 6{" "}
+        ({DIFFICULTY_INFO[level].range}). Set aside the full 40 minutes and find somewhere quiet.
       </p>
 
       <ul className="card" style={{ listStyle: "none", padding: "1.25rem 1.5rem", margin: "0 0 1.25rem", display: "grid", gap: "0.75rem" }}>
@@ -990,7 +1132,8 @@ function Briefing({
           ["15 questions", "Self-introduction, three topic combos, a three-part role play, and a closing abstract pair."],
           ["Two plays per question", "You may hear each prompt twice. There is no third play."],
           ["No going back", "Once you move on, the question is closed — same as the real exam."],
-          ["Speak in paragraphs", "At this difficulty, one- or two-sentence answers cannot score above Intermediate."],
+          ["Choose again before question 7", "After question 6 you pick the difficulty for the rest of the exam. That choice sets the highest grade you can get. The clock pauses while you choose."],
+          ["Speak in paragraphs", "Answer as fully as you can. One- or two-sentence answers cannot score above Intermediate."],
         ].map(([title, body]) => (
           <li key={title} style={{ display: "flex", gap: "0.75rem" }}>
             <span aria-hidden style={{ color: "var(--seq-450)", fontWeight: 700 }}>
@@ -1116,7 +1259,7 @@ function Briefing({
                 : "Start the 40-minute exam"}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onBack}>
-          Back to survey
+          Back to difficulty
         </button>
       </div>
       <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.875rem" }}>
@@ -1127,17 +1270,62 @@ function Briefing({
   );
 }
 
+/**
+ * The grade arrives in one response, so the bar is paced by time: up to 15%
+ * while answers finish transcribing, then toward 95% over the usual grading
+ * time, slowing as it nears the end, and to 100% when the report is ready.
+ */
+function useGradingProgress({
+  pending,
+  gradingStartedAt,
+  expectedGradingSec,
+  done,
+}: {
+  pending: number;
+  gradingStartedAt: number | null;
+  expectedGradingSec: number;
+  done: boolean;
+}): number {
+  const maxPendingRef = useRef(0);
+  maxPendingRef.current = Math.max(maxPendingRef.current, pending);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (done) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [done]);
+
+  if (done) return 100;
+  if (gradingStartedAt === null) {
+    const total = maxPendingRef.current;
+    const transcribed = total > 0 ? (total - pending) / total : 0;
+    return 2 + 13 * transcribed;
+  }
+  const t = Math.max(0, (now - gradingStartedAt) / 1000);
+  // Reaches about 85% at the expected time and keeps creeping, never past 95.
+  return 15 + 80 * (1 - Math.exp((-2.3 * t) / expectedGradingSec));
+}
+
 function Submitting({
   note,
   error,
   pending,
+  gradingStartedAt,
+  expectedGradingSec,
+  done,
   onRetry,
 }: {
   note: string;
   error: string | null;
   pending: number;
+  gradingStartedAt: number | null;
+  expectedGradingSec: number;
+  done: boolean;
   onRetry: () => void;
 }) {
+  const progress = useGradingProgress({ pending, gradingStartedAt, expectedGradingSec, done });
+  const percent = Math.floor(progress);
+
   if (error) {
     return (
       <div className="card" style={{ padding: "2rem", textAlign: "center" }}>
@@ -1165,21 +1353,41 @@ function Submitting({
 
   return (
     <div className="card" style={{ padding: "3rem 2rem", textAlign: "center" }}>
+      <h1 style={{ fontSize: "1.25rem", margin: "0 0 1.25rem" }}>Exam complete</h1>
       <div
-        aria-hidden
-        style={{
-          width: 36,
-          height: 36,
-          margin: "0 auto 1.25rem",
-          border: "3px solid var(--seq-100)",
-          borderTopColor: "var(--seq-450)",
-          borderRadius: "50%",
-          animation: "spin 900ms linear infinite",
-        }}
-      />
-      <style>{"@keyframes spin{to{transform:rotate(360deg)}}"}</style>
-      <h1 style={{ fontSize: "1.25rem", margin: "0 0 0.5rem" }}>Exam complete</h1>
-      <p style={{ color: "var(--text-secondary)", margin: 0 }}>{note || "Working…"}</p>
+        role="progressbar"
+        aria-label="Grading progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        style={{ maxWidth: 420, margin: "0 auto" }}
+      >
+        <div
+          style={{
+            height: 10,
+            borderRadius: 5,
+            background: "var(--grid)",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              width: `${progress}%`,
+              height: "100%",
+              borderRadius: 5,
+              background: "var(--seq-450)",
+              transition: "width 250ms linear",
+            }}
+          />
+        </div>
+        <div
+          className="mono"
+          style={{ marginTop: "0.5rem", fontSize: "1.125rem", fontWeight: 650 }}
+        >
+          {percent}%
+        </div>
+      </div>
+      <p style={{ color: "var(--text-secondary)", margin: "1rem 0 0" }}>{note || "Working…"}</p>
       {pending > 0 && (
         <p style={{ color: "var(--text-muted)", fontSize: "0.8125rem", marginTop: "0.5rem" }}>
           {pending} answer{pending > 1 ? "s" : ""} still transcribing

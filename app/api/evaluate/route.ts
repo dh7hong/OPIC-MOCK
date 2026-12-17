@@ -8,6 +8,7 @@ import { aggregateMetrics, computeMetrics } from "@/lib/metrics";
 import { gradeExam, GRADER_MODEL, GraderNotConfiguredError } from "@/lib/grader";
 import { EXAM_TIME_LIMIT_SEC } from "@/lib/questions";
 import { isOpicLevel, levelRank } from "@/lib/opic";
+import { isDifficulty } from "@/lib/levels";
 import type { AnswerSubmission, EvaluateRequest, EvaluateResponse } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -47,6 +48,10 @@ export async function POST(request: Request) {
 
   const answers: AnswerSubmission[] = body.answers;
   const answerLanguage = body.answerLanguage === "ko" ? "ko" : "en";
+  // Sittings from before the level choice existed were all difficulty 6.
+  const start = isDifficulty(body.difficulty?.start) ? body.difficulty.start : 6;
+  const final = isDifficulty(body.difficulty?.final) ? body.difficulty.final : start;
+  const difficulty = { start, final };
 
   // ---- Korean-answer exam: translate before anything is measured ----------
   // The grader and the metrics both work on English, so a Korean sitting is
@@ -98,7 +103,8 @@ export async function POST(request: Request) {
       data: {
         userId: user.id,
         examinee: body.examinee?.slice(0, 120) || null,
-        difficulty: 6,
+        // The second choice: it set most of the questions and the grade ceiling.
+        difficulty: final,
         answerLanguage,
         survey: body.survey as unknown as Prisma.InputJsonValue,
         timeLimitSec: EXAM_TIME_LIMIT_SEC,
@@ -166,6 +172,7 @@ export async function POST(request: Request) {
 
   try {
     const evaluation = await gradeExam({
+      difficulty,
       survey: body.survey,
       answers: withMetrics.map((a) => ({
         index: a.index,

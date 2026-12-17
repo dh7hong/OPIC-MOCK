@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 
-import { OPIC_LEVELS } from "./opic";
+import { OPIC_LEVELS, isOpicLevel, levelRank } from "./opic";
+import { DIFFICULTY_INFO, FIRST_PART_COUNT, type Difficulty } from "./levels";
 import { TYPE_LABEL, type QuestionType } from "./questions";
 import type { AnswerMetrics, SessionMetrics } from "./metrics";
 import type { Evaluation } from "./types";
@@ -81,7 +82,7 @@ const EVALUATION_SCHEMA = {
   },
 } as const;
 
-const SYSTEM_PROMPT = `You are a certified ACTFL/OPIc rater scoring a full-length OPIc mock exam that was administered at difficulty 6 of 6 (the hardest standard form). Your job is to produce the kind of report a serious test-taker can act on: an honest level placement plus specific, quotable evidence.
+const SYSTEM_PROMPT = `You are a certified ACTFL/OPIc rater scoring a full-length OPIc mock exam. The examinee chose a difficulty (1–6) before question 1 and chose again before question 7, as in the real OPIc; the questions were pitched at those levels, and the user prompt says which. Your job is to produce the kind of report a serious test-taker can act on: an honest level placement plus specific, quotable evidence.
 
 ## The scale you assign
 
@@ -95,9 +96,13 @@ IM3 Intermediate Mid 3— confident and detailed on familiar topics; connected d
 IH  Intermediate High — narrates and describes in paragraph-length discourse across major time frames, but breaks down when the topic turns unfamiliar, abstract, or hypothetical.
 AL  Advanced Low      — paragraph-length narration and description across ALL major time frames, handles an unexpected complication competently, and supports an opinion on an abstract topic.
 
-## How to decide between IH and AL (the only boundary that usually matters here)
+## Difficulty and the ceiling it sets
 
-This form is built to find that boundary. Weigh the closing abstract/hypothetical pair and the role play far more heavily than the description items. Specifically:
+The second difficulty choice (questions 7–15) sets the highest grade this sitting can award; the user prompt gives it. Never place the candidate above it, however strong the answers. Easier forms ask shorter, simpler questions: judge each answer against what its question asked for, and remember that a lower form gives less evidence for the upper levels.
+
+## How to decide between IH and AL (when the form reaches that high)
+
+At difficulty 5–6 the form is built to find that boundary. Weigh the closing abstract/hypothetical pair and the role play far more heavily than the description items. Specifically:
 
 - AL requires sustained paragraph-length discourse on the ABSTRACT items, not just on the familiar ones. Strong descriptions plus a collapse on the social-issue question is IH, not AL.
 - AL requires the role play's third item (negotiating an alternative) to actually be handled — options laid out and a recommendation supported. Merely restating the problem is IH.
@@ -173,6 +178,7 @@ Rate the answers as if the examinee had said exactly this English:
 `;
 
 function buildUserPrompt(
+  difficulty: { start: Difficulty; final: Difficulty },
   survey: Survey,
   answers: AnswerForGrading[],
   session: SessionMetrics,
@@ -200,7 +206,14 @@ function buildUserPrompt(
     })
     .join("\n\n");
 
-  return `A candidate has completed a 15-question OPIc mock exam at difficulty 6 of 6. Rate it.
+  const start = DIFFICULTY_INFO[difficulty.start];
+  const final = DIFFICULTY_INFO[difficulty.final];
+  return `A candidate has completed a ${answers.length}-question OPIc mock exam. Rate it.
+
+## Difficulty
+- Questions 1–${FIRST_PART_COUNT}: difficulty ${start.level} of 6 (pitched at ${start.range}).
+- Questions ${FIRST_PART_COUNT + 1}–15: difficulty ${final.level} of 6 (pitched at ${final.range}).
+- Highest grade this sitting can award: ${final.ceiling}. Do not place the candidate, or any single answer, above ${final.ceiling}.
 
 ${answerLanguage === "ko" ? KOREAN_NOTE : ""}## Background survey the question set was built from
 ${describeSurvey(survey)}
@@ -238,6 +251,8 @@ function clamp(n: unknown, lo: number, hi: number, fallback: number): number {
  * answer does not lose the whole sitting.
  */
 export async function gradeExam(params: {
+  /** The difficulty chosen before question 1 and again before question 7. */
+  difficulty: { start: Difficulty; final: Difficulty };
   survey: Survey;
   answers: AnswerForGrading[];
   sessionMetrics: SessionMetrics;
@@ -264,6 +279,7 @@ export async function gradeExam(params: {
       {
         role: "user",
         content: buildUserPrompt(
+          params.difficulty,
           params.survey,
           params.answers,
           params.sessionMetrics,
@@ -299,10 +315,16 @@ export async function gradeExam(params: {
     throw new Error("The grader returned output that was not valid JSON.");
   }
 
+  // The second difficulty choice caps the grade, as in the real exam.
+  const ceiling = DIFFICULTY_INFO[params.difficulty.final].ceiling;
+  const cap = (level: string) =>
+    isOpicLevel(level) && levelRank(level) > levelRank(ceiling) ? ceiling : level;
+
   // Normalize: the schema cannot express numeric bounds, so clamp here.
   const rubric = parsed.rubric ?? ({} as Evaluation["rubric"]);
   return {
     ...parsed,
+    estimatedLevel: cap(parsed.estimatedLevel),
     overallScore: clamp(parsed.overallScore, 0, 5, 0),
     rubric: {
       fluency: clamp(rubric.fluency, 0, 5, 0),
@@ -316,6 +338,7 @@ export async function gradeExam(params: {
     nextLevelAdvice: parsed.nextLevelAdvice ?? [],
     perAnswer: (parsed.perAnswer ?? []).map((p) => ({
       ...p,
+      levelEstimate: cap(p.levelEstimate),
       score: clamp(p.score, 0, 5, 0),
       corrections: p.corrections ?? [],
     })),

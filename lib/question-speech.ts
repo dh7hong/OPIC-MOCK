@@ -1,5 +1,6 @@
 "use client";
 
+import { timeStretch } from "./time-stretch";
 import { pickAmericanVoice } from "./voice";
 
 /**
@@ -12,6 +13,12 @@ import { pickAmericanVoice } from "./voice";
  * own speech synthesizer reads the question instead, which cannot go above
  * its normal maximum.
  */
+
+/**
+ * Pace of exam questions relative to the speech service's natural speed.
+ * Examinees found full speed too fast, so questions play at 70%.
+ */
+export const QUESTION_TEMPO = 0.7;
 
 /** Gain at 100% on the volume slider. */
 export const MAX_GAIN = 2;
@@ -39,6 +46,9 @@ export function saveQuestionVolume(v: number): void {
 
 const audioCache = new Map<string, Promise<ArrayBuffer>>();
 
+/** Slowed copies of decoded audio, so a replay does not stretch it again. */
+const stretchedCache = new Map<string, { ac: AudioContext; buffer: AudioBuffer }>();
+
 function fetchAudio(text: string, slow = false): Promise<ArrayBuffer> {
   const key = `${slow ? "slow" : "normal"}:${text}`;
   const cached = audioCache.get(key);
@@ -63,6 +73,28 @@ function fetchAudio(text: string, slow = false): Promise<ArrayBuffer> {
 /** Starts fetching a question's audio so the first play does not wait. */
 export function preloadQuestionAudio(text: string, slow = false): void {
   if (text.trim()) fetchAudio(text, slow).catch(() => undefined);
+}
+
+/**
+ * Fetches, decodes and slows a question's audio ahead of its first play, so
+ * Play starts at once. Call once per question as it appears.
+ */
+export function prepareQuestionAudio(text: string, tempo: number): void {
+  if (!text.trim()) return;
+  (async () => {
+    const ac = audioContext();
+    if (!ac) return;
+    const key = stretchKey(text, tempo, false);
+    if (stretchedCache.get(key)?.ac === ac) return;
+    const data = await fetchAudio(text);
+    const decoded = await ac.decodeAudioData(data.slice(0));
+    const buffer = timeStretch(ac, decoded, tempo);
+    if (buffer !== decoded) stretchedCache.set(key, { ac, buffer });
+  })().catch(() => undefined);
+}
+
+function stretchKey(text: string, tempo: number, slow: boolean | undefined): string {
+  return `${tempo}:${slow ? "slow" : "normal"}:${text}`;
 }
 
 let ctx: AudioContext | null = null;
@@ -95,8 +127,11 @@ export function playQuestion(
   text: string,
   volume: number,
   onEnd: () => void,
-  /** slow: read at a beginner's pace. rate: the browser voice's rate, if it is used. */
-  opts: { slow?: boolean; rate?: number } = {},
+  /**
+   * slow: read at a beginner's pace. rate: the browser voice's rate, if it is used.
+   * tempo: play at this fraction of normal speed (e.g. 0.7), keeping the pitch.
+   */
+  opts: { slow?: boolean; rate?: number; tempo?: number } = {},
 ): Playback {
   let ended = false;
   let stopped = false;
@@ -140,12 +175,22 @@ export function playQuestion(
   (async () => {
     try {
       if (!ac) throw new Error("no Web Audio");
-      const data = await fetchAudio(text, opts.slow);
-      if (stopped) return;
-      // decodeAudioData detaches the buffer it is given, so decode a copy
-      // and keep the cached original for the second play.
-      const buffer = await ac.decodeAudioData(data.slice(0));
-      if (stopped) return;
+      const tempo = opts.tempo ?? 1;
+      const cacheKey = stretchKey(text, tempo, opts.slow);
+      const cached = stretchedCache.get(cacheKey);
+      let buffer: AudioBuffer;
+      if (cached && cached.ac === ac) {
+        buffer = cached.buffer;
+      } else {
+        const data = await fetchAudio(text, opts.slow);
+        if (stopped) return;
+        // decodeAudioData detaches the buffer it is given, so decode a copy
+        // and keep the cached original for the second play.
+        const decoded = await ac.decodeAudioData(data.slice(0));
+        if (stopped) return;
+        buffer = timeStretch(ac, decoded, tempo);
+        if (buffer !== decoded) stretchedCache.set(cacheKey, { ac, buffer });
+      }
       if (ac.state !== "running") await ac.resume();
 
       source = ac.createBufferSource();
@@ -164,7 +209,7 @@ export function playQuestion(
       source.start();
     } catch {
       if (stopped) return;
-      fallback = speakWithBrowser(text, volume, end, opts.rate ?? 0.95);
+      fallback = speakWithBrowser(text, volume, end, (opts.rate ?? 0.95) * (opts.tempo ?? 1));
     }
   })();
   return playback;

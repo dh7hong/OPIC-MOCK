@@ -7,9 +7,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/auth-actions";
 
 export const metadata: Metadata = {
-  title: "OPIc Mock Exam — Difficulty 6",
+  title: "OPIc Mock Exam",
   description:
-    "A full-length OPIc mock exam at the highest standard difficulty, with microphone answering, a 40-minute clock, and a certified-rater evaluation.",
+    "A full-length OPIc mock exam at difficulty 1–6, chosen before question 1 and again before question 7, with microphone answering, a 40-minute clock, and a certified-rater evaluation.",
   appleWebApp: { capable: true, title: "OPIc Mock", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 fontWeight: 650,
               }}
             >
-              Difficulty 6 / 6
+              Difficulty 1–6
             </span>
 
             <div style={{ flex: 1 }} />

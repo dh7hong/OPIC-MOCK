@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { playQuestion, preloadQuestionAudio, type Playback } from "@/lib/question-speech";
+import {
+  QUESTION_TEMPO,
+  playQuestion,
+  prepareQuestionAudio,
+  type Playback,
+} from "@/lib/question-speech";
 
 export const MAX_PLAYS = 2;
 
@@ -47,9 +52,9 @@ export function QuestionAudio({
     if (!webAudio && !("speechSynthesis" in window)) setSupported(false);
   }, []);
 
-  // Fetch the audio as soon as the question appears, so Play starts at once.
+  // Fetch and slow the audio as soon as the question appears, so Play starts at once.
   useEffect(() => {
-    preloadQuestionAudio(text);
+    prepareQuestionAudio(text, QUESTION_TEMPO);
   }, [text]);
 
   // Stop any playback when the question changes or on unmount.
@@ -70,9 +75,14 @@ export function QuestionAudio({
 
     const idAtStart = activeIdRef.current;
     setSpeaking(true);
-    playbackRef.current = playQuestion(text, volume, () => {
-      if (activeIdRef.current === idAtStart) setSpeaking(false);
-    });
+    playbackRef.current = playQuestion(
+      text,
+      volume,
+      () => {
+        if (activeIdRef.current === idAtStart) setSpeaking(false);
+      },
+      { tempo: QUESTION_TEMPO },
+    );
   }, [supported, disabled, speaking, playCount, onPlay, text, volume]);
 
   const stop = useCallback(() => {

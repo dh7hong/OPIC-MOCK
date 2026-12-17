@@ -2,11 +2,20 @@ import Anthropic from "@anthropic-ai/sdk";
 
 import { prisma } from "@/lib/prisma";
 import { NoveltyIndex, fingerprint } from "@/lib/novelty";
-import { TYPE_LABEL, buildExam, type ExamQuestion } from "@/lib/questions";
+import { TYPE_LABEL, buildExam, seededRng, type ExamQuestion } from "@/lib/questions";
+import {
+  DIFFICULTY_INFO,
+  FIRST_PART_COUNT,
+  scaledTargetSec,
+  type Difficulty,
+} from "@/lib/levels";
 import { describeSurvey, type Survey } from "@/lib/survey";
 
 /**
- * Builds a sitting in which every question is new to this user.
+ * Builds a sitting in which every question is new to this user, in two
+ * parts: questions 1–6 at the level chosen before the exam, and 7–15 at the
+ * level chosen again before question 7. Both parts come from the same
+ * template form, drawn from a seed the client carries between them.
  *
  * The bank in lib/questions.ts still decides the shape of the form — which
  * topics the survey unlocks, the question type in each slot, the linked
@@ -23,26 +32,27 @@ const PRIOR_PER_TOPIC = 40;
 
 export class FreshQuestionsError extends Error {}
 
-const SYSTEM_PROMPT = `You write questions for a mock OPIc (Oral Proficiency Interview – computer) exam at self-assessment level 6, the hardest standard form. You are given a template form. For each slot, write a NEW question that keeps the slot's question type, topic, and difficulty but is a genuinely different question — a different angle, scenario, time frame, or detail — not a paraphrase.
+function systemPrompt(level: Difficulty): string {
+  return `You write questions for a mock OPIc (Oral Proficiency Interview – computer) exam. You are given some slots of a template form. For each slot, write a NEW question that keeps the slot's question type and topic, pitched at the difficulty level below, and is a genuinely different question — a different angle, scenario, time frame, or detail — not a paraphrase. The template's wording is written for the hardest level; rewrite it to the level below, simplifying where the level asks for it.
 
-Level-6 requirements, keep all of them:
-- demand paragraph-length spoken answers, never a one-line reply;
-- description and routine items ask for rich concrete detail;
-- past-narration items ask for one specific story with setting, complication, and resolution;
-- comparison items force a contrast across time (then vs. now) and ask why it changed;
-- the three role-play items form ONE linked scenario: (1) ask the other person 3–4 questions, (2) a problem arises and you must explain it and make a request, (3) propose alternatives and negotiate. Invent a fresh scenario for this topic and keep it consistent across the three items. Role-play prompts are addressed to the examinee as "I'd like to give you a situation and ask you to act it out." or similar, varying the wording;
-- the closing pair is an abstract/societal opinion question followed by a hypothetical, both on the given theme;
+## Difficulty: self-assessment level ${level} of 6
+${DIFFICULTY_INFO[level].writerGuide}
+
+Structure, at every level:
+- the three role-play items form ONE linked scenario: (1) ask the other person questions, (2) a problem arises and you must explain it and make a request, (3) propose alternatives. Invent a fresh scenario for this topic and keep it consistent across the three items. Role-play prompts are addressed to the examinee as "I'd like to give you a situation and ask you to act it out." or similar, varying the wording;
+- the closing pair is an opinion question followed by a hypothetical, both on the given theme, at the depth the level allows;
 - the self-introduction slot stays an invitation to introduce oneself, but vary its wording and what it invites them to include.
 
 The examinee's survey changes every sitting, so it can include any mix of profile answers (home, neighbors, chores, how they get around, weekends, who they spend time with, music, films, meals, health, holidays, seasons, shopping, technology, English, goals, work and study). The question set must reflect THIS survey:
 - Every topic slot is built on something the examinee selected. Mention the specific choice (e.g. the sport, the place, the kind of trip) rather than the general topic.
-- Weave the profile answers into the slots where they fit naturally, so that across the 15 questions most of the profile answers come up at least once: e.g. who they go with, the season, the area they live in, their meals, their reason for learning English. Keep each slot's topic and question type.
-- Build the role play and the closing abstract/hypothetical pair around the examinee's life as the survey describes it where the theme allows.
+- Weave the profile answers into the slots where they fit naturally, so that across the sitting most of the profile answers come up at least once: e.g. who they go with, the season, the area they live in, their meals, their reason for learning English. Keep each slot's topic and question type.
+- Build the role play and the closing pair around the examinee's life as the survey describes it where the theme allows.
 - Never contradict an answer: do not ask someone who lives alone about their family at home, someone who does not exercise about their training routine, or a student about their manager.
 
-Style: the voice of the OPIc virtual interviewer — natural spoken English, second person, 2–4 sentences, no numbering, no quotation marks around the whole question. Mention the survey choice where the template does ("You indicated in the survey that…") but word it differently.
+Style: the voice of the OPIc virtual interviewer — natural spoken English, second person, no numbering, no quotation marks around the whole question, and the length the level asks for. Mention the survey choice where the template does ("You indicated in the survey that…") but word it differently.
 
 Hard rule: never reuse a question from the "already asked" lists, and do not produce a light rewording of one. If a topic has many earlier questions, pick an aspect none of them covered.`;
+}
 
 const SCHEMA = {
   type: "object",
@@ -100,6 +110,7 @@ function describeSlot(s: Slot): string {
 
 async function askClaude(
   client: Anthropic,
+  level: Difficulty,
   survey: Survey,
   slots: Slot[],
   priorByTopic: Map<string, string[]>,
@@ -134,7 +145,7 @@ ${rejectedBlock ? `\n## Your earlier drafts that were rejected as too close to p
     max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: SYSTEM_PROMPT,
+    system: systemPrompt(level),
     // Low effort: the examinee is waiting on this before the clock starts.
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     messages: [{ role: "user", content: prompt }],
@@ -215,9 +226,27 @@ async function judgeRepeats(
   return new Set((parsed.repeats ?? []).map((r) => r.slot).filter((x): x is string => typeof x === "string"));
 }
 
-export async function prepareFreshExam(userId: string, survey: Survey): Promise<ExamQuestion[]> {
-  const template = buildExam(survey);
-  const slots: Slot[] = template.map((q, i) => ({ ...q, position: i + 1 }));
+export interface ExamPart {
+  /** 1: questions 1–6; 2: questions 7–15. */
+  part: 1 | 2;
+  level: Difficulty;
+  /** Draws the template form; the same seed gives the same form for both parts. */
+  seed: number;
+}
+
+export async function prepareFreshExam(
+  userId: string,
+  survey: Survey,
+  { part, level, seed }: ExamPart,
+): Promise<ExamQuestion[]> {
+  const template = buildExam(survey, seededRng(seed));
+  const slots: Slot[] = template
+    .map((q, i) => ({
+      ...q,
+      targetSec: scaledTargetSec(q.targetSec, level),
+      position: i + 1,
+    }))
+    .filter((s) => (part === 1 ? s.position <= FIRST_PART_COUNT : s.position > FIRST_PART_COUNT));
 
   const history = await loadHistory(userId);
   const index = new NoveltyIndex(history.map((h) => h.text));
@@ -253,7 +282,7 @@ export async function prepareFreshExam(userId: string, survey: Survey): Promise<
       const pending = slots.filter((s) => !final.has(s.id));
       if (pending.length === 0) break;
       try {
-        const drafts = await askClaude(client, survey, pending, priorByTopic, rejected);
+        const drafts = await askClaude(client, level, survey, pending, priorByTopic, rejected);
 
         // 1. Lexical check against history and against the rest of this set.
         const roundIndex = new NoveltyIndex();

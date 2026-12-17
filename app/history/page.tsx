@@ -99,6 +99,7 @@ export default async function HistoryPage({
       id: true,
       createdAt: true,
       examinee: true,
+      difficulty: true,
       status: true,
       estimatedLevel: true,
       levelRank: true,
@@ -286,7 +287,7 @@ export default async function HistoryPage({
                           {s.examinee ? (
                             <LocalTime iso={s.createdAt.toISOString()} />
                           ) : (
-                            <span className="difficulty-note">난이도 6 / 6</span>
+                            <span className="difficulty-note">난이도 {s.difficulty} / 6</span>
                           )}
                         </div>
                         {showOwner && (

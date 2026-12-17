@@ -1,6 +1,7 @@
 import type { Survey } from "./survey";
 import type { AnswerMetrics, SessionMetrics } from "./metrics";
 import type { RubricKey } from "./opic";
+import type { Difficulty } from "./levels";
 
 export type TranscriptSource = "whisper" | "webspeech" | "none";
 
@@ -25,6 +26,8 @@ export interface EvaluateRequest {
   examinee?: string;
   /** "ko" for the optional exam answered in Korean. Defaults to "en". */
   answerLanguage?: AnswerLanguage;
+  /** Chosen before question 1 (start) and before question 7 (final). */
+  difficulty?: { start: Difficulty; final: Difficulty };
   survey: Survey;
   timeUsedSec: number;
   answers: AnswerSubmission[];

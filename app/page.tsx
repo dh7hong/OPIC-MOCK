@@ -40,7 +40,7 @@ export default async function Home() {
             fontWeight: 650,
           }}
         >
-          Self-assessment level 6 of 6
+          Self-assessment levels 1–6
         </p>
         <h1
           style={{
@@ -51,13 +51,14 @@ export default async function Home() {
             fontWeight: 650,
           }}
         >
-          A full-length OPIc mock exam at the hardest standard difficulty.
+          A full-length OPIc mock exam at the difficulty you choose.
         </h1>
         <p style={{ fontSize: "1.0625rem", color: "var(--text-secondary)", margin: "0 0 2rem" }}>
-          Forty minutes on the clock, {EXAM_QUESTION_COUNT} questions built from your background
-          survey, two plays per prompt, and spoken answers captured through your microphone. When
+          Pick a difficulty from 1 to 6 after hearing a sample question at each level, then pick
+          again before question 7, as in the real exam. Forty minutes on the clock,{" "}
+          {EXAM_QUESTION_COUNT} questions built from your background survey, two plays per prompt, and spoken answers captured through your microphone. When
           the clock stops, every answer is transcribed and rated against the ACTFL criteria for an
-          estimated level from Intermediate Low through Advanced Low.
+          estimated level from Novice Low through Advanced Low.
         </p>
 
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -126,7 +127,7 @@ export default async function Home() {
         {[
           {
             title: "Built like the real form",
-            body: "Self-introduction, three topic combos drawn from your survey, a three-part role play, and a closing abstract pair — the shape a level-6 OPIc actually takes.",
+            body: "Self-introduction, three topic combos drawn from your survey, a three-part role play, and a closing abstract pair — the shape a real OPIc form takes, pitched at the level you choose.",
           },
           {
             title: "Two plays, then it's gone",

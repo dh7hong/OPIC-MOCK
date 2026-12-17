@@ -1463,6 +1463,21 @@ function shuffle<T>(arr: T[], rng: () => number): T[] {
 }
 
 export const EXAM_QUESTION_COUNT = 15;
+
+/**
+ * A repeatable random source, so the form drawn for questions 1–6 can be
+ * drawn again, identically, when questions 7–15 are written.
+ */
+export function seededRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 export const EXAM_TIME_LIMIT_SEC = 40 * 60;
 
 /**
