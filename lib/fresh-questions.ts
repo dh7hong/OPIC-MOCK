@@ -51,6 +51,8 @@ The examinee's survey changes every sitting, so it can include any mix of profil
 
 Style: the voice of the OPIc virtual interviewer — natural spoken English, second person, no numbering, no quotation marks around the whole question, and the length the level asks for. Mention the survey choice where the template does ("You indicated in the survey that…") but word it differently.
 
+Every item must actually ask the examinee something: end with a question ("…?") or a clear request ("Tell me…", "Describe…", "Call the store and ask…"). A statement on its own, such as "You said you took a class a few years ago.", is not a question. When the level allows only one short sentence, fold the survey reference into the question itself ("You took a class a few years ago — what was it like?") or leave the reference out.
+
 Hard rule: never reuse a question from the "already asked" lists, and do not produce a light rewording of one. If a topic has many earlier questions, pick an aspect none of them covered.`;
 }
 
@@ -73,6 +75,26 @@ const SCHEMA = {
   required: ["questions"],
   additionalProperties: false,
 } as const;
+
+/** Verbs that open a request, as in "Tell me about…" or "Call the shop and…". */
+const ASK_VERBS = new Set(
+  "tell describe explain talk share give compare walk ask call leave imagine pretend act introduce say name list think suppose recommend suggest propose offer persuade convince make please let help pick choose set lay present discuss argue defend outline state go".split(" "),
+);
+
+/**
+ * True when the text asks the examinee for something: it contains a question
+ * mark, or one of its sentences opens with a request verb. A bare statement
+ * ("You said you took a class a few years ago.") fails.
+ */
+export function asksSomething(text: string): boolean {
+  if (text.includes("?")) return true;
+  return text
+    .split(/(?<=[.!])\s+|\s+[—–-]\s+|:\s+/)
+    .some((sentence) => {
+      const first = sentence.trim().replace(/^["'“‘(]+/, "").split(/[\s,]+/)[0]?.toLowerCase() ?? "";
+      return ASK_VERBS.has(first);
+    });
+}
 
 /** "parks-2" -> "parks"; the self-introduction slot "intro-1" -> "self". */
 function topicOfSlot(slotId: string): string {
@@ -115,6 +137,7 @@ async function askClaude(
   slots: Slot[],
   priorByTopic: Map<string, string[]>,
   rejected: Map<string, string[]>,
+  notQuestions: Map<string, string[]>,
 ): Promise<Map<string, string>> {
   const topics = [...new Set(slots.map((s) => s.topic))];
   const priorBlock = topics
@@ -130,6 +153,11 @@ async function askClaude(
     .map(([slot, texts]) => `- ${slot}: ${texts.map((t) => JSON.stringify(t)).join(" | ")}`)
     .join("\n");
 
+  const notQuestionBlock = [...notQuestions.entries()]
+    .filter(([, texts]) => texts.length > 0)
+    .map(([slot, texts]) => `- ${slot}: ${texts.map((t) => JSON.stringify(t)).join(" | ")}`)
+    .join("\n");
+
   const prompt = `## Examinee's survey for this sitting
 ${describeSurvey(survey)}
 
@@ -138,7 +166,7 @@ ${slots.map(describeSlot).join("\n\n")}
 
 ## Already asked to this examinee — do not repeat or lightly reword
 ${priorBlock}
-${rejectedBlock ? `\n## Your earlier drafts that were rejected as too close to past questions — go in a clearly different direction\n${rejectedBlock}\n` : ""}`;
+${rejectedBlock ? `\n## Your earlier drafts that were rejected as too close to past questions — go in a clearly different direction\n${rejectedBlock}\n` : ""}${notQuestionBlock ? `\n## Your earlier drafts that were rejected because they ask nothing — each item must end with a question or a clear request\n${notQuestionBlock}\n` : ""}`;
 
   const stream = client.beta.messages.stream({
     model: QUESTION_MODEL,
@@ -262,6 +290,7 @@ export async function prepareFreshExam(
   const rejected = new Map<string, string[]>();
   const reject = (slotId: string, text: string) =>
     rejected.set(slotId, [...(rejected.get(slotId) ?? []), text]);
+  const notQuestions = new Map<string, string[]>();
 
   /** The three role-play items are one scenario: they pass or fail together. */
   const isRoleplay = (s: Slot) => s.type.startsWith("roleplay");
@@ -282,7 +311,7 @@ export async function prepareFreshExam(
       const pending = slots.filter((s) => !final.has(s.id));
       if (pending.length === 0) break;
       try {
-        const drafts = await askClaude(client, level, survey, pending, priorByTopic, rejected);
+        const drafts = await askClaude(client, level, survey, pending, priorByTopic, rejected, notQuestions);
 
         // 1. Lexical check against history and against the rest of this set.
         const roundIndex = new NoveltyIndex();
@@ -290,6 +319,11 @@ export async function prepareFreshExam(
         for (const slot of pending) {
           const text = drafts.get(slot.id);
           if (!text) continue;
+          // 0. A statement that asks nothing is sent back to be rewritten.
+          if (!asksSomething(text)) {
+            notQuestions.set(slot.id, [...(notQuestions.get(slot.id) ?? []), text]);
+            continue;
+          }
           if (index.repeats(text) || roundIndex.repeats(text)) {
             reject(slot.id, text);
             continue;
