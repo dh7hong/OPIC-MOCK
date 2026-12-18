@@ -17,9 +17,9 @@ import { pickAmericanVoice } from "./voice";
 /**
  * Pace of exam questions relative to the speech service's natural speed.
  * Examinees found full speed too fast; 70% then felt too slow, so questions
- * play at 84% (70% sped up by a fifth).
+ * were sped up to 84% (70% plus a fifth), and then 5% more, to 88.2%.
  */
-export const QUESTION_TEMPO = 0.84;
+export const QUESTION_TEMPO = 0.882;
 
 /** Gain at 100% on the volume slider. */
 export const MAX_GAIN = 2;
