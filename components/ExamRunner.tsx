@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { SurveyForm } from "./SurveyForm";
 import { LevelPicker } from "./LevelPicker";
+import { PrepProgress } from "./PrepProgress";
 import { loadQuestionVolume, preloadQuestionAudio } from "@/lib/question-speech";
 import { QuestionAudio, MAX_PLAYS } from "./QuestionAudio";
 import { Timer, formatClock } from "./Timer";
@@ -182,6 +183,26 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
   const prepRef = useRef(new Map<string, Promise<ExamQuestion[]>>());
   const [preparing, setPreparing] = useState(false);
   const [prepError, setPrepError] = useState<string | null>(null);
+  /** When the request now being waited on started (it may have begun in the background). */
+  const prepStartedRef = useRef(new WeakMap<Promise<ExamQuestion[]>, number>());
+  const [prepStartedAt, setPrepStartedAt] = useState<number | null>(null);
+  const [prepDone, setPrepDone] = useState(false);
+
+  /** Waits for a set of questions while the progress bar runs, ending at 100%. */
+  const awaitQuestions = useCallback(async (promise: Promise<ExamQuestion[]>) => {
+    setPrepError(null);
+    setPrepDone(false);
+    setPrepStartedAt(prepStartedRef.current.get(promise) ?? Date.now());
+    setPreparing(true);
+    try {
+      const built = await promise;
+      setPrepDone(true);
+      await new Promise((r) => setTimeout(r, 400)); // let 100% show
+      return built;
+    } finally {
+      setPreparing(false);
+    }
+  }, []);
 
   const requestQuestions = useCallback(
     (s: Survey, part: 1 | 2, level: Difficulty): Promise<ExamQuestion[]> => {
@@ -203,6 +224,7 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
       }
       return data.questions;
     })();
+    prepStartedRef.current.set(promise, Date.now());
     // A failed attempt must not be reused; the next request starts over.
     promise.catch(() => {
       if (prepRef.current.get(key) === promise) prepRef.current.delete(key);
@@ -486,16 +508,12 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
     } catch {
       return; // the hook surfaces the error
     }
-    setPrepError(null);
-    setPreparing(true);
     let built: ExamQuestion[];
     try {
-      built = await requestQuestions(survey, 1, level1);
+      built = await awaitQuestions(requestQuestions(survey, 1, level1));
     } catch (e) {
       setPrepError(e instanceof Error ? e.message : "Could not prepare your questions.");
       return;
-    } finally {
-      setPreparing(false);
     }
     setLevel2(null);
     setQuestions(built);
@@ -506,7 +524,7 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
     attemptRef.current = new Map();
     setDeadline(Date.now() + EXAM_TIME_LIMIT_SEC * 1000);
     setStage("exam");
-  }, [recorder, survey, level1, requestQuestions]);
+  }, [recorder, survey, level1, requestQuestions, awaitQuestions]);
 
   // Questions 7–15 at the first level are prepared during questions 5–6, so
   // keeping the same level needs no wait.
@@ -519,16 +537,12 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
   /** Second level chosen: fetch questions 7–15 and restart the clock. */
   const continueExam = useCallback(async () => {
     if (!level2) return;
-    setPrepError(null);
-    setPreparing(true);
     let built: ExamQuestion[];
     try {
-      built = await requestQuestions(survey, 2, level2);
+      built = await awaitQuestions(requestQuestions(survey, 2, level2));
     } catch (e) {
       setPrepError(e instanceof Error ? e.message : "Could not prepare your questions.");
       return;
-    } finally {
-      setPreparing(false);
     }
     // The choice and the wait for questions do not count against the clock.
     const pausedFor = Date.now() - pausedAtRef.current;
@@ -673,6 +687,11 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
           onConfirm={continueExam}
           confirmLabel={`Continue to question ${FIRST_PART_COUNT + 1}`}
           busy={preparing ? "Preparing your next questions…" : null}
+          progress={
+            preparing && prepStartedAt !== null ? (
+              <PrepProgress startedAt={prepStartedAt} done={prepDone} label="Preparing your next questions" />
+            ) : null
+          }
           error={prepError}
           volume={volume}
         />
@@ -693,6 +712,11 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
           onBack={() => setStage("level")}
           onStart={beginExam}
           preparing={preparing}
+          prepProgress={
+            preparing && prepStartedAt !== null ? (
+              <PrepProgress startedAt={prepStartedAt} done={prepDone} />
+            ) : null
+          }
           prepError={prepError}
           recorderPhase={recorder.phase}
           recorderError={recorder.error}
@@ -1094,6 +1118,7 @@ function Briefing({
   onBack,
   onStart,
   preparing,
+  prepProgress,
   prepError,
   recorderPhase,
   recorderError,
@@ -1109,6 +1134,7 @@ function Briefing({
   onBack: () => void;
   onStart: () => void;
   preparing: boolean;
+  prepProgress: React.ReactNode;
   prepError: string | null;
   recorderPhase: string;
   recorderError: string | null;
@@ -1262,6 +1288,7 @@ function Briefing({
           Back to difficulty
         </button>
       </div>
+      {prepProgress}
       <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.875rem" }}>
         Your browser will ask for microphone access once. The clock starts once your questions are
         ready. Every sitting uses questions you have never been asked before.

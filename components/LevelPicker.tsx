@@ -14,6 +14,8 @@ interface Props {
   confirmLabel: string;
   /** Shown on the confirm button and locks the picker while true. */
   busy?: string | null;
+  /** Shown under the buttons while busy, e.g. a progress bar. */
+  progress?: React.ReactNode;
   error?: string | null;
   onBack?: () => void;
   backLabel?: string;
@@ -32,6 +34,7 @@ export function LevelPicker({
   onConfirm,
   confirmLabel,
   busy,
+  progress,
   error,
   onBack,
   backLabel = "Back",
@@ -221,6 +224,7 @@ export function LevelPicker({
           </button>
         )}
       </div>
+      {progress}
     </div>
   );
 }
