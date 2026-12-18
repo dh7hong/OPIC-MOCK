@@ -22,8 +22,11 @@ import { describeSurvey, type Survey } from "@/lib/survey";
  * role-play arc. Claude then writes a fresh variation of each slot, told what
  * this user has already been asked on those topics. Every result is checked
  * locally against the user's full question history; a slot that comes back
- * too close to an earlier question is rewritten, and a set is never handed
- * out with a repeat in it.
+ * too close to an earlier question is rewritten, up to three rounds. A slot
+ * that is still too close after that gets the writer's latest draft anyway
+ * (or the bank question), so a sitting is never refused over the repeat rule.
+ * The self-introduction is exempt from the repeat checks: every sitting opens
+ * with it.
  */
 
 export const QUESTION_MODEL = process.env.OPIC_QUESTION_MODEL ?? "claude-opus-5-5";
@@ -291,9 +294,16 @@ export async function prepareFreshExam(
   const reject = (slotId: string, text: string) =>
     rejected.set(slotId, [...(rejected.get(slotId) ?? []), text]);
   const notQuestions = new Map<string, string[]>();
+  /** Each slot's most recent usable draft (one that asks something), even if it was judged a repeat. */
+  const latestDraft = new Map<string, string>();
 
   /** The three role-play items are one scenario: they pass or fail together. */
   const isRoleplay = (s: Slot) => s.type.startsWith("roleplay");
+  /**
+   * Every sitting opens with "introduce yourself", so after a few sittings any
+   * wording of it looks like a repeat. It is exempt from the repeat checks.
+   */
+  const isIntro = (s: Slot) => s.type === "self-intro";
 
   const commit = (accepted: { slot: Slot; text: string }[]) => {
     for (const c of accepted) {
@@ -324,6 +334,11 @@ export async function prepareFreshExam(
             notQuestions.set(slot.id, [...(notQuestions.get(slot.id) ?? []), text]);
             continue;
           }
+          latestDraft.set(slot.id, text);
+          if (isIntro(slot)) {
+            candidates.push({ slot, text });
+            continue;
+          }
           if (index.repeats(text) || roundIndex.repeats(text)) {
             reject(slot.id, text);
             continue;
@@ -333,7 +348,11 @@ export async function prepareFreshExam(
         }
 
         // 2. Semantic check for paraphrases the lexical check cannot see.
-        const paraphrases = await judgeRepeats(client, candidates, priorByTopic);
+        const paraphrases = await judgeRepeats(
+          client,
+          candidates.filter((c) => !isIntro(c.slot)),
+          priorByTopic,
+        );
         candidates = candidates.filter((c) => {
           if (!paraphrases.has(c.slot.id)) return true;
           reject(c.slot.id, c.text);
@@ -367,14 +386,25 @@ export async function prepareFreshExam(
       .map((s) => ({ slot: s, text: s.text })),
   );
 
-  const missing = slots.filter((s) => !final.has(s.id));
-  if (missing.length > 0) {
-    console.error("[fresh-questions] could not fill", missing.map((s) => s.id), lastError);
-    throw new FreshQuestionsError(
-      apiKey
-        ? "Could not prepare a set of questions you have not seen before. Please try again in a moment."
-        : "Fresh questions need ANTHROPIC_API_KEY to be configured, and you have already seen the built-in questions for these topics.",
-    );
+  // Never refuse a sitting over the repeat rule. A slot still empty gets the
+  // writer's latest draft for it, even one judged close to an earlier
+  // question, and failing that the bank question. The role play takes the
+  // latest drafts only as a complete set, so its scenario stays consistent.
+  const stillMissing = slots.filter((s) => !final.has(s.id));
+  if (stillMissing.length > 0) {
+    console.warn("[fresh-questions] using closest drafts for", stillMissing.map((s) => s.id));
+  }
+  const rpStill = stillMissing.filter(isRoleplay);
+  const rpDraftsOk = rpStill.every((s) => latestDraft.has(s.id));
+  commit(
+    stillMissing.map((s) => {
+      const draft = latestDraft.get(s.id);
+      const useDraft = draft !== undefined && (!isRoleplay(s) || rpDraftsOk);
+      return { slot: s, text: useDraft ? draft : s.text };
+    }),
+  );
+  if (stillMissing.length > 0 && lastError) {
+    console.error("[fresh-questions] last generation error", lastError);
   }
 
   const questions = slots.map(({ position: _p, ...q }) => ({ ...q, text: final.get(q.id)! }));
