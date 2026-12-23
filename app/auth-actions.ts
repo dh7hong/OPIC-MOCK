@@ -114,42 +114,45 @@ export async function login(_prev: AuthFormState, form: FormData): Promise<AuthF
 export async function signup(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
   if (!process.env.DATABASE_URL) return noDatabase();
 
+  const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
   const email = normalizeEmail(String(form.get("email") ?? ""));
   const password = String(form.get("password") ?? "");
   const confirm = String(form.get("confirm") ?? "");
 
   const fieldErrors: NonNullable<AuthFormState>["fieldErrors"] = {};
+  if (!name) fieldErrors.name = "Enter the student name.";
   if (!EMAIL_RE.test(email) || email.length > 254) fieldErrors.email = "Enter a valid email address.";
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
   else if (password.length > 200) fieldErrors.password = "Use at most 200 characters.";
   if (confirm !== password) fieldErrors.confirm = "The passwords do not match.";
 
-  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, email };
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, email, name };
 
   if (email === ADMIN_EMAIL) {
-    return { error: "This email is reserved. Sign in instead.", email };
+    return { error: "This email is reserved. Sign in instead.", email, name };
   }
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (existing) {
-    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email };
+    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email, name };
   }
 
   let userId: string;
   try {
     const created = await prisma.user.create({
-      data: { email, role: "user", passwordHash: await hashPassword(password) },
+      data: { email, name, role: "user", passwordHash: await hashPassword(password) },
       select: { id: true },
     });
     userId = created.id;
   } catch {
     // A double-submit can race the uniqueness check above.
-    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email };
+    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email, name };
   }
 
   await startSession(userId);
-  // A new account fills in the profile page (student name) first.
-  redirect("/profile");
+  // The name was given here, so a new account goes straight to the
+  // speaker and microphone check.
+  redirect("/check");
 }
 
 export type ProfileFormState = { error?: string; saved?: boolean; name?: string } | undefined;
