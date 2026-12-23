@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import {
   ADMIN_EMAIL,
   endSession,
+  getCurrentUser,
   getDummyHash,
   hashPassword,
   normalizeEmail,
@@ -105,53 +106,67 @@ export async function login(_prev: AuthFormState, form: FormData): Promise<AuthF
 
   failures.delete(`e:${email}`);
   await startSession(user.id);
-  // Every sign-in and sign-up starts with the speaker and microphone check,
-  // which then goes on to the home page.
-  redirect("/check");
+  // A student who has not filled in the profile page does that first; then
+  // every sign-in goes to the speaker and microphone check.
+  redirect(user.name?.trim() ? "/check" : "/profile");
 }
 
 export async function signup(_prev: AuthFormState, form: FormData): Promise<AuthFormState> {
   if (!process.env.DATABASE_URL) return noDatabase();
 
-  const name = String(form.get("name") ?? "").trim().slice(0, 80);
   const email = normalizeEmail(String(form.get("email") ?? ""));
   const password = String(form.get("password") ?? "");
   const confirm = String(form.get("confirm") ?? "");
 
   const fieldErrors: NonNullable<AuthFormState>["fieldErrors"] = {};
-  if (!name) fieldErrors.name = "Enter your name.";
   if (!EMAIL_RE.test(email) || email.length > 254) fieldErrors.email = "Enter a valid email address.";
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters.";
   else if (password.length > 200) fieldErrors.password = "Use at most 200 characters.";
   if (confirm !== password) fieldErrors.confirm = "The passwords do not match.";
 
-  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, email, name };
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, email };
 
   if (email === ADMIN_EMAIL) {
-    return { error: "This email is reserved. Sign in instead.", email, name };
+    return { error: "This email is reserved. Sign in instead.", email };
   }
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (existing) {
-    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email, name };
+    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email };
   }
 
   let userId: string;
   try {
     const created = await prisma.user.create({
-      data: { email, name, role: "user", passwordHash: await hashPassword(password) },
+      data: { email, role: "user", passwordHash: await hashPassword(password) },
       select: { id: true },
     });
     userId = created.id;
   } catch {
     // A double-submit can race the uniqueness check above.
-    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email, name };
+    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email };
   }
 
   await startSession(userId);
-  // Every sign-in and sign-up starts with the speaker and microphone check,
-  // which then goes on to the home page.
-  redirect("/check");
+  // A new account fills in the profile page (student name) first.
+  redirect("/profile");
+}
+
+export type ProfileFormState = { error?: string; saved?: boolean; name?: string } | undefined;
+
+/** Saves the student name from the profile page. */
+export async function saveProfile(_prev: ProfileFormState, form: FormData): Promise<ProfileFormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=%2Fprofile");
+
+  const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+  if (!name) return { error: "Enter the student name.", name };
+
+  await prisma.user.update({ where: { id: user.id }, data: { name } });
+
+  // The first time through, sign-in goes on to the speaker and microphone check.
+  if (!user.name?.trim()) redirect("/check");
+  return { saved: true, name };
 }
 
 export async function logout(): Promise<void> {

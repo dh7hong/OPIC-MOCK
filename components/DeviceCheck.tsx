@@ -88,7 +88,7 @@ export function DeviceCheck({
           2 · Microphone <span style={{ fontWeight: 500, color: "var(--text-secondary)" }} lang="ko">· 마이크</span>
         </h2>
         <p style={{ margin: "0 0 1rem", fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-          Press a button, say the sentence shown, and check that the words come back correctly. Test
+          Click a button, say the sentence shown above it, and check that the words come back correctly. Test
           the language you will answer in, or both. ·{" "}
           <span lang="ko">버튼을 누르고 문장을 말한 뒤, 제대로 인식되는지 확인하세요.</span>
         </p>
@@ -354,6 +354,11 @@ function MicTest({
       lang={ko ? "ko" : "en"}
       style={{ padding: "0.875rem 1rem", borderRadius: 8, border: "1px solid var(--border)" }}
     >
+      <p style={{ margin: "0 0 0.6rem", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
+        {ko ? "아래 버튼을 누르고 이렇게 말해 보세요: " : "Click on the button below and say: "}
+        <span style={{ color: "var(--text-primary)", fontWeight: 550 }}>“{sayThis}”</span>
+      </p>
+
       <div style={{ display: "flex", gap: "0.875rem", alignItems: "center", flexWrap: "wrap" }}>
         <button
           type="button"
@@ -378,10 +383,6 @@ function MicTest({
         {recording && <InputLevel level={recorder.level} />}
       </div>
 
-      <p style={{ margin: "0.6rem 0 0", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-        {ko ? "이렇게 말해 보세요: " : "Say: "}
-        <span style={{ color: "var(--text-primary)", fontWeight: 550 }}>“{sayThis}”</span>
-      </p>
 
       {recording && recorder.liveTranscription && (recorder.finalText || recorder.interim) && (
         <p style={{ margin: "0.5rem 0 0", fontSize: "0.875rem", color: "var(--text-muted)" }}>

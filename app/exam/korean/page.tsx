@@ -9,6 +9,6 @@ export const metadata = {
 
 /** The optional exam: English questions, answered in Korean, graded in translation. */
 export default async function KoreanExamPage() {
-  await requireUser("/exam/korean");
-  return <ExamRunner answerLanguage="ko" />;
+  const user = await requireUser("/exam/korean");
+  return <ExamRunner answerLanguage="ko" studentName={user.name ?? ""} />;
 }

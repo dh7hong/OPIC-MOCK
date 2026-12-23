@@ -172,7 +172,7 @@ body {
   align-items: center;
   gap: 1.25rem;
 }
-.site-nav > a:first-child {
+.site-nav > .site-title {
   white-space: nowrap;
 }
 
@@ -988,4 +988,57 @@ a.learn-lesson:hover {
   gap: 0.5rem;
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Three-bar site menu
+   --------------------------------------------------------------------------- */
+.site-menu {
+  position: relative;
+  display: flex;
+  margin-right: -0.5rem;
+}
+.site-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.site-menu-button:hover,
+.site-menu-button[aria-expanded="true"] {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+.site-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 50;
+  min-width: 240px;
+  padding: 0.35rem;
+  display: grid;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.site-menu-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.site-menu-item:hover,
+.site-menu-item:focus-visible {
+  background: var(--surface-2);
+}
+.site-menu-item[aria-current="page"] {
+  font-weight: 650;
+  color: var(--seq-650);
 }

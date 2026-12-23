@@ -8,6 +8,6 @@ export const metadata = {
 };
 
 export default async function ExamPage() {
-  await requireUser("/exam");
-  return <ExamRunner />;
+  const user = await requireUser("/exam");
+  return <ExamRunner studentName={user.name ?? ""} />;
 }

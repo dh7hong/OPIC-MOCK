@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import "./globals.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { SiteMenu } from "@/components/SiteMenu";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/auth-actions";
 
@@ -47,8 +49,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         >
           <nav className="site-nav">
+            {user && (
+              <Suspense fallback={null}>
+                <SiteMenu />
+              </Suspense>
+            )}
             <Link
               href="/"
+              className="site-title"
               style={{
                 fontWeight: 650,
                 textDecoration: "none",
@@ -76,21 +84,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             {user ? (
               <>
-                <span className="nav-user hide-narrow" title={user.email}>
+                <Link href="/profile" className="nav-user hide-narrow" title={user.email} style={{ textDecoration: "none" }}>
                   {user.role === "admin" ? "Admin" : user.name || user.email}
-                </span>
-                <Link href="/learn" className="nav-link">
-                  Learn
-                </Link>
-                <Link href="/history" className="nav-link">
-                  {user.role === "admin" ? "All results" : "My results"}
-                </Link>
-                <Link
-                  href="/exam"
-                  className="btn btn-primary"
-                  style={{ padding: "0.4rem 0.85rem", whiteSpace: "nowrap" }}
-                >
-                  Take the exam
                 </Link>
                 <form action={logout} style={{ display: "contents" }}>
                   <button type="submit" className="nav-link">

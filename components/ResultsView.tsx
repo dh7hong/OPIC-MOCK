@@ -521,22 +521,6 @@ function MetricsPanel({ metrics, translated = false }: { metrics: SessionMetrics
       target: "110–160",
     },
     {
-      label: METRIC_TARGETS.ttr.label,
-      value: metrics.avgTtr.toFixed(2),
-      unit: "TTR",
-      band: METRIC_TARGETS.ttr.good,
-      raw: metrics.avgTtr,
-      target: "0.42+",
-    },
-    {
-      label: METRIC_TARGETS.fillerRate.label,
-      value: `${(metrics.avgFillerRate * 100).toFixed(1)}%`,
-      unit: "(전체 단어 대비)",
-      band: METRIC_TARGETS.fillerRate.good,
-      raw: metrics.avgFillerRate,
-      target: "3% 미만",
-    },
-    {
       label: METRIC_TARGETS.avgAnswerSec.label,
       value: `${metrics.avgAnswerSec}`,
       unit: "초 (평균)",
@@ -552,20 +536,10 @@ function MetricsPanel({ metrics, translated = false }: { metrics: SessionMetrics
       raw: metrics.avgWordsPerSentence,
       target: "12–26",
     },
-    {
-      label: "문단 길이 답변",
-      value: `${Math.round(metrics.paragraphLengthRate * 100)}%`,
-      unit: "(전체 답변 대비)",
-      band: [0.7, 1] as [number, number],
-      raw: metrics.paragraphLengthRate,
-      target: "70%+",
-    },
   ];
-  // Speed and filler figures taken from a translation say nothing about the
-  // examinee's speech, so they are left out of a Korean-answer report.
-  const tiles = translated
-    ? allTiles.filter((t) => t.label !== METRIC_TARGETS.wpm.label && t.label !== METRIC_TARGETS.fillerRate.label)
-    : allTiles;
+  // Speed figures taken from a translation say nothing about the examinee's
+  // speech, so they are left out of a Korean-answer report.
+  const tiles = translated ? allTiles.filter((t) => t.label !== METRIC_TARGETS.wpm.label) : allTiles;
 
   return (
     <section className="card" style={{ padding: "1.5rem", marginTop: "1rem" }}>
@@ -926,18 +900,6 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
                 {a.wpm.toFixed(0)}
               </span>{" "}
               단어/분
-            </span>
-            <span>
-              어휘 다양성(TTR){" "}
-              <span className="mono" style={{ fontWeight: 650 }}>
-                {a.ttr.toFixed(2)}
-              </span>
-            </span>
-            <span>
-              <span className="mono" style={{ fontWeight: 650 }}>
-                {(a.fillerRate * 100).toFixed(1)}%
-              </span>{" "}
-              군말 비율
             </span>
           </div>
         )}

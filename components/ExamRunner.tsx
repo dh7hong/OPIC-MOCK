@@ -107,7 +107,26 @@ function audioExtension(mime: string): string {
   return "webm";
 }
 
-export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerLanguage }) {
+/** "Student Name - Dec 23, 2026, 2:05 PM", the default label for an attempt. */
+function attemptLabel(studentName: string, at: Date): string {
+  const when = at.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return studentName.trim() ? `${studentName.trim()} - ${when}` : when;
+}
+
+export function ExamRunner({
+  answerLanguage = "en",
+  studentName = "",
+}: {
+  answerLanguage?: AnswerLanguage;
+  /** From the profile page; starts the attempt's label. */
+  studentName?: string;
+}) {
   const korean = answerLanguage === "ko";
   const router = useRouter();
 
@@ -155,6 +174,14 @@ export function ExamRunner({ answerLanguage = "en" }: { answerLanguage?: AnswerL
     }
   }, []);
   const [examinee, setExaminee] = useState("");
+  // The label is filled in on the "Before you begin" page as the student's
+  // name and the date and time; it can still be edited there.
+  const labelledRef = useRef(false);
+  useEffect(() => {
+    if (stage !== "briefing" || labelledRef.current) return;
+    labelledRef.current = true;
+    setExaminee((cur) => cur || attemptLabel(studentName, new Date()));
+  }, [stage, studentName]);
   const [revealText, setRevealText] = useState(false);
   // Answering stays locked while the prompt is being read aloud.
   const [promptSpeaking, setPromptSpeaking] = useState(false);
@@ -1175,13 +1202,13 @@ function Briefing({
 
       <div className="card" style={{ padding: "1.25rem 1.5rem", marginBottom: "1.25rem" }}>
         <label htmlFor="examinee" style={{ display: "block", fontWeight: 500, marginBottom: "0.5rem" }}>
-          Label for this attempt <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>(optional)</span>
+          Label for this attempt
         </label>
         <input
           id="examinee"
           value={examinee}
           onChange={(e) => setExaminee(e.target.value)}
-          placeholder="e.g. Daniel — attempt 1"
+          placeholder="Student name - date and time"
           style={{
             width: "100%",
             maxWidth: 380,

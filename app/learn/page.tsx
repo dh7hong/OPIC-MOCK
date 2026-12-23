@@ -8,7 +8,7 @@ import { courseProgress } from "@/lib/learn/progress";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Beginner course — OPIc Mock",
+  title: "OPIc English Full Course — OPIc Mock",
 };
 
 export default async function LearnHome() {
@@ -44,7 +44,7 @@ export default async function LearnHome() {
   return (
     <main style={{ maxWidth: 1040, margin: "0 auto", padding: "3rem 1.25rem 5rem" }}>
       <section style={{ maxWidth: "62ch" }}>
-        <p className="learn-kicker">Beginner course · 기초 과정</p>
+        <p className="learn-kicker">OPIc English Full Course · 기초 과정</p>
         <h1 style={{ fontSize: "2.25rem", lineHeight: 1.15, letterSpacing: "-0.02em", margin: "0 0 0.75rem", fontWeight: 650 }}>
           OPIc English from the first sentence
         </h1>

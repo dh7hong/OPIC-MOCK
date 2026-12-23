@@ -36,21 +36,6 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: strin
         <form action={action} noValidate>
           <input type="hidden" name="next" value={next} />
 
-          {isSignup && (
-            <Field label="Name" error={fe.name} htmlFor="name">
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                required
-                maxLength={80}
-                defaultValue={state?.name ?? ""}
-                aria-invalid={Boolean(fe.name)}
-                className="field-input"
-              />
-            </Field>
-          )}
 
           <Field label="Email" error={fe.email} htmlFor="email">
             <input
