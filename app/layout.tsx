@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SiteMenu } from "@/components/SiteMenu";
+import { SiteTabs } from "@/components/SiteTabs";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/app/auth-actions";
 
@@ -51,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <nav className="site-nav">
             {user && (
               <Suspense fallback={null}>
-                <SiteMenu />
+                <SiteMenu isAdmin={user.role === "admin"} />
               </Suspense>
             )}
             <Link
@@ -84,8 +85,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             {user ? (
               <>
+                {user.role === "admin" && (
+                  <Link href="/admin" className="nav-link hide-narrow">
+                    Admin
+                  </Link>
+                )}
                 <Link href="/profile" className="nav-user hide-narrow" title={user.email} style={{ textDecoration: "none" }}>
-                  {user.role === "admin" ? "Admin" : user.name || user.email}
+                  {user.name?.trim() || user.email}
                 </Link>
                 <form action={logout} style={{ display: "contents" }}>
                   <button type="submit" className="nav-link">
@@ -110,6 +116,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <ThemeToggle />
           </nav>
         </header>
+        {user && (
+          <Suspense fallback={null}>
+            <SiteTabs isAdmin={user.role === "admin"} />
+          </Suspense>
+        )}
         {children}
       </body>
     </html>

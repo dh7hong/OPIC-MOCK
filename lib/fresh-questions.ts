@@ -10,6 +10,7 @@ import {
   type Difficulty,
 } from "@/lib/levels";
 import { describeSurvey, type Survey } from "@/lib/survey";
+import { buildPracticeTemplate, type PracticeType } from "@/lib/practice";
 
 /**
  * Builds a sitting in which every question is new to this user, in two
@@ -35,13 +36,7 @@ const PRIOR_PER_TOPIC = 40;
 
 export class FreshQuestionsError extends Error {}
 
-function systemPrompt(level: Difficulty): string {
-  return `You write questions for a mock OPIc (Oral Proficiency Interview – computer) exam. You are given some slots of a template form. For each slot, write a NEW question that keeps the slot's question type and topic, pitched at the difficulty level below, and is a genuinely different question — a different angle, scenario, time frame, or detail — not a paraphrase. The template's wording is written for the hardest level; rewrite it to the level below, simplifying where the level asks for it.
-
-## Difficulty: self-assessment level ${level} of 6
-${DIFFICULTY_INFO[level].writerGuide}
-
-Structure, at every level:
+const SURVEY_RULES = `Structure, at every level:
 - the three role-play items form ONE linked scenario: (1) ask the other person questions, (2) a problem arises and you must explain it and make a request, (3) propose alternatives. Invent a fresh scenario for this topic and keep it consistent across the three items. Role-play prompts are addressed to the examinee as "I'd like to give you a situation and ask you to act it out." or similar, varying the wording;
 - the closing pair is an opinion question followed by a hypothetical, both on the given theme, at the depth the level allows;
 - the self-introduction slot stays an invitation to introduce oneself, but vary its wording and what it invites them to include.
@@ -50,9 +45,27 @@ The examinee's survey changes every sitting, so it can include any mix of profil
 - Every topic slot is built on something the examinee selected. Mention the specific choice (e.g. the sport, the place, the kind of trip) rather than the general topic.
 - Weave the profile answers into the slots where they fit naturally, so that across the sitting most of the profile answers come up at least once: e.g. who they go with, the season, the area they live in, their meals, their reason for learning English. Keep each slot's topic and question type.
 - Build the role play and the closing pair around the examinee's life as the survey describes it where the theme allows.
-- Never contradict an answer: do not ask someone who lives alone about their family at home, someone who does not exercise about their training routine, or a student about their manager.
+- Never contradict an answer: do not ask someone who lives alone about their family at home, someone who does not exercise about their training routine, or a student about their manager.`;
 
-Style: the voice of the OPIc virtual interviewer — natural spoken English, second person, no numbering, no quotation marks around the whole question, and the length the level asks for. Mention the survey choice where the template does ("You indicated in the survey that…") but word it differently.
+const PRACTICE_RULES = (p: PracticeType) => `## This is a practice set, not a full sitting
+The examinee chose to drill one OPIc question type: ${p.label}. Every slot is that type. Keep each slot's question type exactly, and put each slot on its own everyday topic (the template's topic, or a close everyday alternative) so the five questions feel like five different OPIc items of this type. There is no survey: do not write "You indicated in the survey…"; ask about the examinee's own life in general terms instead (e.g. "Tell me about a café you like to go to…").
+
+What a rater looks for in this type, so the question must invite it: ${p.raterFocus}
+
+Role-play slots that share a topic form ONE linked scenario, in order: (1) ask the other person questions, (2) a problem arises and you explain it and make a request, (3) propose alternatives. Slots on a different topic are a second, separate scenario.`;
+
+function systemPrompt(level: Difficulty, practice?: PracticeType): string {
+  const surveyRules = practice
+    ? PRACTICE_RULES(practice)
+    : SURVEY_RULES;
+  return `You write questions for a mock OPIc (Oral Proficiency Interview – computer) exam. You are given some slots of a template form. For each slot, write a NEW question that keeps the slot's question type and topic, pitched at the difficulty level below, and is a genuinely different question — a different angle, scenario, time frame, or detail — not a paraphrase. The template's wording is written for the hardest level; rewrite it to the level below, simplifying where the level asks for it.
+
+## Difficulty: self-assessment level ${level} of 6
+${DIFFICULTY_INFO[level].writerGuide}
+
+${surveyRules}
+
+Style: the voice of the OPIc virtual interviewer — natural spoken English, second person, no numbering, no quotation marks around the whole question, and the length the level asks for.${practice ? "" : ' Mention the survey choice where the template does ("You indicated in the survey that…") but word it differently.'}
 
 Every item must actually ask the examinee something: end with a question ("…?") or a clear request ("Tell me…", "Describe…", "Call the store and ask…"). A statement on its own, such as "You said you took a class a few years ago.", is not a question. When the level allows only one short sentence, fold the survey reference into the question itself ("You took a class a few years ago — what was it like?") or leave the reference out.
 
@@ -136,11 +149,12 @@ function describeSlot(s: Slot): string {
 async function askClaude(
   client: Anthropic,
   level: Difficulty,
-  survey: Survey,
+  survey: Survey | null,
   slots: Slot[],
   priorByTopic: Map<string, string[]>,
   rejected: Map<string, string[]>,
   notQuestions: Map<string, string[]>,
+  practice?: PracticeType,
 ): Promise<Map<string, string>> {
   const topics = [...new Set(slots.map((s) => s.topic))];
   const priorBlock = topics
@@ -161,8 +175,7 @@ async function askClaude(
     .map(([slot, texts]) => `- ${slot}: ${texts.map((t) => JSON.stringify(t)).join(" | ")}`)
     .join("\n");
 
-  const prompt = `## Examinee's survey for this sitting
-${describeSurvey(survey)}
+  const prompt = `${survey ? `## Examinee's survey for this sitting\n${describeSurvey(survey)}` : `## Practice set: ${practice?.label ?? "one question type"} (no survey)`}
 
 ## Slots to write (return exactly one question per slot id)
 ${slots.map(describeSlot).join("\n\n")}
@@ -176,7 +189,7 @@ ${rejectedBlock ? `\n## Your earlier drafts that were rejected as too close to p
     max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: systemPrompt(level),
+    system: systemPrompt(level, practice),
     // Low effort: the examinee is waiting on this before the clock starts.
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     messages: [{ role: "user", content: prompt }],
@@ -279,6 +292,35 @@ export async function prepareFreshExam(
     }))
     .filter((s) => (part === 1 ? s.position <= FIRST_PART_COUNT : s.position > FIRST_PART_COUNT));
 
+  return freshen(userId, slots, level, survey);
+}
+
+/**
+ * A five-question practice set of one question type, every question new to
+ * this user. Practice questions share the exam's history, so a question met
+ * in practice is not met again in an exam, and the other way round.
+ */
+export async function prepareFreshPractice(
+  userId: string,
+  practice: PracticeType,
+  level: Difficulty,
+  seed: number,
+): Promise<ExamQuestion[]> {
+  const slots: Slot[] = buildPracticeTemplate(practice, seed).map((q, i) => ({
+    ...q,
+    targetSec: scaledTargetSec(q.targetSec, level),
+    position: i + 1,
+  }));
+  return freshen(userId, slots, level, null, practice);
+}
+
+async function freshen(
+  userId: string,
+  slots: Slot[],
+  level: Difficulty,
+  survey: Survey | null,
+  practice?: PracticeType,
+): Promise<ExamQuestion[]> {
   const history = await loadHistory(userId);
   const index = new NoveltyIndex(history.map((h) => h.text));
 
@@ -297,7 +339,7 @@ export async function prepareFreshExam(
   /** Each slot's most recent usable draft (one that asks something), even if it was judged a repeat. */
   const latestDraft = new Map<string, string>();
 
-  /** The three role-play items are one scenario: they pass or fail together. */
+  /** The role-play items are linked scenarios: they pass or fail together. */
   const isRoleplay = (s: Slot) => s.type.startsWith("roleplay");
   /**
    * Every sitting opens with "introduce yourself", so after a few sittings any
@@ -321,7 +363,7 @@ export async function prepareFreshExam(
       const pending = slots.filter((s) => !final.has(s.id));
       if (pending.length === 0) break;
       try {
-        const drafts = await askClaude(client, level, survey, pending, priorByTopic, rejected, notQuestions);
+        const drafts = await askClaude(client, level, survey, pending, priorByTopic, rejected, notQuestions, practice);
 
         // 1. Lexical check against history and against the rest of this set.
         const roundIndex = new NoveltyIndex();

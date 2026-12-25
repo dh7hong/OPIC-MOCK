@@ -14,7 +14,7 @@ export function ExamineeFilter({
   options: ExamineeOption[];
   value: string;
   /** Kept when switching examinee, so the English/Korean tab stays put. */
-  mode?: "en" | "ko";
+  mode?: "en" | "ko" | "practice";
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -32,7 +32,7 @@ export function ExamineeFilter({
           const v = e.target.value;
           const q = new URLSearchParams();
           if (v !== "all") q.set("user", v);
-          if (mode === "ko") q.set("mode", "ko");
+          if (mode !== "en") q.set("mode", mode);
           const qs = q.toString();
           startTransition(() => router.push(qs ? `/history?${qs}` : "/history"));
         }}

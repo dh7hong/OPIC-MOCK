@@ -177,6 +177,25 @@ Rate the answers as if the examinee had said exactly this English:
 
 `;
 
+/** What the grader is told about a practice-by-type drill. */
+export interface PracticeContext {
+  label: string;
+  raterFocus: string;
+}
+
+function practiceNote(p: PracticeContext, count: number): string {
+  return `## Important: this is a practice set of one question type
+This is not a full 15-question sitting. The examinee chose to drill one OPIc question type — ${p.label} — and answered ${count} questions of that type, all at one difficulty. Rate it as a certified OPIc rater would rate these answers:
+- Judge every answer against the function this type tests: ${p.raterFocus}
+- estimatedLevel is the level these answers SUSTAIN on this task type, using the same scale and ceiling principle as a full sitting. Say in the summary that it reflects one question type only, and which level this type points to.
+- The difficulty section's ceiling still applies. Where the guidance above refers to items this set does not contain (the closing pair, the role play, questions 7–15), ignore it; do not lower the level for missing item types.
+- confidence can be at most "moderate": one task type cannot confirm a whole-exam level.
+- task: weigh how fully each answer performed this type's specific function, not general talk on the topic.
+- nextLevelAdvice must be specific to answering this question type better (structures, openings, transitions and templates that work for it).
+
+`;
+}
+
 function buildUserPrompt(
   difficulty: { start: Difficulty; final: Difficulty },
   survey: Survey,
@@ -184,6 +203,7 @@ function buildUserPrompt(
   session: SessionMetrics,
   timeUsedSec: number,
   answerLanguage: "en" | "ko" = "en",
+  practice?: PracticeContext,
 ): string {
   const items = answers
     .map((a) => {
@@ -208,16 +228,26 @@ function buildUserPrompt(
 
   const start = DIFFICULTY_INFO[difficulty.start];
   const final = DIFFICULTY_INFO[difficulty.final];
-  return `A candidate has completed a ${answers.length}-question OPIc mock exam. Rate it.
-
-## Difficulty
+  const difficultyBlock = practice
+    ? `## Difficulty
+- All ${answers.length} questions: difficulty ${final.level} of 6 (pitched at ${final.range}).
+- Highest grade this set can award: ${final.ceiling}. Do not place the candidate, or any single answer, above ${final.ceiling}.`
+    : `## Difficulty
 - Questions 1–${FIRST_PART_COUNT}: difficulty ${start.level} of 6 (pitched at ${start.range}).
 - Questions ${FIRST_PART_COUNT + 1}–15: difficulty ${final.level} of 6 (pitched at ${final.range}).
-- Highest grade this sitting can award: ${final.ceiling}. Do not place the candidate, or any single answer, above ${final.ceiling}.
+- Highest grade this sitting can award: ${final.ceiling}. Do not place the candidate, or any single answer, above ${final.ceiling}.`;
 
-${answerLanguage === "ko" ? KOREAN_NOTE : ""}## Background survey the question set was built from
+  return `A candidate has completed a ${answers.length}-question OPIc ${practice ? `practice set (${practice.label})` : "mock exam"}. Rate it.
+
+${difficultyBlock}
+
+${practice ? practiceNote(practice, answers.length) : ""}${answerLanguage === "ko" ? KOREAN_NOTE : ""}${
+    practice
+      ? ""
+      : `## Background survey the question set was built from
 ${describeSurvey(survey)}
-
+`
+  }
 ## Whole-sitting measurements
 - Answered: ${session.answered} of ${answers.length} questions (${session.skipped} without usable speech)
 - Total speaking time: ${Math.round(session.totalSpeakingSec)}s across a ${Math.round(timeUsedSec / 60)}-minute sitting
@@ -259,6 +289,8 @@ export async function gradeExam(params: {
   timeUsedSec: number;
   /** "ko" when the transcripts are English translations of Korean answers. */
   answerLanguage?: "en" | "ko";
+  /** Set for a practice-by-type drill. */
+  practice?: PracticeContext;
 }): Promise<Evaluation> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new GraderNotConfiguredError();
@@ -285,6 +317,7 @@ export async function gradeExam(params: {
           params.sessionMetrics,
           params.timeUsedSec,
           params.answerLanguage ?? "en",
+          params.practice,
         ),
       },
     ],
@@ -324,6 +357,7 @@ export async function gradeExam(params: {
   const rubric = parsed.rubric ?? ({} as Evaluation["rubric"]);
   return {
     ...parsed,
+    confidence: params.practice && parsed.confidence === "high" ? "moderate" : parsed.confidence,
     estimatedLevel: cap(parsed.estimatedLevel),
     overallScore: clamp(parsed.overallScore, 0, 5, 0),
     rubric: {

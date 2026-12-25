@@ -9,6 +9,7 @@ import { gradeExam, GRADER_MODEL, GraderNotConfiguredError } from "@/lib/grader"
 import { EXAM_TIME_LIMIT_SEC } from "@/lib/questions";
 import { isOpicLevel, levelRank } from "@/lib/opic";
 import { isDifficulty } from "@/lib/levels";
+import { PRACTICE_TIME_LIMIT_SEC, getPracticeType } from "@/lib/practice";
 import type { AnswerSubmission, EvaluateRequest, EvaluateResponse } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -47,7 +48,10 @@ export async function POST(request: Request) {
   }
 
   const answers: AnswerSubmission[] = body.answers;
-  const answerLanguage = body.answerLanguage === "ko" ? "ko" : "en";
+  // A practice-by-type drill is answered in English only.
+  const practice = getPracticeType(body.practiceType);
+  const answerLanguage = !practice && body.answerLanguage === "ko" ? "ko" : "en";
+  const timeLimitSec = practice ? PRACTICE_TIME_LIMIT_SEC : EXAM_TIME_LIMIT_SEC;
   // Sittings from before the level choice existed were all difficulty 6.
   const start = isDifficulty(body.difficulty?.start) ? body.difficulty.start : 6;
   const final = isDifficulty(body.difficulty?.final) ? body.difficulty.final : start;
@@ -92,7 +96,7 @@ export async function POST(request: Request) {
   );
 
   const timeUsedSec = Math.min(
-    EXAM_TIME_LIMIT_SEC,
+    timeLimitSec,
     Math.max(0, Math.round(body.timeUsedSec ?? 0)),
   );
 
@@ -106,8 +110,9 @@ export async function POST(request: Request) {
         // The second choice: it set most of the questions and the grade ceiling.
         difficulty: final,
         answerLanguage,
+        practiceType: practice?.slug ?? null,
         survey: body.survey as unknown as Prisma.InputJsonValue,
-        timeLimitSec: EXAM_TIME_LIMIT_SEC,
+        timeLimitSec,
         timeUsedSec,
         status: "in_progress",
         metrics: sessionMetrics as unknown as Prisma.InputJsonValue,
@@ -188,6 +193,7 @@ export async function POST(request: Request) {
       sessionMetrics,
       timeUsedSec,
       answerLanguage,
+      practice: practice ? { label: practice.label, raterFocus: practice.raterFocus } : undefined,
     });
 
     const level = isOpicLevel(evaluation.estimatedLevel) ? evaluation.estimatedLevel : null;

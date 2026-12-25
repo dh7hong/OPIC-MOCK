@@ -78,6 +78,10 @@ model ExamSession {
   /// Korean, where each answer is translated to English before grading.
   answerLanguage String @default("en")
 
+  /// Set for a practice-by-type drill (e.g. "role-play"); null for a full
+  /// mock exam. Practice results are kept apart from exam results.
+  practiceType String?
+
   /// The background-survey answers the question set was built from.
   survey Json
 
@@ -116,6 +120,7 @@ model ExamSession {
   @@index([createdAt])
   @@index([userId, createdAt])
   @@index([userId, answerLanguage, createdAt])
+  @@index([userId, practiceType, createdAt])
 }
 
 /// One question + the spoken response to it.

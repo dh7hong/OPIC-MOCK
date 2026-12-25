@@ -26,6 +26,8 @@ export interface EvaluateRequest {
   examinee?: string;
   /** "ko" for the optional exam answered in Korean. Defaults to "en". */
   answerLanguage?: AnswerLanguage;
+  /** Slug of the question type for a practice-by-type drill; absent for a full exam. */
+  practiceType?: string;
   /** Chosen before question 1 (start) and before question 7 (final). */
   difficulty?: { start: Difficulty; final: Difficulty };
   survey: Survey;

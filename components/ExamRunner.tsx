@@ -19,6 +19,8 @@ import {
 import { getDevice, type DeviceInfo } from "@/lib/device";
 import { DIFFICULTY_INFO, FIRST_PART_COUNT, type Difficulty } from "@/lib/levels";
 import { EMPTY_SURVEY, buildSurveyForm, type Survey, type SurveyItem } from "@/lib/survey";
+import { PRACTICE_TIME_LIMIT_SEC, type PracticeType } from "@/lib/practice";
+import { setExamActive } from "@/lib/nav-guard";
 import type {
   AnswerLanguage,
   AnswerSubmission,
@@ -37,6 +39,7 @@ const LAST_SURVEY_KEY = "opic-mock:last-survey-questions";
 
 /** Rough grading time, for the progress bar. Korean sittings are translated first. */
 const EXPECTED_GRADING_SEC = { en: 100, ko: 160 } as const;
+const EXPECTED_PRACTICE_GRADING_SEC = 50;
 
 /** Longest the examinee waits on one answer's transcription before moving on is allowed. */
 const TRANSCRIBE_TIMEOUT_MS = 90_000;
@@ -108,7 +111,7 @@ function audioExtension(mime: string): string {
 }
 
 /** "Student Name - Dec 23, 2026, 2:05 PM", the default label for an attempt. */
-function attemptLabel(studentName: string, at: Date): string {
+function attemptLabel(studentName: string, at: Date, practiceLabel?: string): string {
   const when = at.toLocaleString("en-US", {
     year: "numeric",
     month: "short",
@@ -116,18 +119,27 @@ function attemptLabel(studentName: string, at: Date): string {
     hour: "numeric",
     minute: "2-digit",
   });
-  return studentName.trim() ? `${studentName.trim()} - ${when}` : when;
+  return [studentName.trim(), practiceLabel ? `${practiceLabel} practice` : "", when]
+    .filter(Boolean)
+    .join(" - ");
 }
 
 export function ExamRunner({
   answerLanguage = "en",
   studentName = "",
+  practice,
 }: {
   answerLanguage?: AnswerLanguage;
   /** From the profile page; starts the attempt's label. */
   studentName?: string;
+  /**
+   * A practice-by-type drill: no survey and no second level choice, five
+   * questions of one type, a 15-minute clock. Always answered in English.
+   */
+  practice?: PracticeType;
 }) {
-  const korean = answerLanguage === "ko";
+  const korean = answerLanguage === "ko" && !practice;
+  const timeLimitSec = practice ? PRACTICE_TIME_LIMIT_SEC : EXAM_TIME_LIMIT_SEC;
   const router = useRouter();
 
   // Detected after mount so server and client render the same markup.
@@ -149,7 +161,7 @@ export function ExamRunner({
     lang: korean ? "ko-KR" : "en-US",
   });
 
-  const [stage, setStage] = useState<Stage>("survey");
+  const [stage, setStage] = useState<Stage>(practice ? "level" : "survey");
   // Question volume, chosen on the check after signing in and remembered.
   const [volume, setVolume] = useState(1);
   useEffect(() => setVolume(loadQuestionVolume()), []);
@@ -180,8 +192,8 @@ export function ExamRunner({
   useEffect(() => {
     if (stage !== "briefing" || labelledRef.current) return;
     labelledRef.current = true;
-    setExaminee((cur) => cur || attemptLabel(studentName, new Date()));
-  }, [stage, studentName]);
+    setExaminee((cur) => cur || attemptLabel(studentName, new Date(), practice?.label));
+  }, [stage, studentName, practice]);
   const [revealText, setRevealText] = useState(false);
   // Answering stays locked while the prompt is being read aloud.
   const [promptSpeaking, setPromptSpeaking] = useState(false);
@@ -237,10 +249,12 @@ export function ExamRunner({
     const existing = prepRef.current.get(key);
     if (existing) return existing;
     const promise = (async () => {
-      const res = await fetch("/api/exam/questions", {
+      const res = await fetch(practice ? "/api/practice/questions" : "/api/exam/questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ survey: s, part, level, seed }),
+        body: JSON.stringify(
+          practice ? { type: practice.slug, level, seed } : { survey: s, part, level, seed },
+        ),
       });
       const data = (await res.json().catch(() => ({}))) as {
         questions?: ExamQuestion[];
@@ -259,7 +273,7 @@ export function ExamRunner({
     prepRef.current.set(key, promise);
     return promise;
     },
-    [seed],
+    [seed, practice],
   );
 
   useEffect(() => {
@@ -291,7 +305,11 @@ export function ExamRunner({
       e.returnValue = "";
     };
     window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
+    setExamActive(true);
+    return () => {
+      window.removeEventListener("beforeunload", handler);
+      setExamActive(false);
+    };
   }, [stage]);
 
   const patchAnswer = useCallback(
@@ -473,15 +491,16 @@ export function ExamRunner({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             examinee: examinee.trim() || undefined,
-            answerLanguage,
+            answerLanguage: korean ? "ko" : "en",
+            practiceType: practice?.slug,
             difficulty: level1 ? { start: level1, final: level2 ?? level1 } : undefined,
             survey,
             timeUsedSec:
               reason === "expired"
-                ? EXAM_TIME_LIMIT_SEC
+                ? timeLimitSec
                 : Math.min(
-                    EXAM_TIME_LIMIT_SEC,
-                    EXAM_TIME_LIMIT_SEC - Math.max(0, Math.round((deadline - Date.now()) / 1000)),
+                    timeLimitSec,
+                    timeLimitSec - Math.max(0, Math.round((deadline - Date.now()) / 1000)),
                   ),
             answers: submissions,
           }),
@@ -518,6 +537,9 @@ export function ExamRunner({
       router,
       queueTranscription,
       retryTranscription,
+      korean,
+      practice,
+      timeLimitSec,
     ],
   );
 
@@ -549,17 +571,18 @@ export function ExamRunner({
     transcriptionsRef.current = new Map();
     blobsRef.current = new Map();
     attemptRef.current = new Map();
-    setDeadline(Date.now() + EXAM_TIME_LIMIT_SEC * 1000);
+    setDeadline(Date.now() + timeLimitSec * 1000);
     setStage("exam");
-  }, [recorder, survey, level1, requestQuestions, awaitQuestions]);
+  }, [recorder, survey, level1, requestQuestions, awaitQuestions, timeLimitSec]);
 
   // Questions 7–15 at the first level are prepared during questions 5–6, so
   // keeping the same level needs no wait.
   useEffect(() => {
+    if (practice) return;
     if (stage === "exam" && level1 && questions.length === FIRST_PART_COUNT && idx >= FIRST_PART_COUNT - 2) {
       requestQuestions(survey, 2, level1).catch(() => undefined);
     }
-  }, [stage, idx, questions.length, survey, level1, requestQuestions]);
+  }, [stage, idx, questions.length, survey, level1, requestQuestions, practice]);
 
   /** Second level chosen: fetch questions 7–15 and restart the clock. */
   const continueExam = useCallback(async () => {
@@ -621,7 +644,7 @@ export function ExamRunner({
 
   const advance = useCallback(() => {
     // After question 6, choose the difficulty again before question 7.
-    if (idx + 1 === FIRST_PART_COUNT && questions.length <= FIRST_PART_COUNT) {
+    if (!practice && idx + 1 === FIRST_PART_COUNT && questions.length <= FIRST_PART_COUNT) {
       pausedAtRef.current = Date.now();
       setPrepError(null);
       setLevel2((l) => l ?? level1);
@@ -633,7 +656,7 @@ export function ExamRunner({
       return;
     }
     setIdx(idx + 1);
-  }, [idx, questions.length, submit, level1]);
+  }, [idx, questions.length, submit, level1, practice]);
 
   const skipQuestion = useCallback(() => {
     patchAnswer(idx, { skipped: true, recorded: false });
@@ -663,9 +686,23 @@ export function ExamRunner({
   if (stage === "level") {
     return (
       <Shell>
+        {practice && <PracticeBanner practice={practice} />}
         <LevelPicker
           heading="Choose your difficulty"
           intro={
+            practice ? (
+              <>
+                <p style={{ margin: "0 0 0.5rem" }}>
+                  As in the real OPIc, pick one of six levels. Play each sample question to hear how
+                  hard that level is. All five practice questions are asked at this level, and it
+                  sets the highest grade this practice can award.
+                </p>
+                <p style={{ margin: 0 }}>
+                  실제 OPIc처럼 1~6단계 중 하나를 고르세요. 다섯 문제 모두 이 난이도로 나오고,
+                  받을 수 있는 최고 등급도 이 선택으로 정해져요.
+                </p>
+              </>
+            ) : (
             <>
               <p style={{ margin: "0 0 0.5rem" }}>
                 As in the real OPIc, pick one of six levels. Play each sample question to hear how
@@ -677,13 +714,14 @@ export function ExamRunner({
                 난이도를 선택하면 돼요. 7번 문제 전에 한 번 더 고를 수 있어요.
               </p>
             </>
+            )
           }
           value={level1}
           onChange={setLevel1}
           onConfirm={() => setStage("briefing")}
           confirmLabel="Continue"
-          onBack={() => setStage("survey")}
-          backLabel="Back to survey"
+          onBack={practice ? () => router.push("/practice") : () => setStage("survey")}
+          backLabel={practice ? "Choose another type" : "Back to survey"}
           volume={volume}
         />
       </Shell>
@@ -729,8 +767,9 @@ export function ExamRunner({
   if (stage === "briefing") {
     return (
       <Shell>
-        <ModeBanner korean={korean} />
+        {practice ? <PracticeBanner practice={practice} /> : <ModeBanner korean={korean} />}
         <Briefing
+          practice={practice}
           level={level1 ?? 6}
           examinee={examinee}
           setExaminee={setExaminee}
@@ -763,7 +802,7 @@ export function ExamRunner({
           error={submitError}
           pending={pendingTranscriptions}
           gradingStartedAt={gradingStartedAt}
-          expectedGradingSec={EXPECTED_GRADING_SEC[answerLanguage]}
+          expectedGradingSec={practice ? EXPECTED_PRACTICE_GRADING_SEC : EXPECTED_GRADING_SEC[korean ? "ko" : "en"]}
           done={submitDone}
           onRetry={() => {
             submittingRef.current = false;
@@ -812,8 +851,9 @@ export function ExamRunner({
               color: "var(--text-muted)",
             }}
           >
-            Question {idx + 1} of {EXAM_QUESTION_COUNT} · Difficulty{" "}
-            {(idx < FIRST_PART_COUNT ? level1 : level2) ?? 6} of 6
+            {practice ? `${practice.label} practice · ` : ""}Question {idx + 1} of{" "}
+            {practice ? questions.length : EXAM_QUESTION_COUNT} · Difficulty{" "}
+            {(practice || idx < FIRST_PART_COUNT ? level1 : level2) ?? 6} of 6
           </div>
           <div style={{ fontSize: "1.0625rem", fontWeight: 600, marginTop: 2 }}>
             {current?.topicLabel}
@@ -824,10 +864,10 @@ export function ExamRunner({
           </div>
         </div>
 
-        <Timer deadline={deadline} totalSec={EXAM_TIME_LIMIT_SEC} onExpire={handleExpire} />
+        <Timer deadline={deadline} totalSec={timeLimitSec} onExpire={handleExpire} />
       </div>
 
-      <ProgressDots count={EXAM_QUESTION_COUNT} current={idx} answers={answers} />
+      <ProgressDots count={practice ? questions.length : EXAM_QUESTION_COUNT} current={idx} answers={answers} />
 
       <section className="card" style={{ padding: "1.5rem", marginTop: "1.25rem" }}>
         <h2
@@ -1058,7 +1098,11 @@ export function ExamRunner({
             onClick={advance}
             disabled={recording || !answered || transcribingCurrent}
           >
-            {idx + 1 >= EXAM_QUESTION_COUNT ? "Finish and grade exam" : "Next question"}
+            {idx + 1 >= (practice ? questions.length : EXAM_QUESTION_COUNT)
+              ? practice
+                ? "Finish and grade practice"
+                : "Finish and grade exam"
+              : "Next question"}
           </button>
         </div>
       </div>
@@ -1122,6 +1166,29 @@ function ModeBanner({ korean }: { korean: boolean }) {
   );
 }
 
+/** Names the question type being practised. */
+function PracticeBanner({ practice }: { practice: PracticeType }) {
+  return (
+    <div
+      className="card"
+      style={{
+        padding: "1rem 1.25rem",
+        marginBottom: "1.5rem",
+        borderColor: "var(--seq-350)",
+        background: "color-mix(in srgb, var(--seq-450) 7%, var(--surface-1))",
+      }}
+    >
+      <p style={{ margin: "0 0 0.35rem", fontWeight: 650 }}>
+        Practice by question type: {practice.label}{" "}
+        <span style={{ fontWeight: 500, color: "var(--text-secondary)" }}>· {practice.labelKo}</span>
+      </p>
+      <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
+        {practice.blurbKo}
+      </p>
+    </div>
+  );
+}
+
 function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <main
@@ -1137,6 +1204,7 @@ function Shell({ children, wide }: { children: React.ReactNode; wide?: boolean }
 }
 
 function Briefing({
+  practice,
   level,
   examinee,
   setExaminee,
@@ -1153,6 +1221,7 @@ function Briefing({
   whisperAvailable,
   mobile,
 }: {
+  practice?: PracticeType;
   level: Difficulty;
   examinee: string;
   setExaminee: (v: string) => void;
@@ -1175,19 +1244,29 @@ function Briefing({
         Before you begin
       </h1>
       <p style={{ margin: "0 0 1.5rem", color: "var(--text-secondary)", maxWidth: "62ch" }}>
-        This is a full-length sitting starting at difficulty {level} of 6{" "}
-        ({DIFFICULTY_INFO[level].range}). Set aside the full 40 minutes and find somewhere quiet.
+        {practice
+          ? `This is a ${practice.label} practice set at difficulty ${level} of 6 (${DIFFICULTY_INFO[level].range}). Set aside 15 minutes and find somewhere quiet.`
+          : `This is a full-length sitting starting at difficulty ${level} of 6 (${DIFFICULTY_INFO[level].range}). Set aside the full 40 minutes and find somewhere quiet.`}
       </p>
 
       <ul className="card" style={{ listStyle: "none", padding: "1.25rem 1.5rem", margin: "0 0 1.25rem", display: "grid", gap: "0.75rem" }}>
-        {[
+        {(practice
+          ? [
+              ["15:00 on the clock", "One countdown for all five questions, at the real exam's pace. It auto-submits at zero."],
+              [`5 ${practice.label} questions`, practice.slug === "role-play" ? "Two role-play situations: ask questions, explain a problem and make a request, then propose alternatives." : "Five different topics, all of this one question type."],
+              ["Two plays per question", "You may hear each prompt twice. There is no third play."],
+              ["No going back", "Once you move on, the question is closed — same as the real exam."],
+              ["Graded like the OPIc", "A certified-rater evaluation of these five answers: a level for this question type, rubric scores, and corrections."],
+              ["Speak in paragraphs", "Answer as fully as you can. One- or two-sentence answers cannot score above Intermediate."],
+            ]
+          : [
           ["40:00 on the clock", "One global countdown for all 15 questions. It auto-submits at zero."],
           ["15 questions", "Self-introduction, three topic combos, a three-part role play, and a closing abstract pair."],
           ["Two plays per question", "You may hear each prompt twice. There is no third play."],
           ["No going back", "Once you move on, the question is closed — same as the real exam."],
           ["Choose again before question 7", "After question 6 you pick the difficulty for the rest of the exam. That choice sets the highest grade you can get. The clock pauses while you choose."],
           ["Speak in paragraphs", "Answer as fully as you can. One- or two-sentence answers cannot score above Intermediate."],
-        ].map(([title, body]) => (
+        ]).map(([title, body]) => (
           <li key={title} style={{ display: "flex", gap: "0.75rem" }}>
             <span aria-hidden style={{ color: "var(--seq-450)", fontWeight: 700 }}>
               ·
@@ -1309,7 +1388,9 @@ function Briefing({
               ? "Preparing your new questions…"
               : prepError
                 ? "Try again"
-                : "Start the 40-minute exam"}
+                : practice
+                  ? "Start the 15-minute practice"
+                  : "Start the 40-minute exam"}
         </button>
         <button type="button" className="btn btn-secondary" onClick={onBack}>
           Back to difficulty

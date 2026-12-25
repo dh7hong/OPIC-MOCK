@@ -1565,3 +1565,40 @@ export function buildExam(survey: Survey, rng: () => number = Math.random): Exam
 
   return questions.slice(0, EXAM_QUESTION_COUNT);
 }
+
+// ---------------------------------------------------------------------------
+// The whole bank, flattened — for practice sets, which draw by question type
+// rather than by survey.
+// ---------------------------------------------------------------------------
+
+/** Every combo and closing-pair question, survey requirements ignored. */
+export function bankQuestions(): ExamQuestion[] {
+  const out: ExamQuestion[] = [];
+  for (const c of [...COMBOS, ...ADVANCED_PAIRS]) {
+    c.questions.forEach((q, i) =>
+      out.push({
+        id: `${c.id}-${i + 1}`,
+        type: q.type,
+        topic: c.id,
+        topicLabel: c.topicLabel,
+        text: q.text,
+        targetSec: TYPE_TARGET_SEC[q.type],
+      }),
+    );
+  }
+  return out;
+}
+
+/** The role-play sets, each as its three linked items. */
+export function bankRoleplaySets(): ExamQuestion[][] {
+  return ROLEPLAY_SETS.map((r) =>
+    r.questions.map((q, i) => ({
+      id: `${r.id}-${i + 1}`,
+      type: q.type,
+      topic: r.id,
+      topicLabel: r.topicLabel,
+      text: q.text,
+      targetSec: TYPE_TARGET_SEC[q.type],
+    })),
+  );
+}

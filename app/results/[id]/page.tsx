@@ -7,6 +7,7 @@ import { ResultsView, type ResultsSession } from "@/components/ResultsView";
 import { ensureKoreanQuestions } from "@/lib/translate";
 import type { SessionMetrics } from "@/lib/metrics";
 import type { Correction } from "@/lib/types";
+import { getPracticeType } from "@/lib/practice";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,7 @@ export default async function ResultsPage({
     completedAt: row.completedAt?.toISOString() ?? null,
     examinee: row.examinee,
     answerLanguage: row.answerLanguage,
+    practiceLabel: row.practiceType ? (getPracticeType(row.practiceType)?.labelKo ?? row.practiceType) : null,
     ...(user.role === "admin" && row.userId !== user.id
       ? { owner: row.user ? `${row.user.name ? `${row.user.name} · ` : ""}${row.user.email}` : null }
       : {}),

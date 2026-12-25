@@ -1,0 +1,226 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { OPIC_LEVELS } from "@/lib/opic";
+import { PRACTICE_TYPES } from "@/lib/practice";
+import { LocalTime } from "@/components/LocalTime";
+import { BarRow, Delta, Kpi, LevelChip, SectionCard, Sparkline } from "@/components/admin/AdminBits";
+import { INACTIVE_DAYS, daysSince, levelIndex, loadStudents, weakestCriterion, withinDays } from "@/lib/admin-stats";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Admin dashboard — OPIc Mock" };
+
+/** The administrator's overview of every student. */
+export default async function AdminPage() {
+  const viewer = await requireUser("/admin");
+  if (viewer.role !== "admin") notFound();
+
+  if (!process.env.DATABASE_URL) {
+    return (
+      <Shell>
+        <h1 style={{ fontSize: "1.5rem", fontWeight: 650 }}>Admin dashboard</h1>
+        <p style={{ color: "var(--text-secondary)" }}>The database is not configured.</p>
+      </Shell>
+    );
+  }
+
+  const [students, legacy] = await Promise.all([
+    loadStudents(),
+    prisma.examSession.count({ where: { userId: null } }),
+  ]);
+
+  const all = students.flatMap((s) => s.attempts);
+  const week = all.filter((a) => withinDays(a.createdAt, 7));
+  const activeWeek = students.filter((s) => withinDays(s.lastActive, 7)).length;
+  const failed = all.filter((a) => a.status === "grading_failed");
+
+  // Where each student stands now: the latest graded English exam.
+  const dist = OPIC_LEVELS.map((level) => ({
+    level,
+    count: students.filter((s) => s.en.latest?.estimatedLevel === level).length,
+  }));
+  const placed = students.filter((s) => s.en.latest);
+  const medianIdx = placed.length
+    ? placed.map((s) => levelIndex(s.en.latest!.estimatedLevel) ?? 0).sort((a, b) => a - b)[Math.floor(placed.length / 2)]
+    : null;
+
+  // Students who need a look.
+  const attention: { id: string; who: string; reason: string }[] = [];
+  for (const s of students) {
+    const who = s.name || s.email;
+    if (daysSince(s.lastActive) >= INACTIVE_DAYS) attention.push({ id: s.id, who, reason: `No activity for ${daysSince(s.lastActive)} days` });
+    const g = s.en.graded;
+    if (g.length >= 2 && (g[g.length - 1].levelRank ?? 0) < (g[g.length - 2].levelRank ?? 0)) {
+      attention.push({ id: s.id, who, reason: `Level dropped ${g[g.length - 2].estimatedLevel} → ${g[g.length - 1].estimatedLevel} on the latest English exam` });
+    }
+    const f = s.attempts.filter((a) => a.status === "grading_failed" && withinDays(a.createdAt, 14)).length;
+    if (f > 0) attention.push({ id: s.id, who, reason: `${f} attempt${f > 1 ? "s" : ""} not graded in the last 14 days` });
+    if (s.attempts.length === 0 && s.course.started === 0) attention.push({ id: s.id, who, reason: "Signed up but has not started anything" });
+  }
+
+  // Practice by type, across everyone.
+  const practiceTotals = new Map<string, number>();
+  for (const a of all) if (a.practiceType) practiceTotals.set(a.practiceType, (practiceTotals.get(a.practiceType) ?? 0) + 1);
+
+  const sorted = [...students].sort((a, b) => b.lastActive.getTime() - a.lastActive.getTime());
+
+  return (
+    <Shell>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "1rem", flexWrap: "wrap", marginBottom: "1.5rem" }}>
+        <div>
+          <h1 style={{ fontSize: "1.5rem", fontWeight: 650, margin: "0 0 0.3rem" }}>Admin dashboard</h1>
+          <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9375rem" }}>
+            Every student&apos;s exams, practice and course progress. Select a student for the full picture.
+          </p>
+        </div>
+        <Link href="/history" className="btn btn-secondary">
+          All attempts
+        </Link>
+      </div>
+
+      <div className="admin-kpis">
+        <Kpi label="Students" value={String(students.length)} note={`${activeWeek} active in the last 7 days`} />
+        <Kpi label="Attempts this week" value={String(week.length)} note={`${all.length} in total`} />
+        <Kpi label="English exams" value={String(all.filter((a) => a.kind === "en").length)} note={`${all.filter((a) => a.kind === "ko").length} Korean-answer`} />
+        <Kpi label="Practice sets" value={String(all.filter((a) => a.kind === "practice").length)} note="by question type" />
+        <Kpi label="Median current level" value={medianIdx !== null ? OPIC_LEVELS[medianIdx] : "—"} note={`${placed.length} student${placed.length === 1 ? "" : "s"} placed`} />
+        <Kpi label="Not graded" value={String(failed.length)} note="grading failed" />
+      </div>
+
+      <div className="admin-two-col admin-section">
+        <SectionCard>
+          <h2 style={{ fontSize: "1rem", fontWeight: 650, margin: "0 0 0.75rem" }}>Current level of each student</h2>
+          <p style={{ margin: "0 0 0.875rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>From each student&apos;s latest graded English exam.</p>
+          <div style={{ display: "grid", gap: "0.45rem" }}>
+            {dist.map((d) => (
+              <BarRow key={d.level} label={<LevelChip level={d.level} withName />} value={d.count} max={Math.max(1, ...dist.map((x) => x.count))} display={String(d.count)} />
+            ))}
+          </div>
+        </SectionCard>
+
+        <SectionCard>
+          <h2 style={{ fontSize: "1rem", fontWeight: 650, margin: "0 0 0.75rem" }}>Needs attention</h2>
+          {attention.length === 0 ? (
+            <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>Nothing to flag. Every student is active and grading is working.</p>
+          ) : (
+            <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "0.6rem" }}>
+              {attention.slice(0, 12).map((a, i) => (
+                <li key={i} style={{ fontSize: "0.875rem" }}>
+                  <Link href={`/admin/students/${a.id}`} style={{ fontWeight: 600, color: "var(--text-primary)" }}>
+                    {a.who}
+                  </Link>
+                  <span style={{ color: "var(--text-secondary)" }}> — {a.reason}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h3 style={{ fontSize: "0.875rem", fontWeight: 650, margin: "1.25rem 0 0.6rem" }}>Practice sets by question type (all students)</h3>
+          <div style={{ display: "grid", gap: "0.4rem" }}>
+            {PRACTICE_TYPES.map((p) => (
+              <BarRow
+                key={p.slug}
+                label={p.label}
+                value={practiceTotals.get(p.slug) ?? 0}
+                max={Math.max(1, ...practiceTotals.values())}
+                display={String(practiceTotals.get(p.slug) ?? 0)}
+              />
+            ))}
+          </div>
+        </SectionCard>
+      </div>
+
+      <section className="admin-section">
+        <h2>Students</h2>
+        <p className="admin-sub">Most recently active first. English exam figures are from graded attempts.</p>
+        {students.length === 0 ? (
+          <SectionCard>
+            <p style={{ margin: 0, color: "var(--text-secondary)" }}>No student accounts yet.</p>
+          </SectionCard>
+        ) : (
+          <SectionCard padded={false}>
+            <div style={{ overflowX: "auto" }}>
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Last active</th>
+                    <th>Current level</th>
+                    <th>Best</th>
+                    <th className="num">Score change</th>
+                    <th>English trend</th>
+                    <th className="num">Exams ENG / KOR</th>
+                    <th className="num">Practice</th>
+                    <th>Course</th>
+                    <th>Weakest area</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map((s) => {
+                    const idle = daysSince(s.lastActive);
+                    const weak = weakestCriterion([...s.en.graded, ...s.practice.graded].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
+                    return (
+                      <tr key={s.id}>
+                        <td>
+                          <Link href={`/admin/students/${s.id}`} style={{ fontWeight: 600, color: "var(--text-primary)", textDecoration: "none" }}>
+                            {s.name || s.email}
+                          </Link>
+                          {s.name && <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", overflowWrap: "anywhere" }}>{s.email}</div>}
+                        </td>
+                        <td style={{ whiteSpace: "nowrap" }}>
+                          <LocalTime iso={s.lastActive.toISOString()} options={{ dateStyle: "medium" }} />
+                          <div>
+                            {idle >= INACTIVE_DAYS ? (
+                              <span className="admin-badge warn">{idle} days idle</span>
+                            ) : idle <= 1 ? (
+                              <span className="admin-badge ok">active</span>
+                            ) : (
+                              <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{idle} days ago</span>
+                            )}
+                          </div>
+                        </td>
+                        <td><LevelChip level={s.en.latest?.estimatedLevel} /></td>
+                        <td><LevelChip level={s.en.best?.estimatedLevel} /></td>
+                        <td className="num"><Delta value={s.en.change} /></td>
+                        <td><Sparkline values={s.en.graded.map((a) => a.overallScore as number)} /></td>
+                        <td className="num mono">{s.en.count} / {s.ko.count}</td>
+                        <td className="num mono">{s.practice.count}</td>
+                        <td style={{ minWidth: 120 }}>
+                          <div className="bar-track" aria-hidden><div className="bar-fill" style={{ width: `${s.course.overall}%` }} /></div>
+                          <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 3 }}>
+                            {s.course.overall}% · {s.course.completed}/{s.course.available} lessons
+                          </div>
+                        </td>
+                        <td style={{ fontSize: "0.8125rem" }}>
+                          {weak ? (
+                            <>
+                              {weak.label} <span className="mono" style={{ color: "var(--text-muted)" }}>{weak.mean.toFixed(1)}</span>
+                            </>
+                          ) : (
+                            <span style={{ color: "var(--text-muted)" }}>—</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </SectionCard>
+        )}
+        {legacy > 0 && (
+          <p style={{ margin: "0.75rem 0 0", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+            {legacy} attempt{legacy > 1 ? "s" : ""} saved before accounts existed —{" "}
+            <Link href="/history?user=none">view them</Link>.
+          </p>
+        )}
+      </section>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return <main style={{ maxWidth: 1180, margin: "0 auto", padding: "2.5rem 1.25rem 5rem" }}>{children}</main>;
+}

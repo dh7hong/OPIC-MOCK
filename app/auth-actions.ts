@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import {
@@ -166,6 +167,9 @@ export async function saveProfile(_prev: ProfileFormState, form: FormData): Prom
   if (!name) return { error: "Enter the student name.", name };
 
   await prisma.user.update({ where: { id: user.id }, data: { name } });
+  // Re-render the layout from the root, so the name in the header (and on
+  // every page already visited) shows the new name straight away.
+  revalidatePath("/", "layout");
 
   // The first time through, sign-in goes on to the speaker and microphone check.
   if (!user.name?.trim()) redirect("/check");

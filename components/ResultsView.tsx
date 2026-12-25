@@ -49,6 +49,8 @@ export interface ResultsSession {
   examinee: string | null;
   /** "ko" for the Korean-answer exam. */
   answerLanguage?: string;
+  /** Korean name of the question type, for a practice-by-type drill. */
+  practiceLabel?: string | null;
   /** Set only when the administrator is viewing someone else's attempt. */
   owner?: string | null;
   difficulty: number;
@@ -187,7 +189,7 @@ function Header({ session }: { session: ResultsSession }) {
           fontWeight: 650,
         }}
       >
-        성적표 · 난이도 {session.difficulty} / 6
+        {session.practiceLabel ? `유형별 연습 · ${session.practiceLabel} · ` : "성적표 · "}난이도 {session.difficulty} / 6
         {session.answerLanguage === "ko" ? " · 한국어 답변" : ""}
       </div>
       <h1
