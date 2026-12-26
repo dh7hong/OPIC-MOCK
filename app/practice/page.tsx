@@ -36,14 +36,14 @@ export default async function PracticeHome() {
   }
 
   return (
-    <main style={{ maxWidth: 940, margin: "0 auto", padding: "2.5rem 1.25rem 5rem" }}>
+    <main style={{ maxWidth: 1040, margin: "0 auto", padding: "2.5rem 1.25rem 5rem" }}>
       <h1 style={{ fontSize: "1.5rem", fontWeight: 650, margin: "0 0 0.35rem" }}>Practice by question type</h1>
       <p style={{ margin: "0 0 0.35rem", color: "var(--text-secondary)", maxWidth: "66ch" }}>
         Pick one OPIc question type and answer five new questions of that type, with the real
         exam&apos;s rules: audio prompts played at most twice, no going back, and a clock. Your
         answers are graded the way an OPIc rater grades that type.
       </p>
-      <p style={{ margin: "0 0 1.75rem", color: "var(--text-secondary)", maxWidth: "66ch" }}>
+      <p style={{ margin: "0 0 1.75rem", color: "var(--text-secondary)", maxWidth: "66ch", wordBreak: "keep-all" }}>
         유형을 하나 골라 새 문제 다섯 개를 실제 시험처럼 풀어 보세요. 유형별로 등급과 점수를 받아요.
       </p>
 
@@ -53,39 +53,46 @@ export default async function PracticeHome() {
           const level = s?.latest && isOpicLevel(s.latest.estimatedLevel) ? s.latest.estimatedLevel : null;
           return (
             <Link key={p.slug} href={`/practice/${p.slug}`} className="card practice-card">
-              <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", alignItems: "baseline" }}>
-                <span style={{ fontWeight: 650, fontSize: "1.0625rem" }}>{p.label}</span>
-                <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>{p.labelKo}</span>
-              </div>
-              <p style={{ margin: "0.4rem 0 0.85rem", fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.55 }}>
-                {p.blurbKo}
-              </p>
-              <div style={{ display: "flex", gap: "1rem", fontSize: "0.8125rem", color: "var(--text-secondary)", flexWrap: "wrap" }}>
-                {s ? (
-                  <>
-                    <span>
-                      {s.count} practice{s.count === 1 ? "" : "s"}
-                    </span>
-                    {level && (
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-                        <span aria-hidden style={{ width: 8, height: 8, borderRadius: 2, background: bandVarForLevel(level) }} />
-                        Latest <strong className="mono">{level}</strong>
-                        <span className="hide-narrow" style={{ color: "var(--text-muted)" }}>{LEVEL_NAMES[level]}</span>
-                      </span>
-                    )}
-                    {s.best !== null && (
+              <span className="practice-card-title">{p.label}</span>
+              <span className="practice-card-ko">{p.labelKo}</span>
+              <p className="practice-card-blurb">{p.blurbKo}</p>
+              {s ? (
+                <div className="practice-card-stats">
+                  <span>Practices</span>
+                  <strong className="mono">{s.count}</strong>
+                  {level && (
+                    <>
+                      <span>Latest</span>
                       <span>
-                        Best <strong className="mono">{s.best.toFixed(1)}</strong> / 5
+                        <strong className="mono">{level}</strong>{" "}
+                        <span className="hide-narrow" style={{ color: "var(--text-muted)" }}>{LEVEL_NAMES[level]}</span>
+                        <span
+                          aria-hidden
+                          style={{
+                            display: "inline-block",
+                            width: 8,
+                            height: 8,
+                            marginLeft: "0.4rem",
+                            borderRadius: 2,
+                            background: bandVarForLevel(level),
+                          }}
+                        />
                       </span>
-                    )}
-                  </>
-                ) : (
-                  <span style={{ color: "var(--text-muted)" }}>Not practised yet</span>
-                )}
-              </div>
-              <span className="btn btn-primary" style={{ marginTop: "1rem", alignSelf: "flex-start" }}>
-                Start 5 questions
-              </span>
+                    </>
+                  )}
+                  {s.best !== null && (
+                    <>
+                      <span>Best</span>
+                      <span>
+                        <strong className="mono">{s.best.toFixed(1)}</strong> / 5
+                      </span>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="practice-card-empty">Not practised yet</div>
+              )}
+              <span className="btn btn-primary practice-card-start">Start 5 questions</span>
             </Link>
           );
         })}
