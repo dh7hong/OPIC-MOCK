@@ -49,9 +49,11 @@ const EVALUATION_SCHEMA = {
       },
     },
     summary: { type: "string" },
-    strengths: { type: "array", items: { type: "string" } },
-    weaknesses: { type: "array", items: { type: "string" } },
-    nextLevelAdvice: { type: "array", items: { type: "string" } },
+    // minItems stops the grader leaving a whole section of the report blank;
+    // the prompt asks for 3–5 of each.
+    strengths: { type: "array", minItems: 1, items: { type: "string" } },
+    weaknesses: { type: "array", minItems: 1, items: { type: "string" } },
+    nextLevelAdvice: { type: "array", minItems: 1, items: { type: "string" } },
     perAnswer: {
       type: "array",
       items: {
@@ -191,6 +193,7 @@ This is not a full 15-question sitting. The examinee chose to drill one OPIc que
 - The difficulty section's ceiling still applies. Where the guidance above refers to items this set does not contain (the closing pair, the role play, questions 7–15), ignore it; do not lower the level for missing item types.
 - confidence can be at most "moderate": one task type cannot confirm a whole-exam level.
 - task: weigh how fully each answer performed this type's specific function, not general talk on the topic.
+- Write the same complete report as for a full exam. All of it is required: the summary, 3–5 strengths, 3–5 weaknesses, 3–5 nextLevelAdvice items, and for every answer 2–4 sentences of feedback plus corrections. A short set is no reason to shorten the report.
 - nextLevelAdvice must be specific to answering this question type better (structures, openings, transitions and templates that work for it).
 
 `;

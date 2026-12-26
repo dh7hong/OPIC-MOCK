@@ -67,8 +67,10 @@ export default async function ResultsPage({
   if (!row || !canView(user, row.user)) notFound();
 
   // Sittings saved before questions were translated get their Korean
-  // questions on first view; later views read them from the database.
-  const questionsKo = await ensureKoreanQuestions(row.id, row.answers);
+  // questions on first view; later views read them from the database. That
+  // takes many seconds, so it is not awaited: the report shows straight away
+  // and the translations are streamed in when they are ready.
+  const pendingKo = row.answers.some((a) => !a.questionTextKo) ? ensureKoreanQuestions(row.id, row.answers) : undefined;
 
   const session: ResultsSession = {
     id: row.id,
@@ -105,7 +107,7 @@ export default async function ResultsPage({
       index: a.index,
       questionType: a.questionType,
       questionText: a.questionText,
-      questionTextKo: a.questionTextKo ?? questionsKo.get(a.index) ?? null,
+      questionTextKo: a.questionTextKo,
       topic: a.topic,
       transcript: a.transcript,
       originalTranscript: row.answerLanguage === "ko" ? (a.originalTranscript ?? "") : null,
@@ -124,5 +126,5 @@ export default async function ResultsPage({
     })),
   };
 
-  return <ResultsView session={session} />;
+  return <ResultsView session={session} pendingKo={pendingKo} />;
 }

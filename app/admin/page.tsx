@@ -7,10 +7,9 @@ import { listInstructors } from "@/lib/instructors";
 import { Flag } from "@/components/Flag";
 import { prisma } from "@/lib/prisma";
 import { OPIC_LEVELS } from "@/lib/opic";
-import { PRACTICE_TYPES } from "@/lib/practice";
 import { LocalTime } from "@/components/LocalTime";
-import { BarRow, Delta, Kpi, LevelChip, SectionCard, Sparkline } from "@/components/admin/AdminBits";
-import { INACTIVE_DAYS, daysSince, levelIndex, loadStudents, weakestCriterion, withinDays } from "@/lib/admin-stats";
+import { Delta, Kpi, LevelChip, SectionCard, Sparkline } from "@/components/admin/AdminBits";
+import { INACTIVE_DAYS, daysSince, levelIndex, loadStudents, weakestCriterion, withinDays, type AttemptRow } from "@/lib/admin-stats";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin dashboard — OPIc Mock" };
@@ -46,11 +45,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const activeWeek = students.filter((s) => withinDays(s.lastActive, 7)).length;
   const failed = all.filter((a) => a.status === "grading_failed");
 
-  // Where each student stands now: the latest graded English exam.
-  const dist = OPIC_LEVELS.map((level) => ({
-    level,
-    count: students.filter((s) => s.en.latest?.estimatedLevel === level).length,
-  }));
   const placed = students.filter((s) => s.en.latest);
   const medianIdx = placed.length
     ? placed.map((s) => levelIndex(s.en.latest!.estimatedLevel) ?? 0).sort((a, b) => a - b)[Math.floor(placed.length / 2)]
@@ -70,11 +64,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     if (s.attempts.length === 0 && s.course.started === 0) attention.push({ id: s.id, who, reason: "Signed up but has not started anything" });
   }
 
-  // Practice by type, across everyone.
-  const practiceTotals = new Map<string, number>();
-  for (const a of all) if (a.practiceType) practiceTotals.set(a.practiceType, (practiceTotals.get(a.practiceType) ?? 0) + 1);
-
   const sorted = [...students].sort((a, b) => b.lastActive.getTime() - a.lastActive.getTime());
+
+  const withResults = sorted.filter((s) => s.en.latest || s.ko.latest || s.practice.latest);
 
   return (
     <Shell>
@@ -97,7 +89,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </Link>
           {instructors.map((i) => (
             <Link key={i.id} href={`/admin?instructor=${i.id}`} className="mode-tab" aria-current={chosen?.id === i.id ? "page" : undefined} style={{ whiteSpace: "nowrap" }}>
-              <Flag code={i.flag} height={12} /> {i.name}
+              <Flag code={i.flag} height={22} /> {i.name}
               <span className="mono" style={{ color: "var(--text-muted)", fontWeight: 500 }}>{everyone.filter((s) => s.instructor?.id === i.id).length}</span>
             </Link>
           ))}
@@ -115,13 +107,29 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       <div className="admin-two-col admin-section">
         <SectionCard>
-          <h2 style={{ fontSize: "1rem", fontWeight: 650, margin: "0 0 0.75rem" }}>Current level of each student</h2>
-          <p style={{ margin: "0 0 0.875rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>From each student&apos;s latest graded English exam.</p>
-          <div style={{ display: "grid", gap: "0.45rem" }}>
-            {dist.map((d) => (
-              <BarRow key={d.level} label={<LevelChip level={d.level} withName />} value={d.count} max={Math.max(1, ...dist.map((x) => x.count))} display={String(d.count)} />
-            ))}
-          </div>
+          <h2 style={{ fontSize: "1rem", fontWeight: 650, margin: "0 0 0.25rem" }}>Latest results</h2>
+          <p style={{ margin: "0 0 0.75rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+            Each student&apos;s most recent level and score out of 5. Select one to open it.
+          </p>
+          {withResults.length === 0 ? (
+            <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>No graded results yet.</p>
+          ) : (
+            <table className="admin-table latest-results">
+              <thead>
+                <tr><th>Student</th><th>Exam (ENG)</th><th>Exam (KOR)</th><th>Practice</th></tr>
+              </thead>
+              <tbody>
+                {withResults.map((s) => (
+                  <tr key={s.id}>
+                    <td><Link href={`/admin/students/${s.id}`} style={{ fontWeight: 600, color: "var(--text-primary)" }}>{s.name || s.email}</Link></td>
+                    <td><LatestResult attempt={s.en.latest} /></td>
+                    <td><LatestResult attempt={s.ko.latest} /></td>
+                    <td><LatestResult attempt={s.practice.latest} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </SectionCard>
 
         <SectionCard>
@@ -140,18 +148,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               ))}
             </ul>
           )}
-          <h3 style={{ fontSize: "0.875rem", fontWeight: 650, margin: "1.25rem 0 0.6rem" }}>Practice sets by question type (all students)</h3>
-          <div style={{ display: "grid", gap: "0.4rem" }}>
-            {PRACTICE_TYPES.map((p) => (
-              <BarRow
-                key={p.slug}
-                label={p.label}
-                value={practiceTotals.get(p.slug) ?? 0}
-                max={Math.max(1, ...practiceTotals.values())}
-                display={String(practiceTotals.get(p.slug) ?? 0)}
-              />
-            ))}
-          </div>
         </SectionCard>
       </div>
 
@@ -195,7 +191,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                         </td>
                         {seesAll && (
                           <td style={{ whiteSpace: "nowrap" }}>
-                            <Flag code={s.instructor?.flag} height={11} /> {s.instructor?.name ?? "—"}
+                            <Flag code={s.instructor?.flag} height={20} /> {s.instructor?.name ?? "—"}
                           </td>
                         )}
                         <td style={{ whiteSpace: "nowrap" }}>
@@ -247,6 +243,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         )}
       </section>
     </Shell>
+  );
+}
+
+function LatestResult({ attempt }: { attempt: AttemptRow | null }) {
+  if (!attempt) return <span style={{ color: "var(--text-muted)" }}>—</span>;
+  return (
+    <Link href={`/results/${attempt.id}`} style={{ color: "var(--seq-550)", whiteSpace: "nowrap" }}>
+      <LevelChip level={attempt.estimatedLevel} /> <span className="mono">{attempt.overallScore?.toFixed(1)}</span>
+    </Link>
   );
 }
 

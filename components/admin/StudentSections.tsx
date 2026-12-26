@@ -151,13 +151,9 @@ export function Overview({ base, attempts, course, idle }: { base: string; attem
 
 // ---------------------------------------------------------------------------
 
-export function ExamTab({ kind, attempts }: { kind: "en" | "ko"; attempts: AttemptRow[] }) {
-  const s = summarizeKind(attempts, kind);
-  const mine = attempts.filter((a) => a.kind === kind);
-  const title = kind === "en" ? "Mock Exam (ENG)" : "Mock Exam (KOR)";
-  if (!mine.length) return <Empty>No {title} attempts yet.</Empty>;
-
-  const measured = s.graded.filter((a) => a.metrics);
+/** How the student speaks, first attempt against latest, from the transcripts. */
+function SpeakingHabits({ graded, what }: { graded: AttemptRow[]; what: string }) {
+  const measured = graded.filter((a) => a.metrics);
   const metricRows: { label: string; get: (a: AttemptRow) => number; fmt: (n: number) => string; max: number; better: "up" | "down" }[] = [
     { label: "Speaking rate (wpm)", get: (a) => a.metrics!.avgWpm, fmt: (n) => n.toFixed(0), max: 180, better: "up" },
     { label: "Average answer length (s)", get: (a) => a.metrics!.avgAnswerSec, fmt: (n) => n.toFixed(0), max: 150, better: "up" },
@@ -166,6 +162,46 @@ export function ExamTab({ kind, attempts }: { kind: "en" | "ko"; attempts: Attem
     { label: "Distinct connectives", get: (a) => a.metrics!.distinctConnectives, fmt: (n) => n.toFixed(0), max: 30, better: "up" },
     { label: "Fillers + hedges", get: (a) => a.metrics!.avgFillerRate * 100, fmt: (n) => `${n.toFixed(1)}%`, max: 20, better: "down" },
   ];
+  if (!measured.length) return null;
+
+  return (
+    <section className="admin-section">
+      <h2>Speaking habits over time</h2>
+      <p className="admin-sub">Measured from the transcripts of each graded {what}, first to latest.</p>
+      <SectionCard padded={false}>
+        <div style={{ overflowX: "auto" }}>
+          <table className="admin-table">
+            <thead><tr><th>Measure</th><th className="num">First</th><th className="num">Latest</th><th className="num">Change</th><th>Trend</th></tr></thead>
+            <tbody>
+              {metricRows.map((m) => {
+                const vals = measured.map(m.get);
+                const d = vals.length > 1 ? vals[vals.length - 1] - vals[0] : null;
+                const good = d === null ? null : m.better === "up" ? d > 0 : d < 0;
+                return (
+                  <tr key={m.label}>
+                    <td>{m.label}</td>
+                    <td className="num mono">{m.fmt(vals[0])}</td>
+                    <td className="num mono">{m.fmt(vals[vals.length - 1])}</td>
+                    <td className="num mono" style={{ color: good === null || Math.abs(d!) < 0.05 ? "var(--text-muted)" : good ? "var(--success-text)" : "var(--serious)" }}>
+                      {d === null ? "—" : `${d > 0 ? "+" : d < 0 ? "−" : "±"}${m.fmt(Math.abs(d))}`}
+                    </td>
+                    <td><Sparkline values={vals} max={m.max} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+    </section>
+  );
+}
+
+export function ExamTab({ kind, attempts }: { kind: "en" | "ko"; attempts: AttemptRow[] }) {
+  const s = summarizeKind(attempts, kind);
+  const mine = attempts.filter((a) => a.kind === kind);
+  const title = kind === "en" ? "Mock Exam (ENG)" : "Mock Exam (KOR)";
+  if (!mine.length) return <Empty>No {title} attempts yet.</Empty>;
 
   return (
     <>
@@ -179,37 +215,7 @@ export function ExamTab({ kind, attempts }: { kind: "en" | "ko"; attempts: Attem
         <p className="admin-sub">Every exam, newest first. Opening one shows each question, the answer given, its score and corrections.</p>
         <AttemptsTable attempts={mine} />
       </section>
-      {kind === "en" && measured.length > 0 && (
-        <section className="admin-section">
-          <h2>Speaking habits over time</h2>
-          <p className="admin-sub">Measured from the transcripts of each graded exam, first to latest.</p>
-          <SectionCard padded={false}>
-            <div style={{ overflowX: "auto" }}>
-              <table className="admin-table">
-                <thead><tr><th>Measure</th><th className="num">First</th><th className="num">Latest</th><th className="num">Change</th><th>Trend</th></tr></thead>
-                <tbody>
-                  {metricRows.map((m) => {
-                    const vals = measured.map(m.get);
-                    const d = vals.length > 1 ? vals[vals.length - 1] - vals[0] : null;
-                    const good = d === null ? null : m.better === "up" ? d > 0 : d < 0;
-                    return (
-                      <tr key={m.label}>
-                        <td>{m.label}</td>
-                        <td className="num mono">{m.fmt(vals[0])}</td>
-                        <td className="num mono">{m.fmt(vals[vals.length - 1])}</td>
-                        <td className="num mono" style={{ color: good === null || Math.abs(d!) < 0.05 ? "var(--text-muted)" : good ? "var(--success-text)" : "var(--serious)" }}>
-                          {d === null ? "—" : `${d > 0 ? "+" : d < 0 ? "−" : "±"}${m.fmt(Math.abs(d))}`}
-                        </td>
-                        <td><Sparkline values={vals} max={m.max} /></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </SectionCard>
-        </section>
-      )}
+      {kind === "en" && <SpeakingHabits graded={s.graded} what="exam" />}
     </>
   );
 }
@@ -242,8 +248,10 @@ export function PracticeTab({ base, attempts, type }: { base: string; attempts: 
       </section>
       <section className="admin-section">
         <h2>Results</h2>
+        <p className="admin-sub">Every practice set, newest first. Opening one shows the same full report as an exam: summary, strengths, weaknesses, advice, and corrections for each answer.</p>
         {mine.length ? <AttemptsTable attempts={mine} showType={!chosen} /> : <Empty>No practice sets of this kind yet.</Empty>}
       </section>
+      {chosen && <SpeakingHabits graded={summarizeKind(attempts, "practice", chosen.slug).graded} what="practice set" />}
     </>
   );
 }

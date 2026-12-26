@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 
 import { LocalTime } from "@/components/LocalTime";
@@ -87,7 +88,10 @@ const STATUS_VAR: Record<ReturnType<typeof scoreStatus>, string> = {
   critical: "var(--critical)",
 };
 
-export function ResultsView({ session }: { session: ResultsSession }) {
+/** Korean questions still being translated, by answer index. */
+type PendingKo = Promise<Map<number, string>> | undefined;
+
+export function ResultsView({ session, pendingKo }: { session: ResultsSession; pendingKo?: PendingKo }) {
   const level = session.estimatedLevel;
   const graded = session.status === "graded" && isOpicLevel(level);
   const m = session.metrics;
@@ -136,7 +140,7 @@ export function ResultsView({ session }: { session: ResultsSession }) {
         <AdviceCard items={session.nextLevelAdvice} level={level} />
       )}
 
-      <AnswerBreakdown answers={session.answers} />
+      <AnswerBreakdown answers={session.answers} pendingKo={pendingKo} />
       <OpenLinkedAnswer />
 
       <footer
@@ -696,7 +700,7 @@ function AdviceCard({ items, level }: { items: string[]; level: string }) {
   );
 }
 
-function AnswerBreakdown({ answers }: { answers: ResultsAnswer[] }) {
+function AnswerBreakdown({ answers, pendingKo }: { answers: ResultsAnswer[]; pendingKo: PendingKo }) {
   return (
     <section style={{ marginTop: "2rem" }}>
       <h2
@@ -715,14 +719,39 @@ function AnswerBreakdown({ answers }: { answers: ResultsAnswer[] }) {
 
       <div style={{ display: "grid", gap: "0.625rem" }}>
         {answers.map((a) => (
-          <AnswerCard key={a.index} answer={a} />
+          <AnswerCard key={a.index} answer={a} pendingKo={pendingKo} />
         ))}
       </div>
     </section>
   );
 }
 
-function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
+async function LateKoreanQuestion({ index, pendingKo }: { index: number; pendingKo: NonNullable<PendingKo> }) {
+  const text = (await pendingKo).get(index);
+  return text ? <KoreanQuestion>{text}</KoreanQuestion> : null;
+}
+
+function KoreanQuestion({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      lang="ko"
+      style={{
+        margin: "0 0 1.25rem",
+        padding: "0.625rem 0.875rem",
+        background: "var(--surface-2)",
+        borderRadius: 8,
+        fontSize: "0.875rem",
+        lineHeight: 1.65,
+        color: "var(--text-secondary)",
+      }}
+    >
+      <span style={{ fontWeight: 650, color: "var(--text-primary)", marginRight: "0.4rem" }}>한국어 해석</span>
+      {children}
+    </p>
+  );
+}
+
+function AnswerCard({ answer: a, pendingKo }: { answer: ResultsAnswer; pendingKo: PendingKo }) {
   const status = a.score !== null ? scoreStatus(a.score) : null;
   const empty = a.skipped || a.transcript.trim().length === 0;
 
@@ -812,32 +841,20 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
         <p
           lang="en"
           style={{
-            margin: a.questionTextKo ? "0 0 0.5rem" : "0 0 1.25rem",
+            margin: a.questionTextKo || pendingKo ? "0 0 0.5rem" : "0 0 1.25rem",
             fontSize: "0.9375rem",
             lineHeight: 1.65,
           }}
         >
           {a.questionText}
         </p>
-        {a.questionTextKo && (
-          <p
-            lang="ko"
-            style={{
-              margin: "0 0 1.25rem",
-              padding: "0.625rem 0.875rem",
-              background: "var(--surface-2)",
-              borderRadius: 8,
-              fontSize: "0.875rem",
-              lineHeight: 1.65,
-              color: "var(--text-secondary)",
-            }}
-          >
-            <span style={{ fontWeight: 650, color: "var(--text-primary)", marginRight: "0.4rem" }}>
-              한국어 해석
-            </span>
-            {a.questionTextKo}
-          </p>
-        )}
+        {a.questionTextKo ? (
+          <KoreanQuestion>{a.questionTextKo}</KoreanQuestion>
+        ) : pendingKo ? (
+          <Suspense fallback={<KoreanQuestion>번역하고 있어요…</KoreanQuestion>}>
+            <LateKoreanQuestion index={a.index} pendingKo={pendingKo} />
+          </Suspense>
+        ) : null}
 
         {a.originalTranscript != null && (
           <>

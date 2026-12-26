@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { LEVEL_NAMES, isOpicLevel } from "@/lib/opic";
 import { DATE_TIME, formatLocal, useIsClient } from "@/components/LocalTime";
@@ -78,6 +78,7 @@ export function ProgressPanel({
   title?: string;
 }) {
   const isClient = useIsClient();
+  const headingId = useId();
   if (attempts.length === 0) return null;
 
   const first = attempts[0];
@@ -86,8 +87,8 @@ export function ProgressPanel({
   const previous = attempts.length > 1 ? attempts[attempts.length - 2] : null;
 
   return (
-    <section aria-labelledby="progress-heading" style={{ marginBottom: "2rem" }}>
-      <h2 id="progress-heading" style={{ fontSize: "1.0625rem", fontWeight: 650, margin: "0 0 0.875rem" }}>
+    <section aria-labelledby={headingId} style={{ marginBottom: "2rem" }}>
+      <h2 id={headingId} style={{ fontSize: "1.0625rem", fontWeight: 650, margin: "0 0 0.875rem" }}>
         {title}
       </h2>
 

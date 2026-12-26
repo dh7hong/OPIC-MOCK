@@ -150,7 +150,7 @@ export default async function HistoryPage({
     .filter((s) => s.overallScore !== null)
     .slice()
     .reverse();
-  const progress: ProgressAttempt[] = scored.map((s) => ({
+  const toProgress = (s: (typeof scored)[number]): ProgressAttempt => ({
     id: s.id,
     at: s.createdAt.toISOString(),
     score: s.overallScore as number,
@@ -162,7 +162,8 @@ export default async function HistoryPage({
       task: s.taskScore,
       coherence: s.coherenceScore,
     },
-  }));
+  });
+  const progress = scored.map(toProgress);
   // Change against the previous scored attempt — of the same type, for practice.
   const changeById = new Map<string, number>();
   const lastByKind = new Map<string, number>();
@@ -303,6 +304,16 @@ export default async function HistoryPage({
           </div>
         </section>
       )}
+
+      {practiceSummary
+        .filter((r) => r.latest)
+        .map((r) => (
+          <ProgressPanel
+            key={r.practice.slug}
+            attempts={scored.filter((s) => s.practiceType === r.practice.slug).map(toProgress)}
+            title={`나의 성장 기록 · ${r.practice.labelKo}`}
+          />
+        ))}
 
       {sessions.length === 0 ? (
         <div className="card" style={{ padding: "3rem 2rem", textAlign: "center" }}>

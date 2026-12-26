@@ -413,6 +413,10 @@ input:focus-visible {
   border-color: var(--seq-450);
   box-shadow: 0 0 0 1px var(--seq-450);
 }
+.latest-results th,
+.latest-results td {
+  padding-left: 0;
+}
 .kpi-link:hover {
   border-color: var(--seq-450);
 }
