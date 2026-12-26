@@ -111,9 +111,12 @@ lib/
 
 Examinees sign up with an email and password (hashed with scrypt, sessions in
 an httpOnly cookie). Each attempt belongs to the account that sat it: a user
-sees only their own results, statistics and progress chart. The administrator
-(`ADMIN_EMAIL`) sees every attempt and can pick one examinee at a time on the
-results page. The admin account is created on the first sign-in with
+sees only their own results, statistics and progress chart. Each student chooses
+an instructor at sign-up; that instructor sees the student's results under
+`/admin`, and no other instructor can. The administrator (`ADMIN_EMAIL`) sees
+every student, adds instructors at `/admin/instructors`, and manages accounts at
+`/admin/accounts`. That page can show a student's password: a second copy is kept,
+encrypted with `PASSWORD_VIEW_KEY`, and the sign-up page tells students so. The admin account is created on the first sign-in with
 `ADMIN_EMAIL` + `ADMIN_PASSWORD`; set both in Vercel before deploying.
 Attempts saved before accounts existed are visible to the administrator only.
 

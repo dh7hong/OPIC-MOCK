@@ -398,6 +398,35 @@ input:focus-visible {
 .field-input[aria-invalid="true"] {
   border-color: var(--critical);
 }
+.instructor-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.instructor-option:has(input:checked) {
+  border-color: var(--seq-450);
+  box-shadow: 0 0 0 1px var(--seq-450);
+}
+.kpi-link:hover {
+  border-color: var(--seq-450);
+}
+.chart-point {
+  outline: none;
+}
+.chart-point:focus-visible .chart-dot {
+  stroke: var(--text-primary);
+}
+.type-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+}
 .auth-error {
   margin: 0 0 1.25rem;
   padding: 0.65rem 0.85rem;

@@ -4,13 +4,25 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { login, signup, type AuthFormState } from "@/app/auth-actions";
+import { Flag } from "@/components/Flag";
 
-export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: string }) {
+export type InstructorOption = { id: string; name: string; flag: string | null };
+
+export function AuthForm({
+  mode,
+  next,
+  instructors = [],
+}: {
+  mode: "login" | "signup";
+  next: string;
+  instructors?: InstructorOption[];
+}) {
   const [state, action, pending] = useActionState<AuthFormState, FormData>(
     mode === "login" ? login : signup,
     undefined,
   );
   const [showPassword, setShowPassword] = useState(false);
+  const [instructor, setInstructor] = useState("");
   const fe = state?.fieldErrors ?? {};
   const isSignup = mode === "signup";
   const otherHref = `${isSignup ? "/login" : "/signup"}${next ? `?next=${encodeURIComponent(next)}` : ""}`;
@@ -23,7 +35,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: strin
         </h1>
         <p style={{ margin: "0 0 1.5rem", color: "var(--text-secondary)", fontSize: "0.9375rem" }}>
           {isSignup
-            ? "Your attempts, scores, and progress are private to you."
+            ? "Your attempts, scores, and progress can be seen by you, your instructor, and the administrator."
             : "Sign in to take the exam and see your past results."}
         </p>
 
@@ -50,6 +62,33 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: strin
                 className="field-input"
               />
             </Field>
+          )}
+
+          {isSignup && (
+            <fieldset style={{ border: 0, padding: 0, margin: "0 0 1rem" }} aria-describedby={fe.instructor ? "instructor-error" : undefined}>
+              <legend style={{ padding: 0, fontWeight: 550, fontSize: "0.875rem", marginBottom: "0.35rem" }}>Instructor</legend>
+              <div style={{ display: "grid", gap: "0.5rem" }}>
+                {instructors.map((i) => (
+                  <label key={i.id} className="instructor-option">
+                    <input
+                      type="radio"
+                      name="instructor"
+                      value={i.id}
+                      required
+                      checked={instructor === i.id}
+                      onChange={() => setInstructor(i.id)}
+                    />
+                    <Flag code={i.flag} />
+                    {i.name}
+                  </label>
+                ))}
+              </div>
+              {fe.instructor && (
+                <p id="instructor-error" style={{ margin: "0.35rem 0 0", fontSize: "0.8125rem", color: "var(--critical)" }}>
+                  {fe.instructor}
+                </p>
+              )}
+            </fieldset>
           )}
 
           <Field label="Email" error={fe.email} htmlFor="email">
@@ -125,6 +164,10 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: strin
             />
             Show password
           </label>
+
+          <p style={{ margin: "0 0 1rem", fontSize: "0.8125rem", color: "var(--text-muted)" }}>
+            The site administrator can see student passwords. Use one you do not use anywhere else.
+          </p>
 
           <button
             type="submit"

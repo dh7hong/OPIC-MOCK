@@ -31,7 +31,24 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/profile", label: "Profile" },
 ];
 
-export const ADMIN_NAV: NavItem[] = [{ href: "/admin", label: "Admin Dashboard", short: "Admin" }];
+/** The administrator's pages. Only the master account can open the last two. */
+const ADMIN_NAV: NavItem = {
+  label: "Admin Dashboard",
+  short: "Admin",
+  href: "/admin",
+  children: [
+    { href: "/admin", label: "Students" },
+    { href: "/admin/instructors", label: "Instructors" },
+    { href: "/admin/accounts", label: "Accounts & Passwords" },
+  ],
+};
+const INSTRUCTOR_NAV: NavItem = { href: "/admin", label: "My Students" };
+
+export function navFor(role: "user" | "instructor" | "admin"): NavItem[] {
+  if (role === "admin") return [ADMIN_NAV, ...NAV_ITEMS];
+  if (role === "instructor") return [INSTRUCTOR_NAV, ...NAV_ITEMS];
+  return NAV_ITEMS;
+}
 
 export function isGroup(item: NavItem): item is NavGroup {
   return "children" in item;
@@ -46,7 +63,7 @@ export function currentHref(pathname: string, mode: string | null): string {
 export function linkActive(href: string, current: string, pathname: string): boolean {
   if (href === current) return true;
   // Sections own their sub-pages: /admin/students/x is under Admin, /learn/3 under the course.
-  return (href === "/admin" || href === "/learn") && pathname.startsWith(`${href}/`);
+  return (href === "/admin" && pathname.startsWith("/admin/students/")) || (href === "/learn" && pathname.startsWith("/learn/"));
 }
 
 export function groupActive(group: NavGroup, current: string, pathname: string): boolean {

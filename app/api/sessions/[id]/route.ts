@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
-import { canView, getCurrentUser } from "@/lib/auth";
+import { canDelete, canView, getCurrentUser } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -16,12 +16,13 @@ export async function GET(_request: Request, ctx: { params: Promise<{ id: string
   const { id } = await ctx.params;
   const session = await prisma.examSession.findUnique({
     where: { id },
-    include: { answers: { orderBy: { index: "asc" } } },
+    include: { answers: { orderBy: { index: "asc" } }, user: { select: { id: true, instructorId: true } } },
   });
-  if (!session || !canView(user, session.userId)) {
+  if (!session || !canView(user, session.user)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  return NextResponse.json(session);
+  const { user: _owner, ...body } = session;
+  return NextResponse.json(body);
 }
 
 export async function DELETE(_request: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -30,7 +31,7 @@ export async function DELETE(_request: Request, ctx: { params: Promise<{ id: str
 
   const { id } = await ctx.params;
   const row = await prisma.examSession.findUnique({ where: { id }, select: { userId: true } });
-  if (!row || !canView(user, row.userId)) {
+  if (!row || !canDelete(user, row.userId)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   // Answers cascade via the relation's onDelete.

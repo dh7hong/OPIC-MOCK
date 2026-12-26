@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { studentScope, type CurrentUser } from "@/lib/auth";
 import { COURSE, coreItemIds, getLesson } from "@/lib/learn/content";
 import { OPIC_LEVELS, isOpicLevel, type OpicLevel } from "@/lib/opic";
 import type { SessionMetrics } from "@/lib/metrics";
@@ -216,15 +217,17 @@ export function levelIndex(level: string | null | undefined): number | null {
 // Loading
 // ---------------------------------------------------------------------------
 
-export async function loadStudents() {
+/** The students this member of staff may see: their own, or everyone for the administrator. */
+export async function loadStudents(viewer: CurrentUser) {
   const users = await prisma.user.findMany({
-    where: { role: { not: "admin" } },
+    where: studentScope(viewer),
     orderBy: { createdAt: "asc" },
     select: {
       id: true,
       email: true,
       name: true,
       createdAt: true,
+      instructor: { select: { id: true, name: true, flag: true } },
       examSessions: { select: ATTEMPT_SELECT, orderBy: { createdAt: "asc" } },
       learnProgress: { select: { lesson: true, itemId: true, bestMark: true, updatedAt: true } },
     },
@@ -237,6 +240,7 @@ export async function loadStudents() {
       email: u.email,
       name: u.name,
       createdAt: u.createdAt,
+      instructor: u.instructor,
       attempts,
       course,
       en: summarizeKind(attempts, "en"),

@@ -1,10 +1,12 @@
+import Link from "next/link";
+
 import { LEVEL_NAMES, bandVarForLevel, isOpicLevel } from "@/lib/opic";
 
 /** Small, server-rendered building blocks of the administrator dashboard. */
 
-export function Kpi({ label, value, unit, note }: { label: string; value: string; unit?: string; note?: React.ReactNode }) {
-  return (
-    <div className="card" style={{ padding: "0.875rem 1rem" }}>
+export function Kpi({ label, value, unit, note, href }: { label: string; value: string; unit?: string; note?: React.ReactNode; href?: string }) {
+  const body = (
+    <>
       <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)", fontWeight: 550 }}>{label}</div>
       <div style={{ display: "flex", alignItems: "baseline", gap: "0.3rem", margin: "0.2rem 0 0.15rem" }}>
         <span className="mono" style={{ fontSize: "1.5rem", fontWeight: 650, letterSpacing: "-0.01em" }}>
@@ -13,8 +15,10 @@ export function Kpi({ label, value, unit, note }: { label: string; value: string
         {unit && <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)" }}>{unit}</span>}
       </div>
       {note && <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{note}</div>}
-    </div>
+    </>
   );
+  const style = { padding: "0.875rem 1rem", color: "inherit", textDecoration: "none" };
+  return href ? <Link href={href} className="card kpi-link" style={style}>{body}</Link> : <div className="card" style={style}>{body}</div>;
 }
 
 export function LevelChip({ level, withName = false }: { level: string | null | undefined; withName?: boolean }) {
@@ -70,7 +74,7 @@ export function BarRow({ label, value, max, display, note }: { label: React.Reac
     <div style={{ display: "grid", gridTemplateColumns: "minmax(120px, 1.2fr) 2fr auto", gap: "0.75rem", alignItems: "center", fontSize: "0.875rem" }}>
       <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
       <div className="bar-track" aria-hidden>
-        <div className="bar-fill" style={{ width: `${max > 0 ? Math.max(2, (value / max) * 100) : 0}%` }} />
+        <div className="bar-fill" style={{ width: `${max > 0 && value > 0 ? Math.max(2, (value / max) * 100) : 0}%` }} />
       </div>
       <span className="mono" style={{ textAlign: "right", minWidth: "3.5rem" }}>
         {display}

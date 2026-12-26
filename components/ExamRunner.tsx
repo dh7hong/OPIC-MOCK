@@ -19,6 +19,7 @@ import {
 import { getDevice, type DeviceInfo } from "@/lib/device";
 import { DIFFICULTY_INFO, FIRST_PART_COUNT, type Difficulty } from "@/lib/levels";
 import { EMPTY_SURVEY, buildSurveyForm, type Survey, type SurveyItem } from "@/lib/survey";
+import { PRACTICE_BLURB_KO, PRACTICE_SAMPLES } from "@/lib/practice-levels";
 import { PRACTICE_TIME_LIMIT_SEC, type PracticeType } from "@/lib/practice";
 import { setExamActive } from "@/lib/nav-guard";
 import type {
@@ -694,8 +695,8 @@ export function ExamRunner({
               <>
                 <p style={{ margin: "0 0 0.5rem" }}>
                   As in the real OPIc, pick one of six levels. Play each sample question to hear how
-                  hard that level is. All five practice questions are asked at this level, and it
-                  sets the highest grade this practice can award.
+                  hard that level is. The samples and all five questions are {practice.label} questions;
+                  the level changes only how hard they are, and it sets the highest grade this practice can award.
                 </p>
                 <p style={{ margin: 0 }}>
                   실제 OPIc처럼 1~6단계 중 하나를 고르세요. 다섯 문제 모두 이 난이도로 나오고,
@@ -722,6 +723,8 @@ export function ExamRunner({
           confirmLabel="Continue"
           onBack={practice ? () => router.push("/practice") : () => setStage("survey")}
           backLabel={practice ? "Choose another type" : "Back to survey"}
+          samples={practice ? PRACTICE_SAMPLES[practice.slug] : undefined}
+          blurbsKo={practice ? PRACTICE_BLURB_KO : undefined}
           volume={volume}
         />
       </Shell>

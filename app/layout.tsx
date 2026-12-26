@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <nav className="site-nav">
             {user && (
               <Suspense fallback={null}>
-                <SiteMenu isAdmin={user.role === "admin"} />
+                <SiteMenu role={user.role} />
               </Suspense>
             )}
             <Link
@@ -85,9 +85,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             {user ? (
               <>
-                {user.role === "admin" && (
+                {user.role !== "user" && (
                   <Link href="/admin" className="nav-link hide-narrow">
-                    Admin
+                    {user.role === "admin" ? "Admin" : "My Students"}
                   </Link>
                 )}
                 <Link href="/profile" className="nav-user hide-narrow" title={user.email} style={{ textDecoration: "none" }}>
@@ -118,7 +118,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         {user && (
           <Suspense fallback={null}>
-            <SiteTabs isAdmin={user.role === "admin"} />
+            <SiteTabs role={user.role} />
           </Suspense>
         )}
         {children}

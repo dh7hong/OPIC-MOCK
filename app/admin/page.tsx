@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { requireUser } from "@/lib/auth";
+import { isStaff, requireUser } from "@/lib/auth";
+import { listInstructors } from "@/lib/instructors";
+import { Flag } from "@/components/Flag";
 import { prisma } from "@/lib/prisma";
 import { OPIC_LEVELS } from "@/lib/opic";
 import { PRACTICE_TYPES } from "@/lib/practice";
@@ -13,24 +15,31 @@ import { INACTIVE_DAYS, daysSince, levelIndex, loadStudents, weakestCriterion, w
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin dashboard — OPIc Mock" };
 
-/** The administrator's overview of every student. */
-export default async function AdminPage() {
+/** Every student of the instructor signed in; for the administrator, every student. */
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ instructor?: string }> }) {
   const viewer = await requireUser("/admin");
-  if (viewer.role !== "admin") notFound();
+  if (!isStaff(viewer)) notFound();
+  const seesAll = viewer.role === "admin";
+  const heading = seesAll ? "Admin dashboard" : "My students";
 
   if (!process.env.DATABASE_URL) {
     return (
       <Shell>
-        <h1 style={{ fontSize: "1.5rem", fontWeight: 650 }}>Admin dashboard</h1>
+        <h1 style={{ fontSize: "1.5rem", fontWeight: 650 }}>{heading}</h1>
         <p style={{ color: "var(--text-secondary)" }}>The database is not configured.</p>
       </Shell>
     );
   }
 
-  const [students, legacy] = await Promise.all([
-    loadStudents(),
-    prisma.examSession.count({ where: { userId: null } }),
+  const { instructor: instructorParam } = await searchParams;
+  const [everyone, legacy, instructors] = await Promise.all([
+    loadStudents(viewer),
+    seesAll ? prisma.examSession.count({ where: { userId: null } }) : 0,
+    seesAll ? listInstructors() : [],
   ]);
+  // The administrator can narrow the page to one instructor's students.
+  const chosen = instructors.find((i) => i.id === instructorParam) ?? null;
+  const students = chosen ? everyone.filter((s) => s.instructor?.id === chosen.id) : everyone;
 
   const all = students.flatMap((s) => s.attempts);
   const week = all.filter((a) => withinDays(a.createdAt, 7));
@@ -71,7 +80,7 @@ export default async function AdminPage() {
     <Shell>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "1rem", flexWrap: "wrap", marginBottom: "1.5rem" }}>
         <div>
-          <h1 style={{ fontSize: "1.5rem", fontWeight: 650, margin: "0 0 0.3rem" }}>Admin dashboard</h1>
+          <h1 style={{ fontSize: "1.5rem", fontWeight: 650, margin: "0 0 0.3rem" }}>{heading}</h1>
           <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: "0.9375rem" }}>
             Every student&apos;s exams, practice and course progress. Select a student for the full picture.
           </p>
@@ -80,6 +89,20 @@ export default async function AdminPage() {
           All attempts
         </Link>
       </div>
+
+      {seesAll && (
+        <nav className="mode-tabs" aria-label="Instructor">
+          <Link href="/admin" className="mode-tab" aria-current={chosen ? undefined : "page"}>
+            All students <span className="mono" style={{ color: "var(--text-muted)", fontWeight: 500 }}>{everyone.length}</span>
+          </Link>
+          {instructors.map((i) => (
+            <Link key={i.id} href={`/admin?instructor=${i.id}`} className="mode-tab" aria-current={chosen?.id === i.id ? "page" : undefined} style={{ whiteSpace: "nowrap" }}>
+              <Flag code={i.flag} height={12} /> {i.name}
+              <span className="mono" style={{ color: "var(--text-muted)", fontWeight: 500 }}>{everyone.filter((s) => s.instructor?.id === i.id).length}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
 
       <div className="admin-kpis">
         <Kpi label="Students" value={String(students.length)} note={`${activeWeek} active in the last 7 days`} />
@@ -146,6 +169,7 @@ export default async function AdminPage() {
                 <thead>
                   <tr>
                     <th>Student</th>
+                    {seesAll && <th>Instructor</th>}
                     <th>Last active</th>
                     <th>Current level</th>
                     <th>Best</th>
@@ -163,12 +187,17 @@ export default async function AdminPage() {
                     const weak = weakestCriterion([...s.en.graded, ...s.practice.graded].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()));
                     return (
                       <tr key={s.id}>
-                        <td>
+                        <td style={{ minWidth: 170 }}>
                           <Link href={`/admin/students/${s.id}`} style={{ fontWeight: 600, color: "var(--text-primary)", textDecoration: "none" }}>
                             {s.name || s.email}
                           </Link>
                           {s.name && <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", overflowWrap: "anywhere" }}>{s.email}</div>}
                         </td>
+                        {seesAll && (
+                          <td style={{ whiteSpace: "nowrap" }}>
+                            <Flag code={s.instructor?.flag} height={11} /> {s.instructor?.name ?? "—"}
+                          </td>
+                        )}
                         <td style={{ whiteSpace: "nowrap" }}>
                           <LocalTime iso={s.lastActive.toISOString()} options={{ dateStyle: "medium" }} />
                           <div>
@@ -181,16 +210,16 @@ export default async function AdminPage() {
                             )}
                           </div>
                         </td>
-                        <td><LevelChip level={s.en.latest?.estimatedLevel} /></td>
-                        <td><LevelChip level={s.en.best?.estimatedLevel} /></td>
+                        <td>{s.en.latest ? <Link href={`/results/${s.en.latest.id}`} style={{ color: "inherit" }}><LevelChip level={s.en.latest.estimatedLevel} /></Link> : "—"}</td>
+                        <td>{s.en.best ? <Link href={`/results/${s.en.best.id}`} style={{ color: "inherit" }}><LevelChip level={s.en.best.estimatedLevel} /></Link> : "—"}</td>
                         <td className="num"><Delta value={s.en.change} /></td>
                         <td><Sparkline values={s.en.graded.map((a) => a.overallScore as number)} /></td>
-                        <td className="num mono">{s.en.count} / {s.ko.count}</td>
-                        <td className="num mono">{s.practice.count}</td>
+                        <td className="num mono"><Link href={`/admin/students/${s.id}?tab=eng`} style={{ color: "var(--seq-550)" }}>{s.en.count}</Link> / <Link href={`/admin/students/${s.id}?tab=kor`} style={{ color: "var(--seq-550)" }}>{s.ko.count}</Link></td>
+                        <td className="num mono"><Link href={`/admin/students/${s.id}?tab=practice`} style={{ color: "var(--seq-550)" }}>{s.practice.count}</Link></td>
                         <td style={{ minWidth: 120 }}>
                           <div className="bar-track" aria-hidden><div className="bar-fill" style={{ width: `${s.course.overall}%` }} /></div>
                           <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 3 }}>
-                            {s.course.overall}% · {s.course.completed}/{s.course.available} lessons
+                            <Link href={`/admin/students/${s.id}?tab=course`} style={{ color: "var(--seq-550)" }}>{s.course.overall}% · {s.course.completed}/{s.course.available} lessons</Link>
                           </div>
                         </td>
                         <td style={{ fontSize: "0.8125rem" }}>

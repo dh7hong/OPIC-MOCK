@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { LocalTime } from "@/components/LocalTime";
+import { OpenLinkedAnswer } from "@/components/OpenLinkedAnswer";
 
 import {
   BAND_LABEL,
@@ -51,7 +52,8 @@ export interface ResultsSession {
   answerLanguage?: string;
   /** Korean name of the question type, for a practice-by-type drill. */
   practiceLabel?: string | null;
-  /** Set only when the administrator is viewing someone else's attempt. */
+  /** Set only when an instructor or the administrator is viewing someone else's attempt. */
+  ownerId?: string | null;
   owner?: string | null;
   difficulty: number;
   status: string;
@@ -92,6 +94,11 @@ export function ResultsView({ session }: { session: ResultsSession }) {
 
   return (
     <main style={{ maxWidth: 940, margin: "0 auto", padding: "2.5rem 1.25rem 5rem" }}>
+      {session.ownerId && (
+        <p className="no-print" style={{ margin: "0 0 0.75rem", fontSize: "0.875rem" }}>
+          <Link href={`/admin/students/${session.ownerId}`} style={{ color: "var(--seq-550)" }}>← Back to student</Link>
+        </p>
+      )}
       <Header session={session} />
 
       {session.answerLanguage === "ko" && <KoreanNotice />}
@@ -130,6 +137,7 @@ export function ResultsView({ session }: { session: ResultsSession }) {
       )}
 
       <AnswerBreakdown answers={session.answers} />
+      <OpenLinkedAnswer />
 
       <footer
         className="no-print"
@@ -719,7 +727,7 @@ function AnswerCard({ answer: a }: { answer: ResultsAnswer }) {
   const empty = a.skipped || a.transcript.trim().length === 0;
 
   return (
-    <details className="card" style={{ padding: 0, overflow: "hidden" }}>
+    <details id={`q${a.index + 1}`} className="card" style={{ padding: 0, overflow: "hidden", scrollMarginTop: "1rem" }}>
       <summary
         style={{
           padding: "1rem 1.25rem",

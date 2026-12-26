@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
+import { sealPassword } from "@/lib/password-vault";
 import {
   ADMIN_EMAIL,
   endSession,
@@ -19,9 +20,10 @@ import {
 
 export type AuthFormState = {
   error?: string;
-  fieldErrors?: { name?: string; email?: string; password?: string; confirm?: string };
+  fieldErrors?: { name?: string; email?: string; password?: string; confirm?: string; instructor?: string };
   email?: string;
   name?: string;
+  instructor?: string;
 } | undefined;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -85,7 +87,7 @@ export async function login(_prev: AuthFormState, form: FormData): Promise<AuthF
     const bootstrap = process.env.ADMIN_PASSWORD;
     if (bootstrap && safeEqual(password, bootstrap)) {
       user = await prisma.user.create({
-        data: { email, name: "Administrator", role: "admin", passwordHash: await hashPassword(password) },
+        data: { email, name: "Danny Hong", flag: "us", role: "admin", passwordHash: await hashPassword(password) },
       });
     }
   }
@@ -105,6 +107,13 @@ export async function login(_prev: AuthFormState, form: FormData): Promise<AuthF
     await prisma.user.update({ where: { id: user.id }, data: { role: "admin" } });
   }
 
+  // Accounts made before the administrator could see passwords have none on
+  // file; the sign-in page says it is kept. Students only, never staff.
+  if (user.role === "user" && email !== ADMIN_EMAIL && !user.passwordEnc) {
+    const passwordEnc = sealPassword(password, email);
+    if (passwordEnc) await prisma.user.update({ where: { id: user.id }, data: { passwordEnc } });
+  }
+
   failures.delete(`e:${email}`);
   await startSession(user.id);
   // A student who has not filled in the profile page does that first; then
@@ -119,6 +128,7 @@ export async function signup(_prev: AuthFormState, form: FormData): Promise<Auth
   const email = normalizeEmail(String(form.get("email") ?? ""));
   const password = String(form.get("password") ?? "");
   const confirm = String(form.get("confirm") ?? "");
+  const instructorId = String(form.get("instructor") ?? "");
 
   const fieldErrors: NonNullable<AuthFormState>["fieldErrors"] = {};
   if (!name) fieldErrors.name = "Enter the student name.";
@@ -127,27 +137,45 @@ export async function signup(_prev: AuthFormState, form: FormData): Promise<Auth
   else if (password.length > 200) fieldErrors.password = "Use at most 200 characters.";
   if (confirm !== password) fieldErrors.confirm = "The passwords do not match.";
 
-  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, email, name };
+  // The choice must be a real instructor; a tampered form cannot attach a
+  // student to just any account.
+  const instructor = instructorId
+    ? await prisma.user.findFirst({
+        where: { id: instructorId, role: { in: ["instructor", "admin"] } },
+        select: { id: true },
+      })
+    : null;
+  if (!instructor) fieldErrors.instructor = "Choose your instructor.";
+
+  const kept = { email, name, instructor: instructor?.id };
+  if (!instructor || Object.keys(fieldErrors).length > 0) return { fieldErrors, ...kept };
 
   if (email === ADMIN_EMAIL) {
-    return { error: "This email is reserved. Sign in instead.", email, name };
+    return { error: "This email is reserved. Sign in instead.", ...kept };
   }
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (existing) {
-    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email, name };
+    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, ...kept };
   }
 
   let userId: string;
   try {
     const created = await prisma.user.create({
-      data: { email, name, role: "user", passwordHash: await hashPassword(password) },
+      data: {
+        email,
+        name,
+        role: "user",
+        instructorId: instructor.id,
+        passwordHash: await hashPassword(password),
+        passwordEnc: sealPassword(password, email),
+      },
       select: { id: true },
     });
     userId = created.id;
   } catch {
     // A double-submit can race the uniqueness check above.
-    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, email, name };
+    return { fieldErrors: { email: "An account with this email already exists. Sign in instead." }, ...kept };
   }
 
   await startSession(userId);

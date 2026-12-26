@@ -11,6 +11,7 @@ import {
 } from "@/lib/levels";
 import { describeSurvey, type Survey } from "@/lib/survey";
 import { buildPracticeTemplate, type PracticeType } from "@/lib/practice";
+import { PRACTICE_SAMPLES, PRACTICE_WRITER_GUIDE, TYPE_RULE } from "@/lib/practice-levels";
 
 /**
  * Builds a sitting in which every question is new to this user, in two
@@ -47,8 +48,15 @@ The examinee's survey changes every sitting, so it can include any mix of profil
 - Build the role play and the closing pair around the examinee's life as the survey describes it where the theme allows.
 - Never contradict an answer: do not ask someone who lives alone about their family at home, someone who does not exercise about their training routine, or a student about their manager.`;
 
-const PRACTICE_RULES = (p: PracticeType) => `## This is a practice set, not a full sitting
-The examinee chose to drill one OPIc question type: ${p.label}. Every slot is that type. Keep each slot's question type exactly, and put each slot on its own everyday topic (the template's topic, or a close everyday alternative) so the five questions feel like five different OPIc items of this type. There is no survey: do not write "You indicated in the survey…"; ask about the examinee's own life in general terms instead (e.g. "Tell me about a café you like to go to…").
+const PRACTICE_RULES = (p: PracticeType, level: Difficulty) => `## This is a practice set, not a full sitting
+The examinee chose to drill one OPIc question type: ${p.label}. Every slot is that type, at every difficulty: the level changes only how long and how hard the wording is, never what kind of question it is. If the level and the type seem to pull apart, keep the type and make the wording simpler.
+
+What makes a question the right type:
+${[...new Set(p.types)].map((t) => `- ${TYPE_RULE[t]}`).join("\n")}
+
+An example of this type at this level (do not reuse it): "${PRACTICE_SAMPLES[p.slug]?.[level] ?? ""}"
+
+Put each slot on its own everyday topic (the template's topic, or a close everyday alternative) so the five questions feel like five different OPIc items of this type. There is no survey: do not write "You indicated in the survey…"; ask about the examinee's own life in general terms instead (e.g. "Tell me about a café you like to go to…").
 
 What a rater looks for in this type, so the question must invite it: ${p.raterFocus}
 
@@ -56,12 +64,12 @@ Role-play slots that share a topic form ONE linked scenario, in order: (1) ask t
 
 function systemPrompt(level: Difficulty, practice?: PracticeType): string {
   const surveyRules = practice
-    ? PRACTICE_RULES(practice)
+    ? PRACTICE_RULES(practice, level)
     : SURVEY_RULES;
   return `You write questions for a mock OPIc (Oral Proficiency Interview – computer) exam. You are given some slots of a template form. For each slot, write a NEW question that keeps the slot's question type and topic, pitched at the difficulty level below, and is a genuinely different question — a different angle, scenario, time frame, or detail — not a paraphrase. The template's wording is written for the hardest level; rewrite it to the level below, simplifying where the level asks for it.
 
 ## Difficulty: self-assessment level ${level} of 6
-${DIFFICULTY_INFO[level].writerGuide}
+${practice ? PRACTICE_WRITER_GUIDE[level] : DIFFICULTY_INFO[level].writerGuide}
 
 ${surveyRules}
 
@@ -154,6 +162,7 @@ async function askClaude(
   priorByTopic: Map<string, string[]>,
   rejected: Map<string, string[]>,
   notQuestions: Map<string, string[]>,
+  offType: Map<string, string[]>,
   practice?: PracticeType,
 ): Promise<Map<string, string>> {
   const topics = [...new Set(slots.map((s) => s.topic))];
@@ -175,6 +184,11 @@ async function askClaude(
     .map(([slot, texts]) => `- ${slot}: ${texts.map((t) => JSON.stringify(t)).join(" | ")}`)
     .join("\n");
 
+  const offTypeBlock = [...offType.entries()]
+    .filter(([, texts]) => texts.length > 0)
+    .map(([slot, texts]) => `- ${slot}: ${texts.map((t) => JSON.stringify(t)).join(" | ")}`)
+    .join("\n");
+
   const prompt = `${survey ? `## Examinee's survey for this sitting\n${describeSurvey(survey)}` : `## Practice set: ${practice?.label ?? "one question type"} (no survey)`}
 
 ## Slots to write (return exactly one question per slot id)
@@ -182,7 +196,7 @@ ${slots.map(describeSlot).join("\n\n")}
 
 ## Already asked to this examinee — do not repeat or lightly reword
 ${priorBlock}
-${rejectedBlock ? `\n## Your earlier drafts that were rejected as too close to past questions — go in a clearly different direction\n${rejectedBlock}\n` : ""}${notQuestionBlock ? `\n## Your earlier drafts that were rejected because they ask nothing — each item must end with a question or a clear request\n${notQuestionBlock}\n` : ""}`;
+${rejectedBlock ? `\n## Your earlier drafts that were rejected as too close to past questions — go in a clearly different direction\n${rejectedBlock}\n` : ""}${notQuestionBlock ? `\n## Your earlier drafts that were rejected because they ask nothing — each item must end with a question or a clear request\n${notQuestionBlock}\n` : ""}${offTypeBlock ? `\n## Your earlier drafts that were rejected as the wrong question type — write the type the slot names\n${offTypeBlock}\n` : ""}`;
 
   const stream = client.beta.messages.stream({
     model: QUESTION_MODEL,
@@ -270,6 +284,56 @@ async function judgeRepeats(
   return new Set((parsed.repeats ?? []).map((r) => r.slot).filter((x): x is string => typeof x === "string"));
 }
 
+const TYPE_JUDGE_PROMPT = `You check that practice questions for the OPIc speaking exam are of the question type they are meant to be. For each candidate you get the rule for its type. List a candidate as off-type if the main thing it asks the examinee to do is not what the rule describes. Simple or short wording is fine: judge only the kind of question, not its difficulty. A question that does what the rule describes and adds a small follow-up is on type.`;
+
+const TYPE_JUDGE_SCHEMA = {
+  type: "object",
+  properties: {
+    offType: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { slot: { type: "string" }, reason: { type: "string" } },
+        required: ["slot", "reason"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["offType"],
+  additionalProperties: false,
+} as const;
+
+/** Practice sets only: which candidates are not the question type being drilled. */
+async function judgeTypes(client: Anthropic, candidates: { slot: Slot; text: string }[]): Promise<Set<string>> {
+  if (candidates.length === 0) return new Set();
+  const stream = client.beta.messages.stream({
+    model: QUESTION_MODEL,
+    max_tokens: 8000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: TYPE_JUDGE_PROMPT,
+    output_config: { effort: "low", format: { type: "json_schema", schema: TYPE_JUDGE_SCHEMA } },
+    messages: [
+      {
+        role: "user",
+        content: candidates
+          .map((c) => `## Candidate ${c.slot.id} — ${TYPE_LABEL[c.slot.type]}\nRule: ${TYPE_RULE[c.slot.type]}\nQuestion: ${c.text}`)
+          .join("\n\n"),
+      },
+    ],
+  });
+  const message = await stream.finalMessage();
+  if (message.stop_reason !== "end_turn") {
+    throw new FreshQuestionsError(`The question type check did not finish (${message.stop_reason}).`);
+  }
+  const text = message.content
+    .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("");
+  const parsed = JSON.parse(text) as { offType?: { slot?: string }[] };
+  return new Set((parsed.offType ?? []).map((r) => r.slot).filter((x): x is string => typeof x === "string"));
+}
+
 export interface ExamPart {
   /** 1: questions 1–6; 2: questions 7–15. */
   part: 1 | 2;
@@ -336,6 +400,8 @@ async function freshen(
   const reject = (slotId: string, text: string) =>
     rejected.set(slotId, [...(rejected.get(slotId) ?? []), text]);
   const notQuestions = new Map<string, string[]>();
+  /** Practice drafts that turned out to be some other question type. */
+  const offType = new Map<string, string[]>();
   /** Each slot's most recent usable draft (one that asks something), even if it was judged a repeat. */
   const latestDraft = new Map<string, string>();
 
@@ -363,11 +429,12 @@ async function freshen(
       const pending = slots.filter((s) => !final.has(s.id));
       if (pending.length === 0) break;
       try {
-        const drafts = await askClaude(client, level, survey, pending, priorByTopic, rejected, notQuestions, practice);
+        const drafts = await askClaude(client, level, survey, pending, priorByTopic, rejected, notQuestions, offType, practice);
 
         // 1. Lexical check against history and against the rest of this set.
         const roundIndex = new NoveltyIndex();
         let candidates: { slot: Slot; text: string }[] = [];
+        const unchecked: { slot: Slot; text: string }[] = [];
         for (const slot of pending) {
           const text = drafts.get(slot.id);
           if (!text) continue;
@@ -376,7 +443,9 @@ async function freshen(
             notQuestions.set(slot.id, [...(notQuestions.get(slot.id) ?? []), text]);
             continue;
           }
-          latestDraft.set(slot.id, text);
+          // A practice draft becomes usable only once its type is confirmed below.
+          if (!practice) latestDraft.set(slot.id, text);
+          else unchecked.push({ slot, text });
           if (isIntro(slot)) {
             candidates.push({ slot, text });
             continue;
@@ -390,12 +459,21 @@ async function freshen(
         }
 
         // 2. Semantic check for paraphrases the lexical check cannot see.
-        const paraphrases = await judgeRepeats(
-          client,
-          candidates.filter((c) => !isIntro(c.slot)),
-          priorByTopic,
-        );
+        //    A practice set is checked for question type at the same time.
+        const [paraphrases, wrongType] = await Promise.all([
+          judgeRepeats(
+            client,
+            candidates.filter((c) => !isIntro(c.slot)),
+            priorByTopic,
+          ),
+          practice ? judgeTypes(client, unchecked) : new Set<string>(),
+        ]);
+        for (const c of unchecked) {
+          if (wrongType.has(c.slot.id)) offType.set(c.slot.id, [...(offType.get(c.slot.id) ?? []), c.text]);
+          else latestDraft.set(c.slot.id, c.text);
+        }
         candidates = candidates.filter((c) => {
+          if (wrongType.has(c.slot.id)) return false;
           if (!paraphrases.has(c.slot.id)) return true;
           reject(c.slot.id, c.text);
           return false;

@@ -8,7 +8,7 @@ datasource db {
   provider = "postgresql"
 }
 
-/// A person who signs in to take the exam. role is "user" or "admin".
+/// A person who signs in. role is "user" (a student), "instructor", or "admin".
 model User {
   id           String   @id @default(cuid())
   createdAt    DateTime @default(now())
@@ -19,10 +19,25 @@ model User {
   passwordHash String
   role         String   @default("user")
 
+  /// Students only: the password encrypted with PASSWORD_VIEW_KEY, so the
+  /// administrator's accounts page can show it. Sign-in uses passwordHash.
+  passwordEnc String?
+
+  /// Instructors only: the flag shown beside the name ("ca", "us").
+  flag String?
+
+  /// Students only: whose student this is. That instructor and the
+  /// administrator are the only other people who can see their results.
+  instructorId String?
+  instructor   User?   @relation("InstructorStudents", fields: [instructorId], references: [id], onDelete: SetNull)
+  students     User[]  @relation("InstructorStudents")
+
   sessions        AuthSession[]
   examSessions    ExamSession[]
   issuedQuestions IssuedQuestion[]
   learnProgress   LearnProgress[]
+
+  @@index([instructorId])
 }
 
 /// Every question a user has been given, recorded when the set is prepared

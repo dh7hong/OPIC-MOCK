@@ -5,10 +5,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { confirmLeave } from "@/lib/nav-guard";
-import { ADMIN_NAV, NAV_ITEMS, currentHref, isGroup } from "@/lib/nav";
+import { currentHref, isGroup, navFor } from "@/lib/nav";
 
 /** The three-bar menu at the left of the site title. */
-export function SiteMenu({ isAdmin = false }: { isAdmin?: boolean }) {
+export function SiteMenu({ role = "user" }: { role?: "user" | "instructor" | "admin" }) {
   const [open, setOpen] = useState(false);
   const [subOpen, setSubOpen] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -36,7 +36,7 @@ export function SiteMenu({ isAdmin = false }: { isAdmin?: boolean }) {
   }, [open]);
 
   const current = currentHref(pathname, search.get("mode"));
-  const items = isAdmin ? [...ADMIN_NAV, ...NAV_ITEMS] : NAV_ITEMS;
+  const items = navFor(role);
 
   return (
     <div ref={rootRef} className="site-menu">

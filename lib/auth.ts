@@ -23,11 +23,13 @@ const SESSION_DAYS = 30;
  */
 export const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "dh7hong@gmail.com").trim().toLowerCase();
 
+export type Role = "user" | "instructor" | "admin";
+
 export type CurrentUser = {
   id: string;
   email: string;
   name: string | null;
-  role: "user" | "admin";
+  role: Role;
 };
 
 export function normalizeEmail(email: string): string {
@@ -152,7 +154,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     id: row.user.id,
     email: row.user.email,
     name: row.user.name,
-    role: row.user.role === "admin" ? "admin" : "user",
+    role: row.user.role === "admin" || row.user.role === "instructor" ? row.user.role : "user",
   };
 });
 
@@ -170,7 +172,35 @@ export function safeNext(next: unknown, fallback = "/history"): string {
   return next;
 }
 
-/** Whether this user may see a given exam attempt. */
-export function canView(user: CurrentUser, ownerId: string | null): boolean {
+/** Instructors and the administrator: the people who have students to look after. */
+export function isStaff(user: CurrentUser): boolean {
+  return user.role === "admin" || user.role === "instructor";
+}
+
+/** The master account: the only one that manages instructors and sees passwords. */
+export function isMaster(user: CurrentUser | null): user is CurrentUser {
+  return user !== null && user.role === "admin" && user.email === ADMIN_EMAIL;
+}
+
+/** The owner of some results, as far as access is concerned. Null: saved before accounts existed. */
+export type Owner = { id: string; instructorId: string | null } | null;
+
+/**
+ * Whether this user may see a person's results and progress: their own, a
+ * student of theirs, or (the administrator) anyone's.
+ */
+export function canView(user: CurrentUser, owner: Owner): boolean {
+  if (user.role === "admin") return true;
+  if (!owner) return false;
+  return owner.id === user.id || (user.role === "instructor" && owner.instructorId === user.id);
+}
+
+/** Deleting is narrower than viewing: an instructor cannot delete a student's attempts. */
+export function canDelete(user: CurrentUser, ownerId: string | null): boolean {
   return user.role === "admin" || (ownerId !== null && ownerId === user.id);
+}
+
+/** The students a member of staff may see, as a database filter. */
+export function studentScope(user: CurrentUser): { role: string; instructorId?: string } {
+  return user.role === "admin" ? { role: "user" } : { role: "user", instructorId: user.id };
 }

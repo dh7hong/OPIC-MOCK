@@ -4,16 +4,16 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { confirmLeave } from "@/lib/nav-guard";
-import { ADMIN_NAV, NAV_ITEMS, currentHref, groupActive, isGroup, linkActive } from "@/lib/nav";
+import { currentHref, groupActive, isGroup, linkActive, navFor } from "@/lib/nav";
 
 /**
  * Tabs under the header with every page in the menu. A section with sub-pages
  * (practice types, results) shows them as a second row while it is open.
  */
-export function SiteTabs({ isAdmin = false }: { isAdmin?: boolean }) {
+export function SiteTabs({ role = "user" }: { role?: "user" | "instructor" | "admin" }) {
   const pathname = usePathname();
   const current = currentHref(pathname, useSearchParams().get("mode"));
-  const items = isAdmin ? [...ADMIN_NAV, ...NAV_ITEMS] : NAV_ITEMS;
+  const items = navFor(role);
   const openGroup = items.filter(isGroup).find((g) => groupActive(g, current, pathname));
 
   return (

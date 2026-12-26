@@ -7,7 +7,7 @@ import { LocalTime } from "@/components/LocalTime";
 import { ProgressPanel, type ProgressAttempt } from "@/components/ProgressPanel";
 import { DeleteAttempt } from "@/components/DeleteAttempt";
 import { ExamineeFilter, type ExamineeOption } from "@/components/ExamineeFilter";
-import { requireUser } from "@/lib/auth";
+import { canDelete, isStaff, requireUser } from "@/lib/auth";
 import { PRACTICE_TYPES, getPracticeType } from "@/lib/practice";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +32,11 @@ export default async function HistoryPage({
   }
 
   const viewer = await requireUser("/history");
-  const isAdmin = viewer.role === "admin";
+  // Instructors get the same picker as the administrator, limited to themselves
+  // and their own students.
+  const isAdmin = isStaff(viewer);
+  const seesAll = viewer.role === "admin";
+  const scope = seesAll ? {} : { OR: [{ id: viewer.id }, { instructorId: viewer.id }] };
   const { user: userParam, mode: modeParam } = await searchParams;
   // English and Korean-answer results measure different things, so they are
   // shown on separate tabs and never mixed in one progress chart.
@@ -43,15 +47,16 @@ export default async function HistoryPage({
   // examinee at a time, or every attempt listed side by side — never merged
   // into one person's statistics.
   let filter: string = "all";
-  let where: { userId?: string | null } = { userId: viewer.id };
+  let where: { userId?: string | null; user?: typeof scope } = { userId: viewer.id };
   let options: ExamineeOption[] = [];
 
   if (isAdmin) {
     const users = await prisma.user.findMany({
+      where: scope,
       orderBy: { createdAt: "asc" },
       select: { id: true, email: true, name: true, _count: { select: { examSessions: true } } },
     });
-    const legacy = await prisma.examSession.count({ where: { userId: null } });
+    const legacy = seesAll ? await prisma.examSession.count({ where: { userId: null } }) : 0;
 
     options = [
       { value: "all", label: "전체 응시자" },
@@ -62,7 +67,7 @@ export default async function HistoryPage({
       ...(legacy > 0 ? [{ value: "none", label: `계정 없음 — 이전 응시 (${legacy})` }] : []),
     ];
 
-    if (userParam === "none") {
+    if (userParam === "none" && seesAll) {
       filter = "none";
       where = { userId: null };
     } else if (userParam && users.some((u) => u.id === userParam)) {
@@ -70,7 +75,7 @@ export default async function HistoryPage({
       where = { userId: userParam };
     } else {
       filter = "all";
-      where = {};
+      where = seesAll ? {} : { user: scope };
     }
   }
 
@@ -101,6 +106,7 @@ export default async function HistoryPage({
     orderBy: { createdAt: "desc" },
     select: {
       practiceType: true,
+      userId: true,
       user: { select: { email: true, name: true } },
       id: true,
       createdAt: true,
@@ -471,7 +477,7 @@ export default async function HistoryPage({
                         >
                           열기
                         </Link>
-                        <DeleteAttempt id={s.id} label={label} />
+                        {canDelete(viewer, s.userId) && <DeleteAttempt id={s.id} label={label} />}
                       </td>
                     </tr>
                   );

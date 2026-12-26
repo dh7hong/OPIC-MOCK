@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { canView, requireUser } from "@/lib/auth";
+import { canView, isStaff, requireUser } from "@/lib/auth";
 import { ResultsView, type ResultsSession } from "@/components/ResultsView";
 import { ensureKoreanQuestions } from "@/lib/translate";
 import type { SessionMetrics } from "@/lib/metrics";
@@ -59,12 +59,12 @@ export default async function ResultsPage({
     where: { id },
     include: {
       answers: { orderBy: { index: "asc" } },
-      user: { select: { email: true, name: true } },
+      user: { select: { id: true, instructorId: true, email: true, name: true } },
     },
   });
 
   // Someone else's attempt looks exactly like a missing one.
-  if (!row || !canView(user, row.userId)) notFound();
+  if (!row || !canView(user, row.user)) notFound();
 
   // Sittings saved before questions were translated get their Korean
   // questions on first view; later views read them from the database.
@@ -77,8 +77,8 @@ export default async function ResultsPage({
     examinee: row.examinee,
     answerLanguage: row.answerLanguage,
     practiceLabel: row.practiceType ? (getPracticeType(row.practiceType)?.labelKo ?? row.practiceType) : null,
-    ...(user.role === "admin" && row.userId !== user.id
-      ? { owner: row.user ? `${row.user.name ? `${row.user.name} · ` : ""}${row.user.email}` : null }
+    ...(isStaff(user) && row.userId !== user.id
+      ? { ownerId: row.userId, owner: row.user ? `${row.user.name ? `${row.user.name} · ` : ""}${row.user.email}` : null }
       : {}),
     difficulty: row.difficulty,
     status: row.status,

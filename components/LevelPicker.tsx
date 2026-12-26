@@ -20,6 +20,9 @@ interface Props {
   onBack?: () => void;
   backLabel?: string;
   volume: number;
+  /** A practice set's own samples and notes, all of its one question type. */
+  samples?: Record<Difficulty, string>;
+  blurbsKo?: Record<Difficulty, string>;
 }
 
 /**
@@ -39,6 +42,8 @@ export function LevelPicker({
   onBack,
   backLabel = "Back",
   volume,
+  samples,
+  blurbsKo,
 }: Props) {
   const [playing, setPlaying] = useState<Difficulty | null>(null);
   const [shownText, setShownText] = useState<Set<Difficulty>>(new Set());
@@ -54,7 +59,7 @@ export function LevelPicker({
     if (wasPlaying) return;
     setPlaying(level);
     const mine = playQuestion(
-      DIFFICULTY_INFO[level].sample,
+      samples?.[level] ?? DIFFICULTY_INFO[level].sample,
       volume,
       () => {
         if (playbackRef.current === mine) playbackRef.current = null;
@@ -139,7 +144,7 @@ export function LevelPicker({
                       예상 최고 등급 (highest attainable): <strong style={{ color: "var(--text-primary)" }}>{info.ceilingLabel}</strong>
                     </span>
                     <span style={{ display: "block", fontSize: "0.8125rem", color: "var(--text-muted)", marginTop: 4 }}>
-                      {info.blurbKo}
+                      {blurbsKo?.[level] ?? info.blurbKo}
                     </span>
                   </span>
                 </button>
@@ -182,7 +187,7 @@ export function LevelPicker({
                     lineHeight: 1.55,
                   }}
                 >
-                  {info.sample}
+                  {samples?.[level] ?? info.sample}
                 </p>
               )}
             </div>
