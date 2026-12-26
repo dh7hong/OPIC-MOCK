@@ -90,7 +90,7 @@ export default async function PracticeHome() {
                   )}
                 </div>
               ) : (
-                <div className="practice-card-empty">Not practised yet</div>
+                <div className="practice-card-empty">Not practiced yet</div>
               )}
               <span className="btn btn-primary practice-card-start">Start 5 questions</span>
             </Link>
