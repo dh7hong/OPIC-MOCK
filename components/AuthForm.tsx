@@ -4,9 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { login, signup, type AuthFormState } from "@/app/auth-actions";
-import { Flag } from "@/components/Flag";
-
-export type InstructorOption = { id: string; name: string; flag: string | null };
+import { InstructorSelect, type InstructorOption } from "@/components/InstructorSelect";
 
 export function AuthForm({
   mode,
@@ -22,7 +20,6 @@ export function AuthForm({
     undefined,
   );
   const [showPassword, setShowPassword] = useState(false);
-  const [instructor, setInstructor] = useState("");
   const fe = state?.fieldErrors ?? {};
   const isSignup = mode === "signup";
   const otherHref = `${isSignup ? "/login" : "/signup"}${next ? `?next=${encodeURIComponent(next)}` : ""}`;
@@ -64,32 +61,7 @@ export function AuthForm({
             </Field>
           )}
 
-          {isSignup && (
-            <fieldset style={{ border: 0, padding: 0, margin: "0 0 1rem" }} aria-describedby={fe.instructor ? "instructor-error" : undefined}>
-              <legend style={{ padding: 0, fontWeight: 550, fontSize: "0.875rem", marginBottom: "0.35rem" }}>Instructor</legend>
-              <div style={{ display: "grid", gap: "0.5rem" }}>
-                {instructors.map((i) => (
-                  <label key={i.id} className="instructor-option">
-                    <input
-                      type="radio"
-                      name="instructor"
-                      value={i.id}
-                      required
-                      checked={instructor === i.id}
-                      onChange={() => setInstructor(i.id)}
-                    />
-                    <Flag code={i.flag} />
-                    {i.name}
-                  </label>
-                ))}
-              </div>
-              {fe.instructor && (
-                <p id="instructor-error" style={{ margin: "0.35rem 0 0", fontSize: "0.8125rem", color: "var(--critical)" }}>
-                  {fe.instructor}
-                </p>
-              )}
-            </fieldset>
-          )}
+          {isSignup && <InstructorSelect options={instructors} error={fe.instructor} />}
 
           <Field label="Email" error={fe.email} htmlFor="email">
             <input
