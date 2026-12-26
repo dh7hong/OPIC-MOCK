@@ -71,7 +71,7 @@ export default async function StudentPage({
       </p>
       <h1 style={{ fontSize: "1.625rem", fontWeight: 650, margin: "0 0 0.25rem" }}>{user.name || user.email}</h1>
       <p style={{ margin: "0 0 1.5rem", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-        {user.email} · instructor <Flag code={user.instructor?.flag} height={20} /> {user.instructor?.name ?? "not assigned"} · joined{" "}
+        {user.email} · instructor <Flag code={user.instructor?.flag} height={16} /> {user.instructor?.name ?? "not assigned"} · joined{" "}
         <LocalTime iso={user.createdAt.toISOString()} options={{ dateStyle: "medium" }} /> · last active{" "}
         <LocalTime iso={active.toISOString()} options={{ dateStyle: "medium" }} />{" "}
         {idle >= INACTIVE_DAYS ? <span className="admin-badge warn">{idle} days idle</span> : idle <= 1 ? <span className="admin-badge ok">active</span> : null}

@@ -89,7 +89,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </Link>
           {instructors.map((i) => (
             <Link key={i.id} href={`/admin?instructor=${i.id}`} className="mode-tab" aria-current={chosen?.id === i.id ? "page" : undefined} style={{ whiteSpace: "nowrap" }}>
-              <Flag code={i.flag} height={22} /> {i.name}
+              <Flag code={i.flag} height={18} /> {i.name}
               <span className="mono" style={{ color: "var(--text-muted)", fontWeight: 500 }}>{everyone.filter((s) => s.instructor?.id === i.id).length}</span>
             </Link>
           ))}
@@ -191,7 +191,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                         </td>
                         {seesAll && (
                           <td style={{ whiteSpace: "nowrap" }}>
-                            <Flag code={s.instructor?.flag} height={20} /> {s.instructor?.name ?? "—"}
+                            <Flag code={s.instructor?.flag} height={16} /> {s.instructor?.name ?? "—"}
                           </td>
                         )}
                         <td style={{ whiteSpace: "nowrap" }}>
