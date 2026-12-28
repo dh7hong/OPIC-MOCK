@@ -2,7 +2,8 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { studentScope, type CurrentUser } from "@/lib/auth";
-import { COURSE, coreItemIds, getLesson } from "@/lib/learn/content";
+import { COURSES, coreItemIds, courseOf, getLesson } from "@/lib/learn/content";
+import type { CourseId } from "@/lib/learn/types";
 import { OPIC_LEVELS, isOpicLevel, type OpicLevel } from "@/lib/opic";
 import type { SessionMetrics } from "@/lib/metrics";
 
@@ -83,10 +84,11 @@ export function toAttempt(s: {
 }
 
 // ---------------------------------------------------------------------------
-// Course (OPIc English Full Course)
+// Courses (Full Course and Advanced Full Course)
 // ---------------------------------------------------------------------------
 
 export interface CourseSummary {
+  id: CourseId;
   /** Mean completion over every available lesson, 0–100. */
   overall: number;
   available: number;
@@ -99,12 +101,16 @@ export interface CourseSummary {
   lastActivity: Date | null;
 }
 
-export function summarizeCourse(rows: { lesson: number; itemId: string; bestMark: string; updatedAt: Date }[]): CourseSummary {
+type ProgressRow = { lesson: number; itemId: string; bestMark: string; updatedAt: Date };
+
+/** One course's figures, from a student's saved rows for both. */
+export function summarizeCourse(all: ProgressRow[], id: CourseId): CourseSummary {
+  const rows = all.filter((r) => courseOf(r.lesson).id === id);
   const byLesson = new Map<number, typeof rows>();
   for (const r of rows) byLesson.set(r.lesson, [...(byLesson.get(r.lesson) ?? []), r]);
 
   const perLesson: CourseSummary["perLesson"] = [];
-  for (const week of COURSE) {
+  for (const week of COURSES[id].weeks) {
     for (const l of week.lessons) {
       const lesson = l.available ? getLesson(l.number) : null;
       if (!lesson) continue;
@@ -126,6 +132,7 @@ export function summarizeCourse(rows: { lesson: number; itemId: string; bestMark
   }
 
   return {
+    id,
     overall: perLesson.length ? Math.round(perLesson.reduce((s, l) => s + l.percent, 0) / perLesson.length) : 0,
     available: perLesson.length,
     completed: perLesson.filter((l) => l.percent >= 100).length,
@@ -194,10 +201,10 @@ export function weakestCriterion(graded: AttemptRow[], recent = 3): { label: str
   return worst;
 }
 
-export function lastActive(attempts: AttemptRow[], course: CourseSummary, joined: Date): Date {
+export function lastActive(attempts: AttemptRow[], courses: CourseSummary[], joined: Date): Date {
   let last = joined;
   for (const a of attempts) if (a.createdAt > last) last = a.createdAt;
-  if (course.lastActivity && course.lastActivity > last) last = course.lastActivity;
+  for (const c of courses) if (c.lastActivity && c.lastActivity > last) last = c.lastActivity;
   return last;
 }
 
@@ -234,7 +241,8 @@ export async function loadStudents(viewer: CurrentUser) {
   });
   return users.map((u) => {
     const attempts = u.examSessions.map(toAttempt);
-    const course = summarizeCourse(u.learnProgress);
+    const course = summarizeCourse(u.learnProgress, "full");
+    const advanced = summarizeCourse(u.learnProgress, "advanced");
     return {
       id: u.id,
       email: u.email,
@@ -243,10 +251,11 @@ export async function loadStudents(viewer: CurrentUser) {
       instructor: u.instructor,
       attempts,
       course,
+      advanced,
       en: summarizeKind(attempts, "en"),
       ko: summarizeKind(attempts, "ko"),
       practice: summarizeKind(attempts, "practice"),
-      lastActive: lastActive(attempts, course, u.createdAt),
+      lastActive: lastActive(attempts, [course, advanced], u.createdAt),
     };
   });
 }

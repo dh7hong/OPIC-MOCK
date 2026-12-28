@@ -184,7 +184,7 @@ model Answer {
   @@index([sessionId])
 }
 
-/// Beginner course: where a student stands on one exercise of one lesson.
+/// Courses: where a student stands on one exercise of one lesson.
 /// One row per user, lesson and item; each attempt updates it.
 model LearnProgress {
   id        String   @id @default(cuid())
@@ -193,6 +193,7 @@ model LearnProgress {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  /// 1-36 in the Full Course, 101-136 in the Advanced Full Course.
   lesson Int
   /// Exercise id from the workbook, e.g. "B07", "D01:nonotes", or "HW2" for homework.
   itemId String

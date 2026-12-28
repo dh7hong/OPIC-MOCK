@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth";
-import { findItem, getLesson, isAdvanced } from "@/lib/learn/content";
+import { findItem, getLesson, stageOf } from "@/lib/learn/content";
 import { CheckError, checkAnswer, hintFor } from "@/lib/learn/check";
 import { recordAttempt, setHomework } from "@/lib/learn/progress";
 
 /**
- * The beginner course's one endpoint. Signed-in users only: it reveals
- * answers and spends the site's Anthropic credit.
+ * The one endpoint for the Full Course and the Advanced Full Course.
+ * Signed-in users only: it reveals answers and spends the site's Anthropic
+ * credit. `lesson` is the saved number: 101-136 in the advanced course.
  *
  *   { action: "check",    lesson, itemId, answer, mode, usedHint }
  *   { action: "hint",     lesson, itemId }       first word or two of the key
@@ -15,7 +16,8 @@ import { recordAttempt, setHomework } from "@/lib/learn/progress";
  *   { action: "homework", lesson, itemId, done } ticks a homework line
  */
 
-const MAX_ANSWER = 2000;
+/** Room for a two-minute answer, which the advanced course asks for. */
+const MAX_ANSWER = 4000;
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -46,7 +48,9 @@ export async function POST(request: Request) {
   if (!item) return NextResponse.json({ error: "Unknown exercise." }, { status: 400 });
 
   if (body.action === "hint") {
-    if (isAdvanced(lesson)) return NextResponse.json({ error: "심화 단계(7–12주)에서는 힌트가 없어요." }, { status: 400 });
+    if (stageOf(lesson) !== "beginner") {
+      return NextResponse.json({ error: "이 단계에서는 힌트가 없어요." }, { status: 400 });
+    }
     return NextResponse.json({ hint: hintFor(item) });
   }
 
@@ -62,7 +66,7 @@ export async function POST(request: Request) {
   const usedHint = body.usedHint === true;
 
   try {
-    const result = await checkAnswer(item, answer, { mode, usedHint, advanced: isAdvanced(lesson) });
+    const result = await checkAnswer(item, answer, { mode, usedHint, stage: stageOf(lesson) });
     await recordAttempt(user.id, lesson.number, item.id, {
       mark: result.mark,
       answer,

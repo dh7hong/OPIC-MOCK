@@ -7,7 +7,7 @@ import { useRecorder } from "@/components/useRecorder";
 import { SpeakButton } from "@/components/learn/SpeakButton";
 import { getDevice, type DeviceInfo } from "@/lib/device";
 import type { LessonNotes } from "@/lib/learn/notes";
-import type { CheckResult, ItemProgress, Mark, PublicItem, Reveal } from "@/lib/learn/types";
+import type { CheckResult, ItemProgress, Mark, PublicItem, Reveal, Stage } from "@/lib/learn/types";
 
 // ---------------------------------------------------------------------------
 // Props
@@ -18,8 +18,10 @@ export interface LessonView {
   grammarNote: string;
   board: { pattern: string; ko: string; en: string }[];
   homework: string[];
-  /** Weeks 7-12: no hints, audio-only questions, stricter marking, challenge items. */
-  advanced?: boolean;
+  /** The course map, which lesson links hang off. */
+  courseHref: string;
+  /** Past "beginner": no hints, audio-only questions, stricter marking, challenge items. */
+  stage: Stage;
   /** Lessons that open with a mock exam: its title. */
   mockName?: string;
   /** Hand-written notes tying the lesson goal to the board (lib/learn/notes.ts). */
@@ -188,7 +190,8 @@ export function LessonRunner({
   lesson: LessonView;
   items: PublicItem[];
   initialProgress: ItemProgress[];
-  next: { number: number; title: string } | null;
+  /** The next lesson, by the number students see. */
+  next: { label: number; title: string } | null;
 }) {
   const voice = useVoiceController();
   const hasMock = items.some((i) => sectionOf(i) === "M");
@@ -230,8 +233,9 @@ export function LessonRunner({
     return { done: core.filter((i) => DONE.has(progress[i.id]?.mark ?? "")).length, total: core.length };
   };
 
-  const advanced = lesson.advanced === true;
-  const shared = { lesson: lesson.number, progress, onResult: record, advanced };
+  const advanced = lesson.stage !== "beginner";
+  const al = lesson.stage === "al";
+  const shared = { lesson: lesson.number, progress, onResult: record, advanced, al };
 
   return (
     <VoiceContext.Provider value={voice}>
@@ -265,8 +269,11 @@ export function LessonRunner({
 
       {advanced && (
         <p className="learn-advanced">
-          <strong>심화 단계 · Weeks 7–12</strong>
-          힌트 없이 답하고, 질문은 소리로만 들어요(답한 뒤에 글로 볼 수 있어요). 채점이 더 엄격하고, 도전 문제가 추가돼요.
+          <strong>{al ? "심화 과정 · AL 목표" : "심화 단계 · Weeks 7–12"}</strong>
+          힌트 없이 답하고, 질문은 소리로만 들어요(답한 뒤에 글로 볼 수 있어요).{" "}
+          {al
+            ? "모든 답변은 AL 기준으로 채점해요. 짧은 문장을 나열하지 말고, 구체적인 내용과 연결어를 넣어 문단으로 말해 보세요."
+            : "채점이 더 엄격하고, 도전 문제가 추가돼요."}
         </p>
       )}
 
@@ -389,7 +396,9 @@ export function LessonRunner({
           <Block
             title="Conversation"
             ko={
-              advanced
+              al
+                ? "회화 — 질문을 듣고 본인 이야기로 세 문장 이상 이어서 답하세요. 바로 답하고, 이유나 구체적인 예를 붙여야 별 다섯 개예요. 질문은 답한 뒤에 글로 볼 수 있어요"
+                : advanced
                 ? "회화 — 질문을 듣고 본인 이야기로 두 문장 이상 답하세요. 이유나 구체적인 내용을 붙여야 별 다섯 개예요. 질문은 답한 뒤에 글로 볼 수 있어요"
                 : "회화 — 질문을 듣고 본인 이야기로 완전한 문장을 말하세요. 잘 안 들리면 질문 보기를 누르세요"
             }
@@ -401,7 +410,7 @@ export function LessonRunner({
             />
           </Block>
           {bySection.C.some((i) => i.id.startsWith("CX")) && (
-            <Block title="Challenge questions" ko="도전 질문 — 질문 하나에 여러 가지를 물어요. 묻는 내용을 빠짐없이, 세 문장 이상으로 답해 보세요">
+            <Block title="Challenge questions" ko={`도전 질문 — 질문 하나에 여러 가지를 물어요. 묻는 내용을 빠짐없이, ${al ? "45초 이상, 한 문단으로" : "세 문장 이상으로"} 답해 보세요`}>
               <ItemList items={bySection.C.filter((i) => i.id.startsWith("CX"))} {...shared} />
             </Block>
           )}
@@ -425,12 +434,12 @@ export function LessonRunner({
           </Block>
           <Homework lesson={lesson.number} lines={lesson.homework} progress={progress} onToggle={record} />
           <div className="learn-finish">
-            <Link href="/learn" className="btn btn-secondary">
+            <Link href={lesson.courseHref} className="btn btn-secondary">
               Course map
             </Link>
             {next && (
-              <Link href={`/learn/${next.number}`} className="btn btn-primary">
-                Next: Lesson {next.number} — {next.title}
+              <Link href={`${lesson.courseHref}/${next.label}`} className="btn btn-primary">
+                Next: Lesson {next.label} — {next.title}
               </Link>
             )}
           </div>
@@ -512,6 +521,8 @@ function Tally({ items, progress }: { items: PublicItem[]; progress: Record<stri
 interface Shared {
   lesson: number;
   advanced: boolean;
+  /** The Advanced Full Course: longer answers expected. */
+  al: boolean;
   progress: Record<string, ItemProgress>;
   onResult: (itemId: string, mark: Mark, answer: string) => void;
 }
@@ -533,6 +544,7 @@ function ItemList({
             key={it.id}
             item={it}
             {...shared}
+            multiline={shared.al && it.kind !== "listen"}
             {...(deferFeedback ? { deferFeedback, multiline: true } : {})}
           />
         ))}
@@ -543,7 +555,7 @@ function ItemList({
             <p className="learn-extra-label">{extraLabel ?? "추가 연습"}</p>
             <ol className="learn-items">
               {extra.map((it) => (
-                <ItemCard key={it.id} item={it} {...shared} />
+                <ItemCard key={it.id} item={it} {...shared} multiline={shared.al && it.kind !== "listen"} />
               ))}
             </ol>
           </>
@@ -1025,7 +1037,16 @@ function groupSpeaking(items: PublicItem[]) {
   return groups;
 }
 
-/** Advanced weeks ask for a longer answer on the last try. */
+/** The Advanced Full Course asks for a full AL-length answer. */
+const STEP_INFO_AL: Record<string, string> = {
+  first: "위 질문에 영어로 답하세요. 질문은 소리로만 들어요. 도입 → 구체적인 내용 → 예나 사건 → 마무리 순서로, 최소 60초 이상 말해 보세요. 답한 뒤에 모범 답변을 볼 수 있어요.",
+  keywords:
+    "같은 질문에 다시 답해요. 모범 답변에서 쓰고 싶은 표현 세 개(연결어, 연어, 시제 표현)를 골라 아래 칸에 적고, 내 이야기에 넣어 말하세요.",
+  nonotes:
+    "같은 질문에 마지막으로 한 번 더 답해요. 모범 답변과 메모를 보지 말고 말하세요. 목표: 90–120초 동안 (10문장 이상) 시제를 정확하게 지키면서 문단으로 말하기.",
+};
+
+/** The Full Course's weeks 7-12 ask for a longer answer on the last try. */
 const STEP_INFO_ADVANCED: Record<string, string> = {
   first: "위 질문에 영어로 답하세요. 질문은 소리로만 들어요. 아는 만큼 최대한 길게 말해 보세요. 답한 뒤에 모범 답변을 볼 수 있어요.",
   nonotes:
@@ -1114,7 +1135,7 @@ function SpeakingQuestion({
               before={
                 <>
                   <p className="learn-instruction" style={{ margin: "0.25rem 0 0.5rem" }}>
-                    {(shared.advanced && STEP_INFO_ADVANCED[key]) || info.ko}
+                    {(shared.al ? STEP_INFO_AL[key] : shared.advanced && STEP_INFO_ADVANCED[key]) || info.ko}
                   </p>
                   {key === "keywords" && (
                     <div className="learn-keywords">

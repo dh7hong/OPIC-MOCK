@@ -120,6 +120,19 @@ encrypted with `PASSWORD_VIEW_KEY`, and the sign-up page tells students so. The 
 `ADMIN_EMAIL` + `ADMIN_PASSWORD`; set both in Vercel before deploying.
 Attempts saved before accounts existed are visible to the administrator only.
 
+## The courses
+
+Both courses have 12 weeks of 3 lessons, in the same five parts (patterns, translation, listening
+and conversation, OPIc answers, mistakes), with a mock exam in lessons 32 and 35.
+
+- **Full Course** (`/learn`): from the first sentence. Data in `lib/learn/data`, generated from the
+  Word curriculum by `scripts/import-curriculum.py`.
+- **Advanced Full Course** (`/learn/advanced`): for students around IM3-IH aiming for AL. No hints,
+  audio-only questions, and marking against AL (`lib/learn/check.ts`). Hand-written in
+  `lib/learn/advanced/lesson-NN.ts`; after editing, run `node scripts/check-advanced-course.mjs`.
+  Its lessons are shown as 1-36 but saved as 101-136 in `LearnProgress`, so the two courses'
+  progress stays apart.
+
 ## No repeated questions
 
 Every question a user is given is recorded (`IssuedQuestion`). For each new

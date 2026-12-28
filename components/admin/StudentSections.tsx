@@ -3,7 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { TYPE_LABEL, type QuestionType } from "@/lib/questions";
 import { PRACTICE_TYPES, getPracticeType, practiceSlugForQuestionType } from "@/lib/practice";
-import { getLesson, lessonItems } from "@/lib/learn/content";
+import { COURSES, courseOf, getLesson, lessonItems, lessonLabel } from "@/lib/learn/content";
 import { LocalTime } from "@/components/LocalTime";
 import { BarRow, Delta, LevelChip, SectionCard, Sparkline } from "@/components/admin/AdminBits";
 import { ScoreChart, type ScorePoint } from "@/components/admin/ScoreChart";
@@ -95,7 +95,7 @@ function ChartCard({ title, summary, href, height }: { title: string; summary: K
 
 // ---------------------------------------------------------------------------
 
-export function Overview({ base, attempts, course, idle }: { base: string; attempts: AttemptRow[]; course: CourseSummary; idle: number }) {
+export function Overview({ base, attempts, course, advanced, idle }: { base: string; attempts: AttemptRow[]; course: CourseSummary; advanced: CourseSummary; idle: number }) {
   const en = summarizeKind(attempts, "en");
   const ko = summarizeKind(attempts, "ko");
   const practice = summarizeKind(attempts, "practice");
@@ -110,6 +110,9 @@ export function Overview({ base, attempts, course, idle }: { base: string; attem
   if (m && m.avgFillerRate > 0.08) recs.push({ text: `Fillers and hedges made up ${(m.avgFillerRate * 100).toFixed(1)}% of words on the latest English exam.`, href: `/results/${en.latest!.id}`, cta: "Open exam" });
   const next = course.perLesson.find((l) => l.percent < 100);
   if (next) recs.push({ text: `Course: ${course.overall}% complete. Next unfinished lesson: ${next.number}. ${next.title}.`, href: `${base}?tab=course&lesson=${next.number}`, cta: "Their answers" });
+  // Only once they have begun it: the advanced course is not for everyone.
+  const nextAdvanced = advanced.started > 0 ? advanced.perLesson.find((l) => l.percent < 100) : undefined;
+  if (nextAdvanced) recs.push({ text: `Advanced course: ${advanced.overall}% complete. Next unfinished lesson: ${lessonLabel(nextAdvanced.number)}. ${nextAdvanced.title}.`, href: `${base}?tab=advanced&lesson=${nextAdvanced.number}`, cta: "Their answers" });
   if (idle >= INACTIVE_DAYS) recs.push({ text: `No activity for ${idle} days — worth a check-in.` });
   if (en.count === 0) recs.push({ text: "No English mock exam yet: a first full exam gives a starting level to measure progress against." });
 
@@ -355,9 +358,13 @@ const MARK: Record<string, { label: string; tone: string }> = {
   done: { label: "homework done", tone: "ok" },
 };
 
+/** A course's tab on the student page. */
+const courseTab = (id: CourseSummary["id"]) => (id === "advanced" ? "advanced" : "course");
+
 export async function CourseTab({ base, userId, course, lessonParam }: { base: string; userId: string; course: CourseSummary; lessonParam: string | undefined }) {
+  const tab = courseTab(course.id);
   const lesson = getLesson(Number(lessonParam));
-  if (lesson) {
+  if (lesson && courseOf(lesson.number).id === course.id) {
     const rows = await prisma.learnProgress.findMany({ where: { userId, lesson: lesson.number } });
     const items = lessonItems(lesson);
     const order = new Map(items.map((i, n) => [i.id, n]));
@@ -365,8 +372,8 @@ export async function CourseTab({ base, userId, course, lessonParam }: { base: s
     rows.sort((a, b) => (order.get(a.itemId) ?? 999) - (order.get(b.itemId) ?? 999) || a.itemId.localeCompare(b.itemId));
     return (
       <section className="admin-section">
-        <p style={{ margin: "0 0 0.75rem", fontSize: "0.875rem" }}><Link href={`${base}?tab=course`} style={LINK}>← All lessons</Link></p>
-        <h2>Lesson {lesson.number}. {lesson.title}</h2>
+        <p style={{ margin: "0 0 0.75rem", fontSize: "0.875rem" }}><Link href={`${base}?tab=${tab}`} style={LINK}>← All lessons</Link></p>
+        <h2>Lesson {lessonLabel(lesson.number)}. {lesson.title}</h2>
         <p className="admin-sub">{rows.length} exercise{rows.length === 1 ? "" : "s"} tried. The answer shown is the most recent one.</p>
         {rows.length === 0 ? <Empty>Nothing tried in this lesson yet.</Empty> : (
           <SectionCard padded={false}>
@@ -405,7 +412,7 @@ export async function CourseTab({ base, userId, course, lessonParam }: { base: s
   const tried = course.marks.independent + course.marks.hint + course.marks.retry;
   return (
     <section className="admin-section">
-      <h2>Full Course progress</h2>
+      <h2>{COURSES[course.id].name} progress</h2>
       <p className="admin-sub">A lesson counts as done when every core exercise has been answered correctly. Select a lesson to see the student&apos;s answers.</p>
       <div className="admin-two-col">
         <SectionCard>
@@ -413,7 +420,7 @@ export async function CourseTab({ base, userId, course, lessonParam }: { base: s
             {course.perLesson.map((l) => (
               <BarRow
                 key={l.number}
-                label={<Link href={`${base}?tab=course&lesson=${l.number}`} title={l.title} style={{ color: "var(--text-primary)" }}>{l.number}. {l.title}</Link>}
+                label={<Link href={`${base}?tab=${tab}&lesson=${l.number}`} title={l.title} style={{ color: "var(--text-primary)" }}>{lessonLabel(l.number)}. {l.title}</Link>}
                 value={l.percent}
                 max={100}
                 display={`${l.percent}%`}
@@ -476,7 +483,7 @@ export async function ActivityTab({ base, userId, attempts }: { base: string; us
     ...[...lessons.values()].map((l) => ({
       key: `lesson-${l.at.toISOString()}-${l.lesson}`,
       at: l.at,
-      what: <Link href={`${base}?tab=course&lesson=${l.lesson}`} style={LINK}>Course · Lesson {l.lesson}</Link>,
+      what: <Link href={`${base}?tab=${courseTab(courseOf(l.lesson).id)}&lesson=${l.lesson}`} style={LINK}>{courseOf(l.lesson).id === "advanced" ? "Advanced course" : "Course"} · Lesson {lessonLabel(l.lesson)}</Link>,
       detail: `${l.items} exercise${l.items > 1 ? "s" : ""}`,
     })),
     ...sets.map((s) => {

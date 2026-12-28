@@ -15,7 +15,7 @@ export async function recordAttempt(
   const data = {
     mark: result.mark,
     bestMark: betterMark(existing?.bestMark, result.mark),
-    lastAnswer: result.answer.slice(0, 2000),
+    lastAnswer: result.answer.slice(0, 4000),
     lastVerdict: result.verdict ?? null,
     lastFeedback: result.feedback ?? null,
   };

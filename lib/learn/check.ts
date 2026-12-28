@@ -3,10 +3,10 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 
 import type { Item } from "@/lib/learn/content";
-import type { CheckResult, Mark, Verdict } from "@/lib/learn/types";
+import type { CheckResult, Mark, Stage, Verdict } from "@/lib/learn/types";
 
 /**
- * Checks one beginner-course answer.
+ * Checks one course answer.
  *
  * The workbook's answers are examples, not the only acceptable answers, so a
  * close-but-different sentence goes to Claude, which judges it the way the
@@ -132,6 +132,42 @@ const ADVANCED: Partial<Record<Item["kind"], string>> = {
     "Level: advanced (weeks 7-12): for 5 stars, at least two parts of the sentence must be changed; changing only one part is 4 at most.",
 };
 
+/**
+ * The Advanced Full Course: students at IM3-IH aiming for AL. Replaces the
+ * beginner system prompt, and is appended to the task like ADVANCED above.
+ */
+const AL_SYSTEM_PROMPT = `You are a precise, encouraging OPIc coach for Korean adults who already speak at Intermediate Mid to Intermediate High and are working toward Advanced Low (AL), the highest OPIc rating. You check one answer at a time.
+
+What separates AL from IH: connected, paragraph-length speech instead of a string of sentences; steady control of past, present and future; full narration and description with specific detail; handling a complication; and giving reasons and evidence on unfamiliar or social topics. Occasional errors are fine at AL when they are not patterns and never block meaning.
+
+General rules:
+- The answer key is one example, not the only right answer. Accept any answer that is grammatical, natural, and says what was asked, including different but correct structures and word choices.
+- Spoken answers come from speech recognition: ignore capitalization and punctuation, and do not penalize an obvious mis-hearing. Natural fillers and brief self-corrections (well, you know, I mean) are normal speech, not errors.
+- stars: score the answer from 0 to 5, using the task's own scale where it gives one. Do not inflate: 5 means the answer would hold up at AL.
+  5 = accurate, natural and complete. 4 = right, with one trivial slip. 3 = the meaning is right but there is a real error or something missing. 2 = several errors or only part of it. 1 = the meaning is wrong. 0 = empty, unrelated, or in the wrong language.
+- feedback: Korean, at most three short sentences, specific. Name the one change that would most raise the answer, quoting the student's words and the better English. When the answer gets 5 stars, say briefly what made it strong.
+- corrected: the student's own answer with its errors fixed and only clearly unnatural phrasing improved, keeping their words, details and length. Empty string when the answer gets 5 stars.`;
+
+/** In place of the beginner speaking task, which is lenient about length. */
+const AL_SPEAK_TASK =
+  "Task: an OPIc speaking question. The student heard it and answered aloud in their own words, about their own life or in the role they were given. The model answer is only a guide; never expect its content.";
+
+const AL: Partial<Record<Item["kind"], string>> = {
+  translate:
+    "Level: AL course. The Korean is a long sentence, so check every part of it. 5 only if all the information is there, the clauses are connected as in the Korean, and the sentence is accurate and natural. A wrong tense, article, preposition, agreement or collocation, or one missing detail, makes it 3 at most; a missing clause makes it 2 at most. A different structure with the same meaning is fine.",
+  fix: "Level: AL course. 5 only if the error is fixed and the whole sentence is correct and natural; any remaining slip makes it 3 at most.",
+  converse:
+    "Level: AL course. 5 = answers every part of the question directly in three or more connected sentences, with a specific detail, reason or example, the right time frame, and no real error; 4 = the same with one trivial slip; 3 = a correct answer that is only one or two sentences, or generic, or has one real error, or leaves out part of the question; 2 = several errors, or very thin; 1 = a fragment; 0 = empty, unrelated or not English. This scale replaces any earlier one.",
+  speak:
+    "Level: AL course: judge against OPIc AL. 5 = a sustained, organized answer of about ten or more connected sentences (roughly 130 words or more; about 80 or more for a self-introduction or a role play), answering every part of the question, with specific detail, controlled time frames, varied connectors and clauses, and no pattern of errors; 4 = clearly paragraph-length and organized, but with a few recurring small errors, or thin in one part; 3 = IH: on topic and connected but short (about 60-130 words), generic, or losing the time frame in places; 2 = IM: mostly simple separate sentences, or under about 60 words; 1 = barely answers the question; 0 = no answer or not English. For a role play, the student must act it out and do every requested part. Feedback: say what keeps it from the next level (length, detail, time frames, connection or accuracy) and give one English phrase or sentence to add.",
+  extend:
+    "Level: AL course. For 5 stars at least two parts of the sentence must be changed, with every clause kept and the grammar still right; changing only one part is 4 at most.",
+  repeat:
+    "Level: AL course. The sentence is long: judge as above, but a contraction said in full, or the reverse, is not an error.",
+};
+
+const STAGE_TASKS: Record<Stage, Partial<Record<Item["kind"], string>>> = { beginner: {}, im: ADVANCED, al: AL };
+
 const SCHEMA = {
   type: "object",
   properties: {
@@ -143,12 +179,13 @@ const SCHEMA = {
   additionalProperties: false,
 } as const;
 
-async function modelCheck(item: Item, answer: string, mode: "voice" | "text", advanced: boolean) {
+async function modelCheck(item: Item, answer: string, mode: "voice" | "text", stage: Stage) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new CheckError("ANTHROPIC_API_KEY is not configured, so answers cannot be checked.");
 
-  const lines = [TASKS[item.kind]];
-  if (advanced && ADVANCED[item.kind]) lines.push(ADVANCED[item.kind]!);
+  const lines = [stage === "al" && item.kind === "speak" ? AL_SPEAK_TASK : TASKS[item.kind]];
+  const stageTask = STAGE_TASKS[stage][item.kind];
+  if (stageTask) lines.push(stageTask);
   if (item.kind === "translate") lines.push(`Korean prompt: ${item.prompt}`);
   if (item.kind === "fix") lines.push(`Incorrect sentence shown: ${item.prompt}`);
   if (item.kind === "listen") lines.push(`English sentence heard: ${item.reveal.note ?? ""}`);
@@ -169,10 +206,11 @@ async function modelCheck(item: Item, answer: string, mode: "voice" | "text", ad
   const client = new Anthropic({ apiKey });
   const stream = client.beta.messages.stream({
     model: LEARN_MODEL,
-    max_tokens: 2000,
+    // A corrected two-minute answer is long.
+    max_tokens: stage === "al" ? 4000 : 2000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: SYSTEM_PROMPT,
+    system: stage === "al" ? AL_SYSTEM_PROMPT : SYSTEM_PROMPT,
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     messages: [{ role: "user", content: lines.join("\n") }],
   });
@@ -200,7 +238,7 @@ async function modelCheck(item: Item, answer: string, mode: "voice" | "text", ad
 export async function checkAnswer(
   item: Item,
   answer: string,
-  opts: { mode: "voice" | "text"; usedHint: boolean; advanced?: boolean },
+  opts: { mode: "voice" | "text"; usedHint: boolean; stage: Stage },
 ): Promise<CheckResult> {
   const trimmed = answer.trim();
   if (!trimmed) {
@@ -233,7 +271,7 @@ export async function checkAnswer(
     };
   }
 
-  const r = await modelCheck(item, trimmed, opts.mode, opts.advanced === true);
+  const r = await modelCheck(item, trimmed, opts.mode, opts.stage);
   return {
     verdict: r.verdict,
     stars: r.stars,

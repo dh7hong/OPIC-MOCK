@@ -18,6 +18,7 @@ export const NAV_ITEMS: NavItem[] = [
     ],
   },
   { href: "/learn", label: "OPIc English Full Course", short: "Full Course" },
+  { href: "/learn/advanced", label: "OPIc English Advanced Full Course", short: "Advanced Course" },
   {
     label: "View Results",
     short: "Results",
@@ -62,8 +63,11 @@ export function currentHref(pathname: string, mode: string | null): string {
 /** Whether a link is the current page, or (for a section) contains it. */
 export function linkActive(href: string, current: string, pathname: string): boolean {
   if (href === current) return true;
-  // Sections own their sub-pages: /admin/students/x is under Admin, /learn/3 under the course.
-  return (href === "/admin" && pathname.startsWith("/admin/students/")) || (href === "/learn" && pathname.startsWith("/learn/"));
+  // Sections own their sub-pages: /admin/students/x is under Admin, /learn/3 under the
+  // Full Course, and /learn/advanced/3 under the advanced one only.
+  if (href === "/admin") return pathname.startsWith("/admin/students/");
+  if (href === "/learn/advanced") return pathname.startsWith("/learn/advanced/");
+  return href === "/learn" && pathname.startsWith("/learn/") && !/^\/learn\/advanced(\/|$)/.test(pathname);
 }
 
 export function groupActive(group: NavGroup, current: string, pathname: string): boolean {
