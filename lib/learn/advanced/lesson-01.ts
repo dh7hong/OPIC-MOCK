@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "From sentences to paragraphs",
   titleKo: "문장에서 문단으로 말하기",
   objective: "Build a full spoken paragraph with a main point, supporting details, an example and a wrap-up.",

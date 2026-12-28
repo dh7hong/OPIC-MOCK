@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Controlling time frames",
   titleKo: "시제를 자유롭게 넘나들기",
   objective: "Move between the past, the present and the future in one answer without losing control of tense.",

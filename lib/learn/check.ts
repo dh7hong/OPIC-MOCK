@@ -149,7 +149,7 @@ General rules:
 - corrected: the student's own answer with its errors fixed and only clearly unnatural phrasing improved, keeping their words, details and length. Empty string when the answer gets 5 stars.`;
 
 /** In place of the beginner speaking task, which is lenient about length. */
-const AL_SPEAK_TASK =
+const FULL_SPEAK_TASK =
   "Task: an OPIc speaking question. The student heard it and answered aloud in their own words, about their own life or in the role they were given. The model answer is only a guide; never expect its content.";
 
 const AL: Partial<Record<Item["kind"], string>> = {
@@ -166,7 +166,41 @@ const AL: Partial<Record<Item["kind"], string>> = {
     "Level: AL course. The sentence is long: judge as above, but a contraction said in full, or the reverse, is not an error.",
 };
 
-const STAGE_TASKS: Record<Stage, Partial<Record<Item["kind"], string>>> = { beginner: {}, im: ADVANCED, al: AL };
+/** The Intermediate Course: students at IM1-IM2 aiming for IM3-IH. Used the same way as the AL prompts above. */
+const IH_SYSTEM_PROMPT = `You are a precise, encouraging OPIc coach for Korean adults who speak at Intermediate Mid 1 to 2 (IM1-IM2) and are working toward Intermediate Mid 3 and Intermediate High (IM3-IH). You check one answer at a time.
+
+What separates IM3-IH from IM1-IM2: sentences joined with because, so, but, when, while, if and who/which instead of a list of short ones; mostly correct past, present and future; specific details and reasons; and being able to tell a simple story or explain a problem from beginning to end. Some errors are normal at this level as long as they do not block meaning. Do not expect the length, abstract argument or complex grammar of an Advanced answer.
+
+General rules:
+- The answer key is one example, not the only right answer. Accept any answer that is grammatical, natural, and says what was asked, including different but correct structures and word choices.
+- Spoken answers come from speech recognition: ignore capitalization and punctuation, and do not penalize an obvious mis-hearing. Natural fillers and brief self-corrections (well, you know, I mean) are normal speech, not errors.
+- stars: score the answer from 0 to 5, using the task's own scale where it gives one.
+  5 = accurate, natural and complete. 4 = right, with one trivial slip. 3 = the meaning is right but there is a real error or something missing. 2 = several errors or only part of it. 1 = the meaning is wrong. 0 = empty, unrelated, or in the wrong language.
+- feedback: Korean, at most three short sentences, specific. Name the one change that would most raise the answer, quoting the student's words and the better English. When the answer gets 5 stars, say briefly what made it strong.
+- corrected: the student's own answer with its errors fixed and only clearly unnatural phrasing improved, keeping their words, details and length. Empty string when the answer gets 5 stars.`;
+
+const IH: Partial<Record<Item["kind"], string>> = {
+  translate:
+    "Level: intermediate course. 5 only if all the information is there and the sentence is accurate and natural. A wrong tense, article, preposition or agreement, or one missing detail, makes it 3 at most; a missing clause makes it 2 at most. A different structure with the same meaning is fine.",
+  fix: "Level: intermediate course. 5 only if the error is fixed and the whole sentence is correct and natural; any remaining slip makes it 3 at most.",
+  converse:
+    "Level: intermediate course. 5 = answers every part of the question in two or more connected sentences, with a reason or a specific detail, the right time frame, and no real error; 4 = the same with one trivial slip; 3 = one correct sentence with no detail, or one real error, or part of the question left out; 2 = several errors; 1 = a fragment; 0 = empty, unrelated or not English. This scale replaces any earlier one.",
+  speak:
+    "Level: intermediate course: judge against OPIc IM3-IH. 5 = an organized answer of about seven or more connected sentences (roughly 80 words or more; about 50 or more for a self-introduction or a role play), answering every part of the question, with specific detail, linking words, the right time frames, and no error that blocks meaning; 4 = the same but with a few recurring small errors, or thin in one part; 3 = IM2: on topic but short (about 40-80 words), or mostly simple separate sentences, or losing the time frame; 2 = two or three simple sentences, or under about 40 words; 1 = barely answers the question; 0 = no answer or not English. For a role play, the student must act it out and do every requested part. Feedback: say what keeps it from the next level (length, detail, time frames, connection or accuracy) and give one English phrase or sentence to add.",
+  extend:
+    "Level: intermediate course. For 5 stars at least two parts of the sentence must be changed, with every clause kept and the grammar still right; changing only one part is 4 at most.",
+  repeat:
+    "Level: intermediate course. Judge as above, but a contraction said in full, or the reverse, is not an error.",
+};
+
+const STAGE_TASKS: Record<Stage, Partial<Record<Item["kind"], string>>> = { beginner: {}, im: ADVANCED, ih: IH, al: AL };
+
+const SYSTEM_PROMPTS: Record<Stage, string> = {
+  beginner: SYSTEM_PROMPT,
+  im: SYSTEM_PROMPT,
+  ih: IH_SYSTEM_PROMPT,
+  al: AL_SYSTEM_PROMPT,
+};
 
 const SCHEMA = {
   type: "object",
@@ -183,7 +217,9 @@ async function modelCheck(item: Item, answer: string, mode: "voice" | "text", st
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new CheckError("ANTHROPIC_API_KEY is not configured, so answers cannot be checked.");
 
-  const lines = [stage === "al" && item.kind === "speak" ? AL_SPEAK_TASK : TASKS[item.kind]];
+  /** The two courses above the Novice Course expect paragraph answers. */
+  const long = stage === "ih" || stage === "al";
+  const lines = [long && item.kind === "speak" ? FULL_SPEAK_TASK : TASKS[item.kind]];
   const stageTask = STAGE_TASKS[stage][item.kind];
   if (stageTask) lines.push(stageTask);
   if (item.kind === "translate") lines.push(`Korean prompt: ${item.prompt}`);
@@ -207,10 +243,10 @@ async function modelCheck(item: Item, answer: string, mode: "voice" | "text", st
   const stream = client.beta.messages.stream({
     model: LEARN_MODEL,
     // A corrected two-minute answer is long.
-    max_tokens: stage === "al" ? 4000 : 2000,
+    max_tokens: long ? 4000 : 2000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: stage === "al" ? AL_SYSTEM_PROMPT : SYSTEM_PROMPT,
+    system: SYSTEM_PROMPTS[stage],
     output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     messages: [{ role: "user", content: lines.join("\n") }],
   });

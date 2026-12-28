@@ -95,7 +95,7 @@ function ChartCard({ title, summary, href, height }: { title: string; summary: K
 
 // ---------------------------------------------------------------------------
 
-export function Overview({ base, attempts, course, advanced, idle }: { base: string; attempts: AttemptRow[]; course: CourseSummary; advanced: CourseSummary; idle: number }) {
+export function Overview({ base, attempts, course, intermediate, advanced, idle }: { base: string; attempts: AttemptRow[]; course: CourseSummary; intermediate: CourseSummary; advanced: CourseSummary; idle: number }) {
   const en = summarizeKind(attempts, "en");
   const ko = summarizeKind(attempts, "ko");
   const practice = summarizeKind(attempts, "practice");
@@ -110,9 +110,11 @@ export function Overview({ base, attempts, course, advanced, idle }: { base: str
   if (m && m.avgFillerRate > 0.08) recs.push({ text: `Fillers and hedges made up ${(m.avgFillerRate * 100).toFixed(1)}% of words on the latest English exam.`, href: `/results/${en.latest!.id}`, cta: "Open exam" });
   const next = course.perLesson.find((l) => l.percent < 100);
   if (next) recs.push({ text: `Course: ${course.overall}% complete. Next unfinished lesson: ${next.number}. ${next.title}.`, href: `${base}?tab=course&lesson=${next.number}`, cta: "Their answers" });
-  // Only once they have begun it: the advanced course is not for everyone.
-  const nextAdvanced = advanced.started > 0 ? advanced.perLesson.find((l) => l.percent < 100) : undefined;
-  if (nextAdvanced) recs.push({ text: `Advanced course: ${advanced.overall}% complete. Next unfinished lesson: ${lessonLabel(nextAdvanced.number)}. ${nextAdvanced.title}.`, href: `${base}?tab=advanced&lesson=${nextAdvanced.number}`, cta: "Their answers" });
+  // Only once they have begun them: the higher courses are not for everyone.
+  for (const higher of [intermediate, advanced]) {
+    const unfinished = higher.started > 0 ? higher.perLesson.find((l) => l.percent < 100) : undefined;
+    if (unfinished) recs.push({ text: `${COURSE_LABEL[higher.id]}: ${higher.overall}% complete. Next unfinished lesson: ${lessonLabel(unfinished.number)}. ${unfinished.title}.`, href: `${base}?tab=${courseTab(higher.id)}&lesson=${unfinished.number}`, cta: "Their answers" });
+  }
   if (idle >= INACTIVE_DAYS) recs.push({ text: `No activity for ${idle} days — worth a check-in.` });
   if (en.count === 0) recs.push({ text: "No English mock exam yet: a first full exam gives a starting level to measure progress against." });
 
@@ -359,7 +361,13 @@ const MARK: Record<string, { label: string; tone: string }> = {
 };
 
 /** A course's tab on the student page. */
-const courseTab = (id: CourseSummary["id"]) => (id === "advanced" ? "advanced" : "course");
+const courseTab = (id: CourseSummary["id"]) => (id === "full" ? "course" : id);
+
+const COURSE_LABEL: Record<CourseSummary["id"], string> = {
+  full: "Course",
+  intermediate: "Intermediate course",
+  advanced: "Advanced course",
+};
 
 export async function CourseTab({ base, userId, course, lessonParam }: { base: string; userId: string; course: CourseSummary; lessonParam: string | undefined }) {
   const tab = courseTab(course.id);
@@ -483,7 +491,7 @@ export async function ActivityTab({ base, userId, attempts }: { base: string; us
     ...[...lessons.values()].map((l) => ({
       key: `lesson-${l.at.toISOString()}-${l.lesson}`,
       at: l.at,
-      what: <Link href={`${base}?tab=${courseTab(courseOf(l.lesson).id)}&lesson=${l.lesson}`} style={LINK}>{courseOf(l.lesson).id === "advanced" ? "Advanced course" : "Course"} · Lesson {lessonLabel(l.lesson)}</Link>,
+      what: <Link href={`${base}?tab=${courseTab(courseOf(l.lesson).id)}&lesson=${l.lesson}`} style={LINK}>{COURSE_LABEL[courseOf(l.lesson).id]} · Lesson {lessonLabel(l.lesson)}</Link>,
       detail: `${l.items} exercise${l.items > 1 ? "s" : ""}`,
     })),
     ...sets.map((s) => {

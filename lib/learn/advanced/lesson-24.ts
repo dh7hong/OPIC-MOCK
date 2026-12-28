@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Work, banks and transportation",
   titleKo: "직장, 은행과 교통",
   objective: "Explain how everyday services work, describe how they have changed, and narrate a time a service caused trouble.",

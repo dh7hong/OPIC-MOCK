@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Comparing in depth",
   titleKo: "깊이 있게 비교하기",
   objective: "Compare two things by clear criteria, covering both similarities and differences, in one connected paragraph.",

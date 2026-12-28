@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Individual correction clinic",
   titleKo: "개인별 교정 클리닉: 굳어진 오류 고치기",
   objective: "Find and remove the fossilized errors in articles, tense, agreement and prepositions that hold answers at IH.",

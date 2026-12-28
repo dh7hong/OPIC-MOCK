@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Routines and processes",
   titleKo: "일상과 과정 설명하기",
   objective: "Explain habits and step-by-step processes with variations, exceptions and reasons.",

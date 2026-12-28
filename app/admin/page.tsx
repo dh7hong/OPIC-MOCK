@@ -61,7 +61,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     }
     const f = s.attempts.filter((a) => a.status === "grading_failed" && withinDays(a.createdAt, 14)).length;
     if (f > 0) attention.push({ id: s.id, who, reason: `${f} attempt${f > 1 ? "s" : ""} not graded in the last 14 days` });
-    if (s.attempts.length === 0 && s.course.started === 0 && s.advanced.started === 0) attention.push({ id: s.id, who, reason: "Signed up but has not started anything" });
+    if (s.attempts.length === 0 && s.course.started === 0 && s.intermediate.started === 0 && s.advanced.started === 0) attention.push({ id: s.id, who, reason: "Signed up but has not started anything" });
   }
 
   const sorted = [...students].sort((a, b) => b.lastActive.getTime() - a.lastActive.getTime());
@@ -216,6 +216,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                           <div className="bar-track" aria-hidden><div className="bar-fill" style={{ width: `${s.course.overall}%` }} /></div>
                           <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 3 }}>
                             <Link href={`/admin/students/${s.id}?tab=course`} style={{ color: "var(--seq-550)" }}>{s.course.overall}% · {s.course.completed}/{s.course.available} lessons</Link>
+                            {s.intermediate.started > 0 && (
+                              <Link href={`/admin/students/${s.id}?tab=intermediate`} style={{ color: "var(--seq-550)", display: "block" }}>Intermediate: {s.intermediate.overall}% · {s.intermediate.completed}/{s.intermediate.available}</Link>
+                            )}
                             {s.advanced.started > 0 && (
                               <Link href={`/admin/students/${s.id}?tab=advanced`} style={{ color: "var(--seq-550)", display: "block" }}>Advanced: {s.advanced.overall}% · {s.advanced.completed}/{s.advanced.available}</Link>
                             )}

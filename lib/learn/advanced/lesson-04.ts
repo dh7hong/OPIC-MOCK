@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Describing places in depth",
   titleKo: "장소를 깊이 있게 묘사하기",
   objective: "Describe a place in a clear spatial order, with atmosphere and precise detail.",

@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Trends and their causes",
   titleKo: "추세와 그 원인",
   objective: "Describe what people are doing more or less, explain why, and say where the trend is likely to lead.",

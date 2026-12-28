@@ -1,16 +1,34 @@
 /**
- * Checks the Advanced Full Course's lesson files: counts, sentence and answer
- * lengths, languages in the right places, and nothing repeated.
+ * Checks a hand-written course's lesson files: counts, sentence and answer
+ * lengths, languages in the right places, and nothing repeated within the
+ * course or taken from the other one.
  *
- *     node scripts/check-advanced-course.mjs            # all 36 lessons
- *     node scripts/check-advanced-course.mjs 1 2 3      # only these
+ *     node scripts/check-course.mjs intermediate          # all 36 lessons
+ *     node scripts/check-course.mjs advanced 1 2 3        # only these
  */
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 
-const DIR = path.resolve(import.meta.dirname, "../lib/learn/advanced");
-const asked = process.argv.slice(2).map(Number);
+/** Words allowed, [fewest, most]. */
+const LENGTHS = {
+  intermediate: {
+    board: [6, 20], build: [3, 30], change: [6, 20], translate: [6, 22], listening: [10, 24], hard: [14, 32],
+    conversation: [14, 45], speaking: [80, 150], multi: [35, 80], mock: [40, 140], note: 100,
+  },
+  advanced: {
+    board: [9, 30], build: [4, 45], change: [9, 30], translate: [9, 32], listening: [14, 36], hard: [20, 48],
+    conversation: [22, 75], speaking: [150, 260], multi: [60, 130], mock: [60, 230], note: 120,
+  },
+};
+const course = process.argv[2];
+const L = LENGTHS[course];
+if (!L) {
+  console.error("Usage: node scripts/check-course.mjs intermediate|advanced [lesson numbers]");
+  process.exit(2);
+}
+const lessonFile = (id, n) => path.resolve(import.meta.dirname, "../lib/learn", id, `lesson-${String(n).padStart(2, "0")}.ts`);
+const asked = process.argv.slice(3).map(Number);
 const numbers = asked.length ? asked : Array.from({ length: 36 }, (_, i) => i + 1);
 const MOCKS = new Set([32, 35]);
 const HANGUL = /[가-힣]/;
@@ -18,9 +36,24 @@ const words = (s) => s.split(/\s+/).filter(Boolean).length;
 
 const problems = [];
 const seen = new Map(); // English sentence -> where, across the whole course
+const keyOf = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, "");
+
+// The other course's sentences and questions count as taken.
+const other = course === "advanced" ? "intermediate" : "advanced";
+for (let n = 1; n <= 36; n++) {
+  const file = lessonFile(other, n);
+  if (!existsSync(file)) continue;
+  const l = (await import(pathToFileURL(file).href)).default;
+  const taken = [
+    ...l.board.map((b) => b.en),
+    ...[l.change, l.translate, l.listening, l.challenge.translate].flat().map(([, e]) => e),
+    ...[l.conversation, l.speaking, l.challenge.converse, l.mock?.questions ?? [], l.mistakes].flat().map(([q]) => q),
+  ];
+  for (const s of taken) seen.set(keyOf(s), `${other} lesson ${n}`);
+}
 
 for (const n of numbers) {
-  const file = path.join(DIR, `lesson-${String(n).padStart(2, "0")}.ts`);
+  const file = lessonFile(course, n);
   const bad = (m) => problems.push(`lesson ${n}: ${m}`);
   if (!existsSync(file)) {
     bad("file is missing");
@@ -54,19 +87,19 @@ for (const n of numbers) {
     if (w < min || w > max) bad(`${where}: ${w} words, expected ${min}-${max}: "${s.slice(0, 60)}"`);
   };
   const once = (where, s) => {
-    const key = s.toLowerCase().replace(/[^a-z0-9 ]/g, "");
+    const key = keyOf(s);
     if (seen.has(key)) bad(`${where} repeats ${seen.get(key)}: "${s.slice(0, 60)}"`);
     seen.set(key, `lesson ${n} ${where}`);
   };
 
   for (const f of ["titleKo", "objectiveKo", "grammarNote"]) ko(f, l[f]);
   for (const f of ["title", "objective"]) en(f, l[f], 1, 30);
-  if (l.grammarNote.length < 120) bad("grammarNote is too short");
-  l.board.forEach((b, i) => (ko(`board ${i + 1}`, b.ko), en(`board ${i + 1}`, b.en, 9, 30), once(`board ${i + 1}`, b.en), b.pattern.includes("[...]") || bad(`board ${i + 1}: pattern has no [...]`)));
-  l.build.forEach((s, i) => en(`build ${i + 1}`, s, 4, 45));
-  for (const [name, list, min, max] of [["change", l.change, 9, 30], ["translate", l.translate, 9, 32], ["listening", l.listening, 14, 36], ["challenge.translate", l.challenge.translate, 20, 48]])
+  if (l.grammarNote.length < L.note) bad("grammarNote is too short");
+  l.board.forEach((b, i) => (ko(`board ${i + 1}`, b.ko), en(`board ${i + 1}`, b.en, ...L.board), once(`board ${i + 1}`, b.en), b.pattern.includes("[...]") || bad(`board ${i + 1}: pattern has no [...]`)));
+  l.build.forEach((s, i) => en(`build ${i + 1}`, s, ...L.build));
+  for (const [name, list, min, max] of [["change", l.change, ...L.change], ["translate", l.translate, ...L.translate], ["listening", l.listening, ...L.listening], ["challenge.translate", l.challenge.translate, ...L.hard]])
     list.forEach(([k, e], i) => (ko(`${name} ${i + 1}`, k), en(`${name} ${i + 1}`, e, min, max), once(`${name} ${i + 1}`, e)));
-  for (const [name, list, min, max] of [["conversation", l.conversation, 22, 75], ["speaking", l.speaking, 150, 260], ["challenge.converse", l.challenge.converse, 60, 130], ["mock", l.mock?.questions ?? [], 60, 230]])
+  for (const [name, list, min, max] of [["conversation", l.conversation, ...L.conversation], ["speaking", l.speaking, ...L.speaking], ["challenge.converse", l.challenge.converse, ...L.multi], ["mock", l.mock?.questions ?? [], ...L.mock]])
     list.forEach(([q, a], i) => (en(`${name} ${i + 1} question`, q, 4, 75), en(`${name} ${i + 1} answer`, a, min, max), once(`${name} ${i + 1} question`, q)));
   l.mistakes.forEach(([w, c, x], i) => {
     en(`mistake ${i + 1}`, w, 4, 35);

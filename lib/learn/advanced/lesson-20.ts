@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Food, dining and health",
   titleKo: "음식, 외식과 건강",
   objective: "Explain how a dish is made and eaten, discuss healthy habits with reasons, and tell the story of a meal that went wrong.",

@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Technology and the internet",
   titleKo: "기술과 인터넷",
   objective: "Discuss how devices shape daily life, narrate a technical failure, and compare how generations use technology.",

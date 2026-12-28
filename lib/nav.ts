@@ -37,6 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
     dropdown: true,
     children: [
       { href: "/learn", label: "OPIc English Novice Course", short: "Novice Course" },
+      { href: "/learn/intermediate", label: "OPIc English Intermediate Course", short: "Intermediate Course" },
       { href: "/learn/advanced", label: "OPIc English Advanced Full Course", short: "Advanced Course" },
     ],
   },
@@ -85,10 +86,10 @@ export function currentHref(pathname: string, mode: string | null): string {
 export function linkActive(href: string, current: string, pathname: string): boolean {
   if (href === current) return true;
   // Sections own their sub-pages: /admin/students/x is under Admin, /learn/3 under the
-  // Novice Course, and /learn/advanced/3 under the advanced one only.
+  // Novice Course, and /learn/advanced/3 under the advanced one only (likewise intermediate).
   if (href === "/admin") return pathname.startsWith("/admin/students/");
-  if (href === "/learn/advanced") return pathname.startsWith("/learn/advanced/");
-  return href === "/learn" && pathname.startsWith("/learn/") && !/^\/learn\/advanced(\/|$)/.test(pathname);
+  if (href === "/learn/intermediate" || href === "/learn/advanced") return pathname.startsWith(`${href}/`);
+  return href === "/learn" && pathname.startsWith("/learn/") && !/^\/learn\/(intermediate|advanced)(\/|$)/.test(pathname);
 }
 
 export function groupActive(group: NavGroup, current: string, pathname: string): boolean {

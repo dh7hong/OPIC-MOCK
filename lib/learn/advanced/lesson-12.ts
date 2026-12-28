@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Narrative review and assessment",
   titleKo: "서술 능력 총정리와 평가",
   objective: "Tell a complete story with background, turning point, reactions, resolution, and reflection.",

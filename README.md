@@ -127,10 +127,14 @@ and conversation, OPIc answers, mistakes), with a mock exam in lessons 32 and 35
 
 - **Novice Course** (`/learn`): from the first sentence. Data in `lib/learn/data`, generated from the
   Word curriculum by `scripts/import-curriculum.py`.
+- **Intermediate Course** (`/learn/intermediate`): for students around IM1-IM2 aiming for IM3-IH. The
+  same rules as the advanced course, with shorter sentences and marking against IM3-IH. Hand-written in
+  `lib/learn/intermediate/lesson-NN.ts`; after editing, run `node scripts/check-course.mjs intermediate`.
+  Its lessons are saved as 201-236.
 - **Advanced Full Course** (`/learn/advanced`): for students around IM3-IH aiming for AL. No hints,
   audio-only questions, and marking against AL (`lib/learn/check.ts`). Hand-written in
-  `lib/learn/advanced/lesson-NN.ts`; after editing, run `node scripts/check-advanced-course.mjs`.
-  Its lessons are shown as 1-36 but saved as 101-136 in `LearnProgress`, so the two courses'
+  `lib/learn/advanced/lesson-NN.ts`; after editing, run `node scripts/check-course.mjs advanced`.
+  Its lessons are shown as 1-36 but saved as 101-136 in `LearnProgress`, so the courses'
   progress stays apart.
 
 ## No repeated questions

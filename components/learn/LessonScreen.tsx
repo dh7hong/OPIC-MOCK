@@ -18,7 +18,7 @@ export function lessonTitle(course: CourseId, raw: string): string {
   return lesson ? `Lesson ${lessonLabel(lesson.number)}: ${lesson.title} — OPIc Mock` : "Lesson — OPIc Mock";
 }
 
-/** One lesson of either course. */
+/** One lesson of any course. */
 export async function LessonScreen({ course, raw }: { course: CourseId; raw: string }) {
   const { href, weeks } = COURSES[course];
   // Signed-out visitors go to sign-in before anything about the lesson is read.
@@ -39,7 +39,7 @@ export async function LessonScreen({ course, raw }: { course: CourseId; raw: str
         </Link>
       </p>
       <p className="learn-kicker">
-        {course === "advanced" && "Advanced · "}Week {lesson.week} · Lesson {lessonLabel(lesson.number)}
+        {course === "advanced" ? "Advanced · " : course === "intermediate" ? "Intermediate · " : ""}Week {lesson.week} · Lesson {lessonLabel(lesson.number)}
       </p>
       <h1 style={{ fontSize: "1.875rem", lineHeight: 1.2, letterSpacing: "-0.02em", margin: "0 0 0.25rem", fontWeight: 650 }}>
         {lesson.title}

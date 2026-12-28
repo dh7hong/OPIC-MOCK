@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Travel at home and abroad",
   titleKo: "국내 여행과 해외여행",
   objective: "Describe how you prepare for a trip, tell the story of an incident on the road, and compare trips.",

@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Role-play: negotiating and persisting politely",
   titleKo: "롤플레이: 협상하고 정중하게 주장하기",
   objective: "Respond to a refusal, state conditions, and work toward a compromise without losing politeness.",

@@ -28,8 +28,8 @@ export default function LearnHome() {
       </p>
       <p style={{ color: "var(--text-secondary)", margin: "0 0 1.75rem", fontSize: "0.9375rem" }}>
         Already comfortable at this level? The{" "}
-        <Link href="/learn/advanced" style={{ color: "var(--seq-550)", fontWeight: 600 }}>Advanced Full Course</Link>{" "}
-        has the same format and aims at AL.
+        <Link href="/learn/intermediate" style={{ color: "var(--seq-550)", fontWeight: 600 }}>Intermediate Course</Link>{" "}
+        comes next, in the same format, and takes you to IM3–IH.
       </p>
     </CourseHome>
   );

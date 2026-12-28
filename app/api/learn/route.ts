@@ -6,9 +6,10 @@ import { CheckError, checkAnswer, hintFor } from "@/lib/learn/check";
 import { recordAttempt, setHomework } from "@/lib/learn/progress";
 
 /**
- * The one endpoint for the Novice Course and the Advanced Full Course.
+ * The one endpoint for all three courses.
  * Signed-in users only: it reveals answers and spends the site's Anthropic
- * credit. `lesson` is the saved number: 101-136 in the advanced course.
+ * credit. `lesson` is the saved number: 101-136 in the advanced course and 201-236
+ * in the intermediate one.
  *
  *   { action: "check",    lesson, itemId, answer, mode, usedHint }
  *   { action: "hint",     lesson, itemId }       first word or two of the key

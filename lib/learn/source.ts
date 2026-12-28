@@ -1,20 +1,21 @@
 /**
- * How one Advanced Full Course lesson is written down. Each lesson-NN.ts holds
- * only what is new in it; lib/learn/advanced/index.ts expands it into the same
- * Lesson shape the Novice Course uses (ids, the B01-B30 order, the review).
+ * How one hand-written lesson (Intermediate or Advanced Course) is written down.
+ * Each lesson-NN.ts holds only what is new in it; lib/learn/build.ts expands it
+ * into the same Lesson shape the Novice Course uses (ids, the B01-B30 order,
+ * the review).
  *
- * Pairs are always [Korean, English]. scripts/check-advanced-course.mjs checks
- * the counts and lengths.
+ * Pairs are always [Korean, English]. scripts/check-course.mjs checks the
+ * counts and lengths.
  */
 
 export type Pair = [ko: string, en: string];
 
-export interface AdvancedSource {
+export interface LessonSource {
   title: string;
   titleKo: string;
   objective: string;
   objectiveKo: string;
-  /** Korean explanation of the patterns and why they matter for AL. */
+  /** Korean explanation of the patterns and why they matter for the course's target level. */
   grammarNote: string;
   /** 5 patterns. They are also B01-B05, and the first 3 open the next lesson as its review. */
   board: { pattern: string; ko: string; en: string }[];

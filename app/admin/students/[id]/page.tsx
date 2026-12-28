@@ -20,6 +20,7 @@ const TABS = [
   ["practice", "Practice by Type"],
   ["answers", "Every Answer"],
   ["course", "Novice Course"],
+  ["intermediate", "Intermediate Course"],
   ["advanced", "Advanced Full Course"],
   ["activity", "All Activity"],
 ] as const;
@@ -58,11 +59,12 @@ export default async function StudentPage({
 
   const attempts = user.examSessions.map(toAttempt);
   const course = summarizeCourse(user.learnProgress, "full");
+  const intermediate = summarizeCourse(user.learnProgress, "intermediate");
   const advanced = summarizeCourse(user.learnProgress, "advanced");
   const en = summarizeKind(attempts, "en");
   const ko = summarizeKind(attempts, "ko");
   const practice = summarizeKind(attempts, "practice");
-  const active = lastActive(attempts, [course, advanced], user.createdAt);
+  const active = lastActive(attempts, [course, intermediate, advanced], user.createdAt);
   const idle = daysSince(active);
   const speakingMin = Math.round(attempts.reduce((s, a) => s + (a.metrics?.totalSpeakingSec ?? 0), 0) / 60);
 
@@ -84,6 +86,7 @@ export default async function StudentPage({
         <Kpi href={en.best ? `/results/${en.best.id}` : undefined} label="Best level (ENG)" value={en.best?.estimatedLevel ?? "—"} note={en.best ? <LocalTime iso={en.best.createdAt.toISOString()} options={{ dateStyle: "medium" }} /> : undefined} />
         <Kpi href={`${base}?tab=eng`} label="ENG score since first" value={signed(en.change)} unit="/ 5" note={en.change !== null ? `${en.first!.overallScore!.toFixed(1)} → ${en.latest!.overallScore!.toFixed(1)}` : "needs two exams"} />
         <Kpi href={`${base}?tab=course`} label="Course progress" value={`${course.overall}%`} note={`${course.completed} of ${course.available} lessons done`} />
+        {intermediate.started > 0 && <Kpi href={`${base}?tab=intermediate`} label="Intermediate Course" value={`${intermediate.overall}%`} note={`${intermediate.completed} of ${intermediate.available} lessons done`} />}
         {advanced.started > 0 && <Kpi href={`${base}?tab=advanced`} label="Advanced Course" value={`${advanced.overall}%`} note={`${advanced.completed} of ${advanced.available} lessons done`} />}
         <Kpi href={`${base}?tab=activity`} label="Attempts" value={String(attempts.length)} note={`${en.count} ENG · ${ko.count} KOR · ${practice.count} practice`} />
         <Kpi href={`${base}?tab=answers`} label="Time speaking" value={String(speakingMin)} unit="min" note="across all attempts" />
@@ -97,12 +100,13 @@ export default async function StudentPage({
         ))}
       </nav>
 
-      {tab === "overview" && <Overview base={base} attempts={attempts} course={course} advanced={advanced} idle={idle} />}
+      {tab === "overview" && <Overview base={base} attempts={attempts} course={course} intermediate={intermediate} advanced={advanced} idle={idle} />}
       {tab === "eng" && <ExamTab kind="en" attempts={attempts} />}
       {tab === "kor" && <ExamTab kind="ko" attempts={attempts} />}
       {tab === "practice" && <PracticeTab base={base} attempts={attempts} type={type} />}
       {tab === "answers" && <AnswersTab base={base} userId={id} type={type} />}
       {tab === "course" && <CourseTab base={base} userId={id} course={course} lessonParam={lesson} />}
+      {tab === "intermediate" && <CourseTab base={base} userId={id} course={intermediate} lessonParam={lesson} />}
       {tab === "advanced" && <CourseTab base={base} userId={id} course={advanced} lessonParam={lesson} />}
       {tab === "activity" && <ActivityTab base={base} userId={id} attempts={attempts} />}
     </main>

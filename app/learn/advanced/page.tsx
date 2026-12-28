@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { CourseHome } from "@/components/learn/CourseHome";
 
@@ -22,9 +23,14 @@ export default function AdvancedHome() {
         sentences are longer, questions are audio only, there are no hints, and answers are
         marked against AL. Lessons 32 and 35 open with a 15-question mock exam.
       </p>
-      <p style={{ color: "var(--text-secondary)", margin: "0 0 1.75rem" }}>
+      <p style={{ color: "var(--text-secondary)", margin: "0 0 0.5rem" }}>
         AL을 목표로 하는 학습자(IM3–IH)를 위한 과정이에요. 한 가지 질문에 90초 이상, 문단으로
         묘사하고, 이야기하고, 비교하고, 근거를 들어 의견을 말하는 연습을 해요.
+      </p>
+      <p style={{ color: "var(--text-secondary)", margin: "0 0 1.75rem", fontSize: "0.9375rem" }}>
+        Too hard for now? The{" "}
+        <Link href="/learn/intermediate" style={{ color: "var(--seq-550)", fontWeight: 600 }}>Intermediate Course</Link>{" "}
+        leads up to this one.
       </p>
     </CourseHome>
   );

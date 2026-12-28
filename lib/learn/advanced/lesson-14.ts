@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Then and now",
   titleKo: "그때와 지금",
   objective: "Explain how something has changed over time, moving cleanly between past habits, gradual change and the present.",

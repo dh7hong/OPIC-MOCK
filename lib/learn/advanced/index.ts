@@ -1,5 +1,5 @@
-import type { Lesson } from "../types";
-import type { AdvancedSource, Pair } from "./source";
+import { buildCourse } from "../build";
+import type { LessonSource } from "../source";
 
 import lesson01 from "./lesson-01";
 import lesson02 from "./lesson-02";
@@ -42,7 +42,7 @@ import lesson36 from "./lesson-36";
  * The Advanced Full Course: 36 lessons (12 weeks of 3) aimed at AL, in the
  * Novice Course's format. Hand-written; the curriculum importer never touches it.
  */
-const SOURCES: AdvancedSource[] = [
+const SOURCES: LessonSource[] = [
   lesson01, lesson02, lesson03, lesson04, lesson05, lesson06,
   lesson07, lesson08, lesson09, lesson10, lesson11, lesson12,
   lesson13, lesson14, lesson15, lesson16, lesson17, lesson18,
@@ -57,62 +57,4 @@ const SOURCES: AdvancedSource[] = [
  */
 export const ADVANCED_OFFSET = 100;
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const toItems = (prefix: string, pairs: Pair[], from = 1) =>
-  pairs.map(([ko, en], i) => ({ id: `${prefix}${pad(from + i)}`, ko, en }));
-
-/** Two sentences per pattern become one round through every pattern, then another. */
-const interleave = (pairs: Pair[]): Pair[] => [
-  ...pairs.filter((_, i) => i % 2 === 0),
-  ...pairs.filter((_, i) => i % 2 === 1),
-];
-
-function build(source: AdvancedSource, index: number): Lesson {
-  const n = index + 1;
-  // Each lesson opens with last lesson's first three patterns; a mock exam opens with the exam.
-  const previous = source.mock ? undefined : SOURCES[index - 1];
-  const board = source.board.map((b): Pair => [b.ko, b.en]);
-  return {
-    number: ADVANCED_OFFSET + n,
-    week: Math.floor(index / 3) + 1,
-    title: source.title,
-    titleKo: source.titleKo,
-    objective: source.objective,
-    objectiveKo: source.objectiveKo,
-    grammarNote: source.grammarNote,
-    review: (previous?.board ?? []).slice(0, 3).map(({ ko, en }) => ({ ko, en })),
-    board: source.board,
-    build: source.build,
-    a: toItems("A", source.change),
-    b: toItems("B", [
-      ...board,
-      ...source.translate.slice(0, 5),
-      ...interleave(source.change),
-      ...interleave(source.translate.slice(5)),
-    ]),
-    listening: source.listening.map(([ko, en], i) => ({ id: `C${pad(i + 1)}`, ko, en })),
-    conversation: source.conversation.map(([question, example], i) => ({ id: `C${pad(i + 6)}`, question, example })),
-    speaking: source.speaking.map(([question, model], i) => ({ id: `D${pad(i + 1)}`, question, model })),
-    mistakes: source.mistakes.map(([wrong, correct, explanation], i) => ({
-      id: `E${pad(i + 1)}`,
-      wrong,
-      correct,
-      explanation,
-    })),
-    homework: source.homework,
-    challenge: {
-      translate: source.challenge.translate.map(([ko, en]) => ({ ko, en })),
-      converse: source.challenge.converse.map(([question, example]) => ({ question, example })),
-    },
-    ...(source.mock
-      ? {
-          mock: {
-            name: source.mock.name,
-            questions: source.mock.questions.map(([question, model], i) => ({ id: `M${pad(i + 1)}`, question, model })),
-          },
-        }
-      : {}),
-  };
-}
-
-export const ADVANCED_LESSONS: Lesson[] = SOURCES.map(build);
+export const ADVANCED_LESSONS = buildCourse(SOURCES, ADVANCED_OFFSET);

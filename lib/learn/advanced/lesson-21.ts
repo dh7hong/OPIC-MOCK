@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Holidays, weather and seasons",
   titleKo: "명절, 날씨와 계절",
   objective: "Explain holiday customs and seasonal weather to an outsider, and narrate one holiday in vivid detail.",

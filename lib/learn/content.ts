@@ -3,6 +3,7 @@ import "server-only";
 import { ADVANCED_LESSONS, ADVANCED_OFFSET } from "@/lib/learn/advanced";
 import { CHALLENGES } from "@/lib/learn/challenge";
 import { COURSE_DATA, LESSON_DATA } from "@/lib/learn/data";
+import { INTERMEDIATE_LESSONS, INTERMEDIATE_OFFSET } from "@/lib/learn/intermediate";
 import type { CourseId, CourseWeek, ItemKind, Lesson, PublicItem, Reveal, Stage } from "@/lib/learn/types";
 
 /**
@@ -17,48 +18,67 @@ export interface Course {
   /** Where its course map lives; lessons are at `${href}/${lessonLabel(number)}`. */
   href: string;
   weeks: CourseWeek[];
+  /** Added to a lesson's displayed number to get its saved one. */
+  offset: number;
 }
 
+/** A hand-written course's lessons, three to a week. */
+const toWeeks = (lessons: Lesson[]): CourseWeek[] =>
+  Array.from({ length: Math.ceil(lessons.length / 3) }, (_, i) => ({
+    week: i + 1,
+    lessons: lessons.slice(i * 3, i * 3 + 3).map((l) => ({ number: l.number, title: l.title, available: true })),
+  }));
+
 export const COURSES: Record<CourseId, Course> = {
-  full: { id: "full", name: "OPIc English Novice Course", href: "/learn", weeks: COURSE_DATA },
+  full: { id: "full", name: "OPIc English Novice Course", href: "/learn", weeks: COURSE_DATA, offset: 0 },
+  intermediate: {
+    id: "intermediate",
+    name: "OPIc English Intermediate Course",
+    href: "/learn/intermediate",
+    weeks: toWeeks(INTERMEDIATE_LESSONS),
+    offset: INTERMEDIATE_OFFSET,
+  },
   advanced: {
     id: "advanced",
     name: "OPIc English Advanced Full Course",
     href: "/learn/advanced",
-    weeks: Array.from({ length: Math.ceil(ADVANCED_LESSONS.length / 3) }, (_, i) => ({
-      week: i + 1,
-      lessons: ADVANCED_LESSONS.slice(i * 3, i * 3 + 3).map((l) => ({ number: l.number, title: l.title, available: true })),
-    })),
+    weeks: toWeeks(ADVANCED_LESSONS),
+    offset: ADVANCED_OFFSET,
   },
 };
 
 /** Any course's lesson, by its saved number. */
 export function getLesson(number: number): Lesson | null {
   return (
-    (LESSON_DATA as Record<number, Lesson>)[number] ?? ADVANCED_LESSONS.find((l) => l.number === number) ?? null
+    (LESSON_DATA as Record<number, Lesson>)[number] ??
+    [...INTERMEDIATE_LESSONS, ...ADVANCED_LESSONS].find((l) => l.number === number) ??
+    null
   );
 }
 
 /** Which course a saved lesson number belongs to. */
 export function courseOf(number: number): Course {
+  if (number > INTERMEDIATE_OFFSET) return COURSES.intermediate;
   return number > ADVANCED_OFFSET ? COURSES.advanced : COURSES.full;
 }
 
 /** The number students see: each course counts from 1. */
 export function lessonLabel(number: number): number {
-  return number > ADVANCED_OFFSET ? number - ADVANCED_OFFSET : number;
+  return number - courseOf(number).offset;
 }
 
 /** The saved number behind a course's displayed one. */
 export function savedNumber(course: CourseId, label: number): number {
-  return course === "advanced" ? label + ADVANCED_OFFSET : label;
+  return label + COURSES[course].offset;
 }
 
 /** From week 7 the Novice Course drops hints and marks more strictly. */
 const IM_FROM_WEEK = 7;
 
 export function stageOf(lesson: Lesson): Stage {
-  if (courseOf(lesson.number).id === "advanced") return "al";
+  const course = courseOf(lesson.number).id;
+  if (course === "advanced") return "al";
+  if (course === "intermediate") return "ih";
   return lesson.week >= IM_FROM_WEEK ? "im" : "beginner";
 }
 
@@ -98,7 +118,7 @@ export function lessonItems(lesson: Lesson): Item[] {
   if (last) add(`S${lesson.build.length + 1}`, "extend", last, { answer: last }, true);
 
   lesson.b.forEach((b, i) => add(b.id, "translate", b.ko, { answer: b.en }, i >= 10));
-  // From week 7, and throughout the advanced course: harder translations, answered without hints.
+  // From week 7, and throughout the other two courses: harder translations, answered without hints.
   challenge?.translate.forEach((t, i) => add(`BX${i + 1}`, "translate", t.ko, { answer: t.en }));
 
   lesson.listening.forEach((c) => {

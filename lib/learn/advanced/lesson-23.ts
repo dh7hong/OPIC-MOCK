@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Recycling and the environment",
   titleKo: "재활용과 환경",
   objective: "Explain step by step how recycling works, describe how habits have changed, and tell a story about an incident.",

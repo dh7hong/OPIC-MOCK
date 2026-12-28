@@ -73,6 +73,9 @@ export default async function Home() {
               <Link href="/learn" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
                 OPIc English Novice Course
               </Link>
+              <Link href="/learn/intermediate" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
+                OPIc English Intermediate Course
+              </Link>
               <Link href="/learn/advanced" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
                 OPIc English Advanced Full Course
               </Link>
@@ -147,6 +150,10 @@ export default async function Home() {
           {
             title: "New to English? Start with the OPIc English Novice Course",
             body: "A 36-lesson course for complete beginners, with Korean explanations: sentence patterns, speaking drills, listening, OPIc-style answers, and common mistakes, each answer checked as you speak. Sign up to open it.",
+          },
+          {
+            title: "Ready for longer answers? Take the Intermediate Course",
+            body: "36 lessons over 12 weeks in the same format, for students around IM1 to IM2 who want IM3 or IH: joining sentences, telling a story, comparing, solving problems in role plays and giving reasons. Includes two 15-question mock exams.",
           },
           {
             title: "Aiming for AL? Take the Advanced Full Course",

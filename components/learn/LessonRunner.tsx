@@ -234,8 +234,9 @@ export function LessonRunner({
   };
 
   const advanced = lesson.stage !== "beginner";
-  const al = lesson.stage === "al";
-  const shared = { lesson: lesson.number, progress, onResult: record, advanced, al };
+  const { stage } = lesson;
+  const intro = STAGE_INTRO[stage];
+  const shared = { lesson: lesson.number, progress, onResult: record, advanced, stage };
 
   return (
     <VoiceContext.Provider value={voice}>
@@ -267,13 +268,11 @@ export function LessonRunner({
         })}
       </nav>
 
-      {advanced && (
+      {intro && (
         <p className="learn-advanced">
-          <strong>{al ? "심화 과정 · AL 목표" : "심화 단계 · Weeks 7–12"}</strong>
+          <strong>{intro.title}</strong>
           힌트 없이 답하고, 질문은 소리로만 들어요(답한 뒤에 글로 볼 수 있어요).{" "}
-          {al
-            ? "모든 답변은 AL 기준으로 채점해요. 짧은 문장을 나열하지 말고, 구체적인 내용과 연결어를 넣어 문단으로 말해 보세요."
-            : "채점이 더 엄격하고, 도전 문제가 추가돼요."}
+          {intro.body}
         </p>
       )}
 
@@ -396,7 +395,7 @@ export function LessonRunner({
           <Block
             title="Conversation"
             ko={
-              al
+              stage === "al"
                 ? "회화 — 질문을 듣고 본인 이야기로 세 문장 이상 이어서 답하세요. 바로 답하고, 이유나 구체적인 예를 붙여야 별 다섯 개예요. 질문은 답한 뒤에 글로 볼 수 있어요"
                 : advanced
                 ? "회화 — 질문을 듣고 본인 이야기로 두 문장 이상 답하세요. 이유나 구체적인 내용을 붙여야 별 다섯 개예요. 질문은 답한 뒤에 글로 볼 수 있어요"
@@ -410,7 +409,7 @@ export function LessonRunner({
             />
           </Block>
           {bySection.C.some((i) => i.id.startsWith("CX")) && (
-            <Block title="Challenge questions" ko={`도전 질문 — 질문 하나에 여러 가지를 물어요. 묻는 내용을 빠짐없이, ${al ? "45초 이상, 한 문단으로" : "세 문장 이상으로"} 답해 보세요`}>
+            <Block title="Challenge questions" ko={`도전 질문 — 질문 하나에 여러 가지를 물어요. 묻는 내용을 빠짐없이, ${stage === "al" ? "45초 이상, 한 문단으로" : stage === "ih" ? "30초 이상, 네 문장 이상으로" : "세 문장 이상으로"} 답해 보세요`}>
               <ItemList items={bySection.C.filter((i) => i.id.startsWith("CX"))} {...shared} />
             </Block>
           )}
@@ -521,8 +520,8 @@ function Tally({ items, progress }: { items: PublicItem[]; progress: Record<stri
 interface Shared {
   lesson: number;
   advanced: boolean;
-  /** The Advanced Full Course: longer answers expected. */
-  al: boolean;
+  /** How demanding the lesson is: longer answers are expected in the Intermediate and Advanced courses. */
+  stage: Stage;
   progress: Record<string, ItemProgress>;
   onResult: (itemId: string, mark: Mark, answer: string) => void;
 }
@@ -533,6 +532,7 @@ function ItemList({
   deferFeedback,
   ...shared
 }: Shared & { items: PublicItem[]; extraLabel?: string; deferFeedback?: boolean }) {
+  const long = shared.stage === "ih" || shared.stage === "al";
   const core = items.filter((i) => !i.extra);
   const extra = items.filter((i) => i.extra);
   const [showExtra, setShowExtra] = useState(() => extra.some((i) => shared.progress[i.id]));
@@ -544,7 +544,7 @@ function ItemList({
             key={it.id}
             item={it}
             {...shared}
-            multiline={shared.al && it.kind !== "listen"}
+            multiline={long && it.kind !== "listen"}
             {...(deferFeedback ? { deferFeedback, multiline: true } : {})}
           />
         ))}
@@ -555,7 +555,7 @@ function ItemList({
             <p className="learn-extra-label">{extraLabel ?? "추가 연습"}</p>
             <ol className="learn-items">
               {extra.map((it) => (
-                <ItemCard key={it.id} item={it} {...shared} multiline={shared.al && it.kind !== "listen"} />
+                <ItemCard key={it.id} item={it} {...shared} multiline={long && it.kind !== "listen"} />
               ))}
             </ol>
           </>
@@ -1037,6 +1037,28 @@ function groupSpeaking(items: PublicItem[]) {
   return groups;
 }
 
+/** What the box above the exercises says, from the Novice Course's week 7 up. */
+const STAGE_INTRO: Partial<Record<Stage, { title: string; body: string }>> = {
+  im: { title: "심화 단계 · Weeks 7–12", body: "채점이 더 엄격하고, 도전 문제가 추가돼요." },
+  ih: {
+    title: "중급 과정 · IM3–IH 목표",
+    body: "모든 답변은 IM3–IH 기준으로 채점해요. 짧은 문장을 because, so, when 같은 말로 이어서, 이유와 구체적인 내용까지 말해 보세요.",
+  },
+  al: {
+    title: "심화 과정 · AL 목표",
+    body: "모든 답변은 AL 기준으로 채점해요. 짧은 문장을 나열하지 말고, 구체적인 내용과 연결어를 넣어 문단으로 말해 보세요.",
+  },
+};
+
+/** The Intermediate Course asks for an IM3-IH answer: about a minute, in connected sentences. */
+const STEP_INFO_IH: Record<string, string> = {
+  first: "위 질문에 영어로 답하세요. 질문은 소리로만 들어요. 도입 → 구체적인 내용 → 이유나 있었던 일 순서로, 40초 이상 말해 보세요. 답한 뒤에 모범 답변을 볼 수 있어요.",
+  keywords:
+    "같은 질문에 다시 답해요. 모범 답변에서 쓰고 싶은 표현 세 개를 골라 아래 칸에 적고, 내 이야기에 넣어 말하세요.",
+  nonotes:
+    "같은 질문에 마지막으로 한 번 더 답해요. 모범 답변과 메모를 보지 말고 말하세요. 목표: 60초 이상 (7문장 이상) because, so, when 같은 연결어로 문장을 이어서 말하기.",
+};
+
 /** The Advanced Full Course asks for a full AL-length answer. */
 const STEP_INFO_AL: Record<string, string> = {
   first: "위 질문에 영어로 답하세요. 질문은 소리로만 들어요. 도입 → 구체적인 내용 → 예나 사건 → 마무리 순서로, 최소 60초 이상 말해 보세요. 답한 뒤에 모범 답변을 볼 수 있어요.",
@@ -1051,6 +1073,13 @@ const STEP_INFO_ADVANCED: Record<string, string> = {
   first: "위 질문에 영어로 답하세요. 질문은 소리로만 들어요. 아는 만큼 최대한 길게 말해 보세요. 답한 뒤에 모범 답변을 볼 수 있어요.",
   nonotes:
     "같은 질문에 마지막으로 한 번 더 답해요. 모범 답변과 키워드를 보지 말고 혼자 말하세요. 목표: 45–60초 동안 (5문장 이상) because, so, then 같은 연결어와 구체적인 예를 넣어 멈추지 않고 말하기.",
+};
+
+const STAGE_STEPS: Record<Stage, Record<string, string>> = {
+  beginner: {},
+  im: STEP_INFO_ADVANCED,
+  ih: STEP_INFO_IH,
+  al: STEP_INFO_AL,
 };
 
 const STEP_INFO: Record<string, { label: string; ko: string }> = {
@@ -1135,7 +1164,7 @@ function SpeakingQuestion({
               before={
                 <>
                   <p className="learn-instruction" style={{ margin: "0.25rem 0 0.5rem" }}>
-                    {(shared.al ? STEP_INFO_AL[key] : shared.advanced && STEP_INFO_ADVANCED[key]) || info.ko}
+                    {STAGE_STEPS[shared.stage][key] || info.ko}
                   </p>
                   {key === "keywords" && (
                     <div className="learn-keywords">

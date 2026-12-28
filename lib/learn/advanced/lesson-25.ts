@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Role-play: gathering information",
   titleKo: "롤플레이: 정보 얻기",
   objective: "Ask connected, polite questions, follow up on the answers, and confirm the details.",

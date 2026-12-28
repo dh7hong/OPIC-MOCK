@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Opinions with evidence",
   titleKo: "근거로 뒷받침하는 의견 말하기",
   objective: "State a clear position, support it with a reason and a concrete example, and restate it with more weight.",

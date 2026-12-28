@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Both sides and concession",
   titleKo: "양쪽 입장과 양보 표현",
   objective: "Acknowledge the other side fairly before explaining where you stand and why.",

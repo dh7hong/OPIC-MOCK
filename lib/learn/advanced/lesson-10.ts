@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Explaining what went wrong",
   titleKo: "무엇이 잘못됐는지 설명하기",
   objective: "Explain the cause and consequences of a problem and say what should have been done differently.",

@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Natural phrasing",
   titleKo: "자연스러운 표현: 연어, 구동사, 완곡한 말투",
   objective: "Replace safe, basic wording with natural collocations, phrasal verbs, hedges and precise adjectives.",

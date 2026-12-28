@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Describing people in depth",
   titleKo: "사람을 깊이 있게 묘사하기",
   objective: "Bring a person to life with relative clauses and show character through evidence, not adjectives alone.",

@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Setting the scene",
   titleKo: "이야기의 배경 만들기",
   objective: "Open a past story with a clear background using the past continuous and past perfect.",

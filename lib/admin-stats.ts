@@ -84,7 +84,7 @@ export function toAttempt(s: {
 }
 
 // ---------------------------------------------------------------------------
-// Courses (Novice Course and Advanced Full Course)
+// Courses (Novice, Intermediate and Advanced)
 // ---------------------------------------------------------------------------
 
 export interface CourseSummary {
@@ -103,7 +103,7 @@ export interface CourseSummary {
 
 type ProgressRow = { lesson: number; itemId: string; bestMark: string; updatedAt: Date };
 
-/** One course's figures, from a student's saved rows for both. */
+/** One course's figures, from a student's saved rows for all of them. */
 export function summarizeCourse(all: ProgressRow[], id: CourseId): CourseSummary {
   const rows = all.filter((r) => courseOf(r.lesson).id === id);
   const byLesson = new Map<number, typeof rows>();
@@ -242,6 +242,7 @@ export async function loadStudents(viewer: CurrentUser) {
   return users.map((u) => {
     const attempts = u.examSessions.map(toAttempt);
     const course = summarizeCourse(u.learnProgress, "full");
+    const intermediate = summarizeCourse(u.learnProgress, "intermediate");
     const advanced = summarizeCourse(u.learnProgress, "advanced");
     return {
       id: u.id,
@@ -251,11 +252,12 @@ export async function loadStudents(viewer: CurrentUser) {
       instructor: u.instructor,
       attempts,
       course,
+      intermediate,
       advanced,
       en: summarizeKind(attempts, "en"),
       ko: summarizeKind(attempts, "ko"),
       practice: summarizeKind(attempts, "practice"),
-      lastActive: lastActive(attempts, [course, advanced], u.createdAt),
+      lastActive: lastActive(attempts, [course, intermediate, advanced], u.createdAt),
     };
   });
 }

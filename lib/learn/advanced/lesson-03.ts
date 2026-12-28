@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Fluency and recovery",
   titleKo: "막힘없이 말하기와 자연스러운 복구",
   objective: "Keep an answer moving when you need time, make a slip or can't find a word.",

@@ -1,6 +1,6 @@
-import type { AdvancedSource } from "./source";
+import type { LessonSource } from "../source";
 
-const lesson: AdvancedSource = {
+const lesson: LessonSource = {
   title: "Issues, news and hypotheticals",
   titleKo: "사회적 화제, 뉴스와 가정하기",
   objective: "Report what people are discussing, explain its effects, and speculate about what would or might happen.",
