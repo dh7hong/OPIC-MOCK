@@ -2,12 +2,26 @@ import { PRACTICE_TYPES } from "./practice";
 
 /** The site's pages, shared by the three-bar menu and the tab bar. */
 export type NavLink = { href: string; label: string; short?: string };
-export type NavGroup = { label: string; short?: string; href: string; children: NavLink[] };
+export type NavGroup = {
+  label: string;
+  short?: string;
+  href: string;
+  children: NavLink[];
+  /** In the tab bar, list the children in a dropdown instead of a second row. */
+  dropdown?: boolean;
+};
 export type NavItem = NavLink | NavGroup;
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/exam", label: "OPIc Mock Exam (ENG)", short: "Mock Exam (ENG)" },
-  { href: "/exam/korean", label: "OPIc Mock Exam (KOR)", short: "Mock Exam (KOR)" },
+  {
+    label: "Mock Exam",
+    href: "/exam",
+    dropdown: true,
+    children: [
+      { href: "/exam", label: "OPIc Mock Exam (ENG)", short: "Mock Exam (ENG)" },
+      { href: "/exam/korean", label: "OPIc Mock Exam (KOR)", short: "Mock Exam (KOR)" },
+    ],
+  },
   {
     label: "Practice by Question Type",
     short: "Practice by Type",
@@ -17,8 +31,15 @@ export const NAV_ITEMS: NavItem[] = [
       ...PRACTICE_TYPES.map((p) => ({ href: `/practice/${p.slug}`, label: p.label })),
     ],
   },
-  { href: "/learn", label: "OPIc English Novice Course", short: "Novice Course" },
-  { href: "/learn/advanced", label: "OPIc English Advanced Full Course", short: "Advanced Course" },
+  {
+    label: "Course",
+    href: "/learn",
+    dropdown: true,
+    children: [
+      { href: "/learn", label: "OPIc English Novice Course", short: "Novice Course" },
+      { href: "/learn/advanced", label: "OPIc English Advanced Full Course", short: "Advanced Course" },
+    ],
+  },
   {
     label: "View Results",
     short: "Results",

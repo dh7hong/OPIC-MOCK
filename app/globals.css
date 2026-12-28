@@ -1309,10 +1309,39 @@ a.learn-lesson:hover {
 .site-tab:hover {
   color: var(--text-primary);
 }
-.site-tab[aria-current="page"] {
+.site-tab[aria-current] {
   color: var(--text-primary);
   border-bottom-color: var(--seq-450);
   font-weight: 650;
+}
+/* A tab that opens a dropdown */
+.site-tab-group {
+  flex: none;
+  display: flex;
+}
+.site-tab-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-width: 0 0 2px;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.site-tab-toggle svg {
+  transition: transform 0.15s;
+}
+.site-tab-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.site-tab-panel {
+  position: fixed;
+  z-index: 50;
+  width: 190px;
+  padding: 0.35rem;
+  display: grid;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 .site-tabs-sub {
   padding-top: 0.4rem;
