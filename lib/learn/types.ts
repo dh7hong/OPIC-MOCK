@@ -1,12 +1,12 @@
 /**
- * The courses' shared types. The Full Course's lesson data is generated from
+ * The courses' shared types. The Novice Course's lesson data is generated from
  * the curriculum's Word editions by scripts/import-curriculum.py into
  * lib/learn/data; the Advanced Full Course is hand-written in lib/learn/advanced.
  */
 
 /** Everything in one lesson, answers included. Server only: see content.ts. */
 export interface Lesson {
-  /** What progress is saved under: 1-36 in the Full Course, 101-136 in the Advanced Full Course. */
+  /** What progress is saved under: 1-36 in the Novice Course, 101-136 in the Advanced Full Course. */
   number: number;
   week: number;
   title: string;
@@ -27,7 +27,7 @@ export interface Lesson {
   speaking: { id: string; question: string; model: string }[];
   mistakes: { id: string; wrong: string; correct: string; explanation: string }[];
   homework: string[];
-  /** Advanced Full Course only; the Full Course's are in challenge.ts. */
+  /** Advanced Full Course only; the Novice Course's are in challenge.ts. */
   challenge?: {
     translate: { ko: string; en: string }[];
     converse: { question: string; example: string }[];
@@ -45,8 +45,8 @@ export type CourseId = "full" | "advanced";
 
 /**
  * How demanding a lesson is:
- *  beginner  Full Course weeks 1-6: hints, the question can be read, lenient marking
- *  im        Full Course weeks 7-12: no hints, audio-only questions, stricter marking
+ *  beginner  Novice Course weeks 1-6: hints, the question can be read, lenient marking
+ *  im        Novice Course weeks 7-12: no hints, audio-only questions, stricter marking
  *  al        the whole Advanced Full Course: as im, but answers are judged against AL
  */
 export type Stage = "beginner" | "im" | "al";

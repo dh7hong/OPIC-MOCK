@@ -1046,7 +1046,7 @@ const STEP_INFO_AL: Record<string, string> = {
     "같은 질문에 마지막으로 한 번 더 답해요. 모범 답변과 메모를 보지 말고 말하세요. 목표: 90–120초 동안 (10문장 이상) 시제를 정확하게 지키면서 문단으로 말하기.",
 };
 
-/** The Full Course's weeks 7-12 ask for a longer answer on the last try. */
+/** The Novice Course's weeks 7-12 ask for a longer answer on the last try. */
 const STEP_INFO_ADVANCED: Record<string, string> = {
   first: "위 질문에 영어로 답하세요. 질문은 소리로만 들어요. 아는 만큼 최대한 길게 말해 보세요. 답한 뒤에 모범 답변을 볼 수 있어요.",
   nonotes:

@@ -17,7 +17,7 @@ export default function AdvancedHome() {
       footnote="Practice questions are original OPIc-style exercises, not official exam items. The course trains what AL is rated on, but no particular rating is promised."
     >
       <p style={{ color: "var(--text-secondary)", margin: "0 0 0.5rem", fontSize: "1.0625rem" }}>
-        36 lessons over 12 weeks, in the same five parts as the Full Course: patterns (A),
+        36 lessons over 12 weeks, in the same five parts as the Novice Course: patterns (A),
         translation (B), listening and conversation (C), OPIc answers (D), and mistakes (E). The
         sentences are longer, questions are audio only, there are no hints, and answers are
         marked against AL. Lessons 32 and 35 open with a 15-question mock exam.

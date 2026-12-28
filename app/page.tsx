@@ -71,7 +71,7 @@ export default async function Home() {
                 OPIc Mock Exam (KOR)
               </Link>
               <Link href="/learn" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
-                OPIc English Full Course
+                OPIc English Novice Course
               </Link>
               <Link href="/learn/advanced" className="btn btn-secondary" style={{ padding: "0.7rem 1.4rem" }}>
                 OPIc English Advanced Full Course
@@ -145,7 +145,7 @@ export default async function Home() {
             body: "A separate practice exam with the same English questions, answered in Korean. Your answers are translated into English and graded on what you said, with the translation shown as a model to study.",
           },
           {
-            title: "New to English? Start with the OPIc English Full Course",
+            title: "New to English? Start with the OPIc English Novice Course",
             body: "A 36-lesson course for complete beginners, with Korean explanations: sentence patterns, speaking drills, listening, OPIc-style answers, and common mistakes, each answer checked as you speak. Sign up to open it.",
           },
           {

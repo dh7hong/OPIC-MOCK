@@ -1,7 +1,7 @@
 /**
  * How one Advanced Full Course lesson is written down. Each lesson-NN.ts holds
  * only what is new in it; lib/learn/advanced/index.ts expands it into the same
- * Lesson shape the Full Course uses (ids, the B01-B30 order, the review).
+ * Lesson shape the Novice Course uses (ids, the B01-B30 order, the review).
  *
  * Pairs are always [Korean, English]. scripts/check-advanced-course.mjs checks
  * the counts and lengths.

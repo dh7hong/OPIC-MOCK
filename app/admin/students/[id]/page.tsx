@@ -19,7 +19,7 @@ const TABS = [
   ["kor", "Mock Exam (KOR)"],
   ["practice", "Practice by Type"],
   ["answers", "Every Answer"],
-  ["course", "Full Course"],
+  ["course", "Novice Course"],
   ["advanced", "Advanced Full Course"],
   ["activity", "All Activity"],
 ] as const;

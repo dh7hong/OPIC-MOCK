@@ -17,7 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
       ...PRACTICE_TYPES.map((p) => ({ href: `/practice/${p.slug}`, label: p.label })),
     ],
   },
-  { href: "/learn", label: "OPIc English Full Course", short: "Full Course" },
+  { href: "/learn", label: "OPIc English Novice Course", short: "Novice Course" },
   { href: "/learn/advanced", label: "OPIc English Advanced Full Course", short: "Advanced Course" },
   {
     label: "View Results",
@@ -64,7 +64,7 @@ export function currentHref(pathname: string, mode: string | null): string {
 export function linkActive(href: string, current: string, pathname: string): boolean {
   if (href === current) return true;
   // Sections own their sub-pages: /admin/students/x is under Admin, /learn/3 under the
-  // Full Course, and /learn/advanced/3 under the advanced one only.
+  // Novice Course, and /learn/advanced/3 under the advanced one only.
   if (href === "/admin") return pathname.startsWith("/admin/students/");
   if (href === "/learn/advanced") return pathname.startsWith("/learn/advanced/");
   return href === "/learn" && pathname.startsWith("/learn/") && !/^\/learn\/advanced(\/|$)/.test(pathname);

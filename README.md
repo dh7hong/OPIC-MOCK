@@ -125,7 +125,7 @@ Attempts saved before accounts existed are visible to the administrator only.
 Both courses have 12 weeks of 3 lessons, in the same five parts (patterns, translation, listening
 and conversation, OPIc answers, mistakes), with a mock exam in lessons 32 and 35.
 
-- **Full Course** (`/learn`): from the first sentence. Data in `lib/learn/data`, generated from the
+- **Novice Course** (`/learn`): from the first sentence. Data in `lib/learn/data`, generated from the
   Word curriculum by `scripts/import-curriculum.py`.
 - **Advanced Full Course** (`/learn/advanced`): for students around IM3-IH aiming for AL. No hints,
   audio-only questions, and marking against AL (`lib/learn/check.ts`). Hand-written in

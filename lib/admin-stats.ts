@@ -84,7 +84,7 @@ export function toAttempt(s: {
 }
 
 // ---------------------------------------------------------------------------
-// Courses (Full Course and Advanced Full Course)
+// Courses (Novice Course and Advanced Full Course)
 // ---------------------------------------------------------------------------
 
 export interface CourseSummary {

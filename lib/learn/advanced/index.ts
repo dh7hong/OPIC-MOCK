@@ -40,7 +40,7 @@ import lesson36 from "./lesson-36";
 
 /**
  * The Advanced Full Course: 36 lessons (12 weeks of 3) aimed at AL, in the
- * Full Course's format. Hand-written; the curriculum importer never touches it.
+ * Novice Course's format. Hand-written; the curriculum importer never touches it.
  */
 const SOURCES: AdvancedSource[] = [
   lesson01, lesson02, lesson03, lesson04, lesson05, lesson06,

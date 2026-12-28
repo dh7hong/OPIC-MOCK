@@ -6,14 +6,14 @@ import { CourseHome } from "@/components/learn/CourseHome";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "OPIc English Full Course — OPIc Mock",
+  title: "OPIc English Novice Course — OPIc Mock",
 };
 
 export default function LearnHome() {
   return (
     <CourseHome
       id="full"
-      kicker="OPIc English Full Course · 기초 과정"
+      kicker="OPIc English Novice Course · 기초 과정"
       heading="OPIc English from the first sentence"
       footnote="Practice questions are original OPIc-style exercises, not official exam items. A true beginner may need more time than the course plan, and no particular rating is promised."
     >

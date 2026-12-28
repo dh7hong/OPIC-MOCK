@@ -20,7 +20,7 @@ export interface Course {
 }
 
 export const COURSES: Record<CourseId, Course> = {
-  full: { id: "full", name: "OPIc English Full Course", href: "/learn", weeks: COURSE_DATA },
+  full: { id: "full", name: "OPIc English Novice Course", href: "/learn", weeks: COURSE_DATA },
   advanced: {
     id: "advanced",
     name: "OPIc English Advanced Full Course",
@@ -54,7 +54,7 @@ export function savedNumber(course: CourseId, label: number): number {
   return course === "advanced" ? label + ADVANCED_OFFSET : label;
 }
 
-/** From week 7 the Full Course drops hints and marks more strictly. */
+/** From week 7 the Novice Course drops hints and marks more strictly. */
 const IM_FROM_WEEK = 7;
 
 export function stageOf(lesson: Lesson): Stage {
