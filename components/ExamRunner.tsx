@@ -558,6 +558,9 @@ export function ExamRunner({
     } catch {
       return; // the hook surfaces the error
     }
+    // This only asks for permission on iOS: an open microphone would silence
+    // the first question. Each answer reopens it.
+    if (device.ios) recorder.release();
     let built: ExamQuestion[];
     try {
       built = await awaitQuestions(requestQuestions(survey, 1, level1));
@@ -574,7 +577,7 @@ export function ExamRunner({
     attemptRef.current = new Map();
     setDeadline(Date.now() + timeLimitSec * 1000);
     setStage("exam");
-  }, [recorder, survey, level1, requestQuestions, awaitQuestions, timeLimitSec]);
+  }, [recorder, device.ios, survey, level1, requestQuestions, awaitQuestions, timeLimitSec]);
 
   // Questions 7–15 at the first level are prepared during questions 5–6, so
   // keeping the same level needs no wait.

@@ -48,7 +48,7 @@ export function saveQuestionVolume(v: number): void {
 const audioCache = new Map<string, Promise<ArrayBuffer>>();
 
 /** Slowed copies of decoded audio, so a replay does not stretch it again. */
-const stretchedCache = new Map<string, { ac: AudioContext; buffer: AudioBuffer }>();
+const stretchedCache = new Map<string, AudioBuffer>();
 
 function fetchAudio(text: string, slow = false): Promise<ArrayBuffer> {
   const key = `${slow ? "slow" : "normal"}:${text}`;
@@ -86,11 +86,11 @@ export function prepareQuestionAudio(text: string, tempo: number): void {
     const ac = audioContext();
     if (!ac) return;
     const key = stretchKey(text, tempo, false);
-    if (stretchedCache.get(key)?.ac === ac) return;
+    if (stretchedCache.has(key)) return;
     const data = await fetchAudio(text);
     const decoded = await ac.decodeAudioData(data.slice(0));
     const buffer = timeStretch(ac, decoded, tempo);
-    if (buffer !== decoded) stretchedCache.set(key, { ac, buffer });
+    if (buffer !== decoded) stretchedCache.set(key, buffer);
   })().catch(() => undefined);
 }
 
@@ -107,6 +107,9 @@ function audioContext(): AudioContext | null {
   if (!ctx || ctx.state === "closed") ctx = new Ctor();
   return ctx;
 }
+
+/** Set when the microphone has been opened since `ctx` was made (Safari only). */
+let contextStale = false;
 
 let micRecording = false;
 /** While true, playing audio leaves the audio session usable by the microphone. */
@@ -133,7 +136,9 @@ function setAudioSessionType(type: "playback" | "auto"): string | null {
  * Returns true if the session was "playback", so an open stream may be dead.
  */
 export function prepareSessionForMic(): boolean {
-  return setAudioSessionType("auto") === "playback";
+  const previous = setAudioSessionType("auto");
+  if (previous !== null) contextStale = true;
+  return previous === "playback";
 }
 
 export interface Playback {
@@ -176,7 +181,16 @@ export function playQuestion(
 
   // iOS: let the audio play even with the silent switch on (iOS 17+). Not while
   // recording, since "playback" does not allow the microphone.
-  if (!micRecording) setAudioSessionType("playback");
+  if (!micRecording) {
+    setAudioSessionType("playback");
+    // In Safari an AudioContext from before the microphone was used can go on
+    // "running" without a sound, so make a new one, inside this click.
+    if (contextStale) {
+      contextStale = false;
+      void ctx?.close().catch(() => undefined);
+      ctx = null;
+    }
+  }
 
   // Resume inside the click itself; later, after the fetch, it is too late.
   const ac = audioContext();
@@ -204,8 +218,8 @@ export function playQuestion(
       const cacheKey = stretchKey(text, tempo, opts.slow);
       const cached = stretchedCache.get(cacheKey);
       let buffer: AudioBuffer;
-      if (cached && cached.ac === ac) {
-        buffer = cached.buffer;
+      if (cached) {
+        buffer = cached;
       } else {
         const data = await fetchAudio(text, opts.slow);
         if (stopped) return;
@@ -214,7 +228,7 @@ export function playQuestion(
         const decoded = await ac.decodeAudioData(data.slice(0));
         if (stopped) return;
         buffer = timeStretch(ac, decoded, tempo);
-        if (buffer !== decoded) stretchedCache.set(cacheKey, { ac, buffer });
+        if (buffer !== decoded) stretchedCache.set(cacheKey, buffer);
       }
       if (ac.state !== "running") await ac.resume();
 
