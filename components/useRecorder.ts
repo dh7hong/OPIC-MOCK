@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getDevice } from "@/lib/device";
-import { stopAllSpeech } from "@/lib/question-speech";
+import { prepareSessionForMic, setMicRecording, stopAllSpeech } from "@/lib/question-speech";
 
 export interface RecorderOptions {
   /**
@@ -108,11 +108,14 @@ export function useRecorder(options: RecorderOptions = {}) {
 
   // ---- permission / stream -------------------------------------------------
   const ensureStream = useCallback(async (): Promise<MediaStream> => {
+    const wasPlayback = prepareSessionForMic();
     const existing = streamRef.current;
     // Phones end the track when the app is backgrounded or a call comes in;
-    // an ended track records silence, so reopen rather than reuse it.
+    // an ended track records silence, so reopen rather than reuse it. Safari
+    // can also cut off a stream that was open while a question played.
     if (
       existing &&
+      !wasPlayback &&
       existing.active &&
       existing.getAudioTracks().every((t) => t.readyState === "live")
     ) {
@@ -335,6 +338,7 @@ export function useRecorder(options: RecorderOptions = {}) {
       if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
     };
     recorderRef.current = recorder;
+    setMicRecording(true);
     if (getDevice().ios) {
       // Safari's timesliced MP4 fragments do not always concatenate into a
       // valid file, so iOS records in one piece.
@@ -396,6 +400,7 @@ export function useRecorder(options: RecorderOptions = {}) {
     recorderRef.current = null;
 
     await stopRecognition();
+    setMicRecording(false);
 
     if (optionsRef.current.holdStream === false) {
       // Closing the microphone hands iOS audio back to the loudspeaker.
@@ -418,6 +423,7 @@ export function useRecorder(options: RecorderOptions = {}) {
 
   const release = useCallback(() => {
     wantRecogRef.current = false;
+    setMicRecording(false);
     try {
       recogRef.current?.abort();
     } catch {

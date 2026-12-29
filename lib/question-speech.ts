@@ -108,6 +108,34 @@ function audioContext(): AudioContext | null {
   return ctx;
 }
 
+let micRecording = false;
+/** While true, playing audio leaves the audio session usable by the microphone. */
+export function setMicRecording(recording: boolean): void {
+  micRecording = recording;
+}
+
+/** Sets the Safari audio session type; returns the previous one, or null if unsupported. */
+function setAudioSessionType(type: "playback" | "auto"): string | null {
+  try {
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (!session) return null;
+    const previous = session.type;
+    session.type = type;
+    return previous;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Call before getUserMedia. Safari refuses the microphone while the session is
+ * "playback", which playQuestion sets; "auto" lets it switch to recording.
+ * Returns true if the session was "playback", so an open stream may be dead.
+ */
+export function prepareSessionForMic(): boolean {
+  return setAudioSessionType("auto") === "playback";
+}
+
 export interface Playback {
   stop: () => void;
 }
@@ -146,13 +174,9 @@ export function playQuestion(
     onEnd();
   };
 
-  // iOS: let the audio play even with the silent switch on (iOS 17+).
-  try {
-    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-    if (session) session.type = "playback";
-  } catch {
-    /* not supported */
-  }
+  // iOS: let the audio play even with the silent switch on (iOS 17+). Not while
+  // recording, since "playback" does not allow the microphone.
+  if (!micRecording) setAudioSessionType("playback");
 
   // Resume inside the click itself; later, after the fetch, it is too late.
   const ac = audioContext();
