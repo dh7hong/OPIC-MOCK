@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Flag } from "@/components/Flag";
+import { DannyIntro } from "@/components/reviews/DannyIntro";
 import { NewReview } from "@/components/reviews/NewReview";
 import { ReviewCard } from "@/components/reviews/ReviewCard";
 import { ScoreResults } from "@/components/reviews/ScoreResults";
@@ -66,6 +67,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
             ))}
           </nav>
 
+          {chosen.name === "Danny Hong" && <DannyIntro results={scores ?? []} />}
           {scores && <ScoreResults results={scores} />}
           {scores && <h2 style={{ fontSize: "1.0625rem", fontWeight: 650, margin: "0 0 0.75rem" }}>Student reviews</h2>}
 

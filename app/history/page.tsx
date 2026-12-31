@@ -6,6 +6,7 @@ import { LevelTrend } from "@/components/LevelTrend";
 import { LocalTime } from "@/components/LocalTime";
 import { ProgressPanel, type ProgressAttempt } from "@/components/ProgressPanel";
 import { DeleteAttempt } from "@/components/DeleteAttempt";
+import { ReviewReminder } from "@/components/reviews/ReviewReminder";
 import { ExamineeFilter, type ExamineeOption } from "@/components/ExamineeFilter";
 import { canDelete, isStaff, requireUser } from "@/lib/auth";
 import { PRACTICE_TYPES, getPracticeType } from "@/lib/practice";
@@ -520,6 +521,7 @@ function signed(n: number): string {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main style={{ maxWidth: 940, margin: "0 auto", padding: "2.5rem 1.25rem 5rem" }}>
+      <ReviewReminder />
       {children}
     </main>
   );

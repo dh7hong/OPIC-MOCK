@@ -3,6 +3,9 @@
 export const REVIEW_MIN = 10;
 export const REVIEW_MAX = 2000;
 
+/** Holds the id of the student who closed the review reminder. */
+export const REMINDER_COOKIE = "opic_review_reminder";
+
 /** One review as the page shows it. The full name is only sent to the administrator. */
 export type ReviewItem = {
   id: string;

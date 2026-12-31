@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EXAM_QUESTION_COUNT } from "@/lib/questions";
 import { getCurrentUser } from "@/lib/auth";
+import { ReviewReminder } from "@/components/reviews/ReviewReminder";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function Home() {
 
   return (
     <main style={{ maxWidth: 1040, margin: "0 auto", padding: "3.5rem 1.25rem 5rem" }}>
+      <ReviewReminder />
       <section style={{ maxWidth: "58ch" }}>
         <p
           style={{
