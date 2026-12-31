@@ -12,6 +12,9 @@ export type NavGroup = {
 };
 export type NavItem = NavLink | NavGroup;
 
+/** The one tab visitors see without signing in. */
+const REVIEWS: NavItem = { href: "/reviews", label: "Reviews" };
+
 export const NAV_ITEMS: NavItem[] = [
   {
     label: "Mock Exam",
@@ -51,6 +54,7 @@ export const NAV_ITEMS: NavItem[] = [
       { href: "/history?mode=practice", label: "View Results (Practice)", short: "Practice" },
     ],
   },
+  REVIEWS,
   { href: "/profile", label: "Profile" },
 ];
 
@@ -67,7 +71,10 @@ const ADMIN_NAV: NavItem = {
 };
 const INSTRUCTOR_NAV: NavItem = { href: "/admin", label: "My Students" };
 
-export function navFor(role: "user" | "instructor" | "admin"): NavItem[] {
+export type NavRole = "guest" | "user" | "instructor" | "admin";
+
+export function navFor(role: NavRole): NavItem[] {
+  if (role === "guest") return [REVIEWS];
   if (role === "admin") return [ADMIN_NAV, ...NAV_ITEMS];
   if (role === "instructor") return [INSTRUCTOR_NAV, ...NAV_ITEMS];
   return NAV_ITEMS;

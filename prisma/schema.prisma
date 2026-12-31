@@ -36,8 +36,35 @@ model User {
   examSessions    ExamSession[]
   issuedQuestions IssuedQuestion[]
   learnProgress   LearnProgress[]
+  reviewsWritten  Review[]          @relation("ReviewAuthor")
+  reviewsReceived Review[]          @relation("ReviewInstructor")
 
   @@index([instructorId])
+}
+
+/// A student's public review of an instructor, at most one per pair.
+model Review {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId       String
+  user         User   @relation("ReviewAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  instructorId String
+  instructor   User   @relation("ReviewInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
+
+  /// 1-5 stars.
+  rating     Int
+  body       String
+  /// When the student's lessons started and finished.
+  startedOn  DateTime @db.Date
+  finishedOn DateTime @db.Date
+
+  /// Set once the administrator changes the review; the page says so.
+  editedByAdmin Boolean @default(false)
+
+  @@unique([userId, instructorId])
+  @@index([instructorId, createdAt])
 }
 
 /// Every question a user has been given, recorded when the set is prepared

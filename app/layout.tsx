@@ -116,11 +116,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <ThemeToggle />
           </nav>
         </header>
-        {user && (
-          <Suspense fallback={null}>
-            <SiteTabs role={user.role} />
-          </Suspense>
-        )}
+        <Suspense fallback={null}>
+          <SiteTabs role={user?.role ?? "guest"} />
+        </Suspense>
         {children}
       </body>
     </html>

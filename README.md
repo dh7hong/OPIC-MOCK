@@ -120,6 +120,11 @@ encrypted with `PASSWORD_VIEW_KEY`, and the sign-up page tells students so. The 
 `ADMIN_EMAIL` + `ADMIN_PASSWORD`; set both in Vercel before deploying.
 Attempts saved before accounts existed are visible to the administrator only.
 
+`/reviews` is public, with a tab for each instructor. A signed-in student can post
+one review per instructor (stars, study dates, text) and edit or delete it; the
+administrator can edit or delete any review, and an edited one is marked "Edited by
+admin". Names are masked (강*훈) for everyone except the administrator.
+
 ## The courses
 
 Both courses have 12 weeks of 3 lessons, in the same five parts (patterns, translation, listening

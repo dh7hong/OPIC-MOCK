@@ -5,14 +5,14 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { confirmLeave } from "@/lib/nav-guard";
-import { currentHref, groupActive, isGroup, linkActive, navFor, type NavGroup } from "@/lib/nav";
+import { currentHref, groupActive, isGroup, linkActive, navFor, type NavGroup, type NavRole } from "@/lib/nav";
 
 /**
  * Tabs under the header with every page in the menu. A section with sub-pages
  * (practice types, results) shows them as a second row while it is open, or in
  * a dropdown (mock exams, courses).
  */
-export function SiteTabs({ role = "user" }: { role?: "user" | "instructor" | "admin" }) {
+export function SiteTabs({ role = "user" }: { role?: NavRole }) {
   const pathname = usePathname();
   const current = currentHref(pathname, useSearchParams().get("mode"));
   const items = navFor(role);
