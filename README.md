@@ -121,9 +121,10 @@ encrypted with `PASSWORD_VIEW_KEY`, and the sign-up page tells students so. The 
 Attempts saved before accounts existed are visible to the administrator only.
 
 `/reviews` is public, with a tab for each instructor. A signed-in student can post
-one review per instructor (stars, study dates, text) and edit or delete it; the
+one review per instructor (stars, study dates, review date, text) and edit or delete it; the
 administrator can edit or delete any review, and an edited one is marked "Edited by
-admin". Names are masked (강*훈) for everyone except the administrator.
+admin". The administrator can also add a review a student sent in, with their consent;
+it is labelled as added by the administrator. Names are masked (강*훈) for everyone except the administrator.
 
 ## The courses
 

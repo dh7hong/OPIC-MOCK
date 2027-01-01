@@ -3,23 +3,28 @@
 import { useId, useState, useTransition } from "react";
 
 import type { ReviewResult } from "@/app/reviews/actions";
-import { REVIEW_MAX, REVIEW_MIN, type ReviewItem } from "@/lib/reviews";
+import { REVIEW_MAX, REVIEW_MIN, dayInKorea, type ReviewItem } from "@/lib/reviews";
 
 const label = { display: "block", fontWeight: 550, fontSize: "0.875rem", marginBottom: "0.35rem" } as const;
 
-/** The rating, study dates and text. Used for a new review and for editing one. */
+/** The rating, study dates, review date and text. Used for a new review and for editing one. */
 export function ReviewForm({
   initial,
   today,
   save,
   onDone,
   onCancel,
+  before,
+  after,
 }: {
   initial?: ReviewItem;
   today: string;
   save: (form: FormData) => Promise<ReviewResult>;
   onDone?: () => void;
   onCancel?: () => void;
+  /** Extra fields above and below the usual ones. */
+  before?: React.ReactNode;
+  after?: React.ReactNode;
 }) {
   const uid = useId();
   const [rating, setRating] = useState(initial?.rating ?? 0);
@@ -44,6 +49,7 @@ export function ReviewForm({
 
   return (
     <form onSubmit={submit}>
+      {before}
       <fieldset style={{ border: 0, padding: 0, margin: "0 0 1rem" }}>
         <legend style={label}>Rating</legend>
         <div className="review-rating">
@@ -95,6 +101,22 @@ export function ReviewForm({
         </div>
       </div>
 
+      <div className="review-dates">
+        <div>
+          <label htmlFor={`${uid}-reviewed`} style={label}>Review date</label>
+          <input
+            id={`${uid}-reviewed`}
+            name="reviewedOn"
+            type="date"
+            required
+            min="2000-01-01"
+            max={today}
+            defaultValue={initial ? dayInKorea(new Date(initial.createdAt)) : today}
+            className="field-input"
+          />
+        </div>
+      </div>
+
       <div style={{ marginBottom: "1rem" }}>
         <label htmlFor={`${uid}-body`} style={label}>Review</label>
         <textarea
@@ -109,6 +131,8 @@ export function ReviewForm({
           style={{ resize: "vertical" }}
         />
       </div>
+
+      {after}
 
       {error && <p role="alert" className="auth-error">{error}</p>}
 

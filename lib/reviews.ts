@@ -15,8 +15,11 @@ export type ReviewItem = {
   /** Calendar days, "YYYY-MM-DD". */
   startedOn: string;
   finishedOn: string;
+  /** The review date: the moment of posting, or noon in Korea on a chosen day. */
   createdAt: string;
   editedByAdmin: boolean;
+  /** Sent in by the student and put up by the administrator. */
+  addedByAdmin: boolean;
   canManage: boolean;
 };
 
@@ -43,9 +46,14 @@ export function maskName(name: string | null): string {
     .join(" ");
 }
 
+/** The calendar day in Korea at a given moment, "YYYY-MM-DD". */
+export function dayInKorea(moment: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(moment);
+}
+
 /** Today's date in Korea, "YYYY-MM-DD". */
 export function todayInKorea(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+  return dayInKorea(new Date());
 }
 
 /** A real calendar day written "YYYY-MM-DD", or null. */

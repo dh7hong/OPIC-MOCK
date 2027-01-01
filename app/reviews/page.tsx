@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Flag } from "@/components/Flag";
+import { AddStudentReview } from "@/components/reviews/AddStudentReview";
 import { DannyIntro } from "@/components/reviews/DannyIntro";
 import { NewReview } from "@/components/reviews/NewReview";
 import { ReviewCard } from "@/components/reviews/ReviewCard";
@@ -32,13 +33,14 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const isAdmin = user?.role === "admin";
   const reviews: ReviewItem[] = rows.map((r) => ({
     id: r.id,
-    author: isAdmin ? r.user.name?.trim() || "Student" : maskName(r.user.name),
+    author: isAdmin ? (r.user?.name ?? r.authorName)?.trim() || "Student" : maskName(r.user?.name ?? r.authorName),
     rating: r.rating,
     body: r.body,
     startedOn: r.startedOn.toISOString().slice(0, 10),
     finishedOn: r.finishedOn.toISOString().slice(0, 10),
     createdAt: r.createdAt.toISOString(),
     editedByAdmin: r.editedByAdmin,
+    addedByAdmin: r.userId === null,
     canManage: isAdmin || r.userId === user?.id,
   }));
   const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
@@ -90,6 +92,8 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
               <p className="review-meta" style={{ margin: "0 0 1rem" }}>Your name appears as {maskName(user.name)}.</p>
               <NewReview key={chosen.id} instructorId={chosen.id} today={today} />
             </section>
+          ) : isAdmin ? (
+            <AddStudentReview key={chosen.id} instructorId={chosen.id} instructorName={chosen.name} today={today} />
           ) : null}
 
           {reviews.length === 0 ? (

@@ -48,8 +48,11 @@ model Review {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  userId       String
-  user         User   @relation("ReviewAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  /// The student who posted it. Null when the administrator added a review the
+  /// student sent in; authorName then holds the name, and the page says so.
+  userId       String?
+  user         User?   @relation("ReviewAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  authorName   String?
   instructorId String
   instructor   User   @relation("ReviewInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
 

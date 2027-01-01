@@ -49,7 +49,7 @@ export function ReviewCard({ review, today }: { review: ReviewItem; today: strin
         <strong>{review.author}</strong>
         <Stars rating={review.rating} />
         <span className="review-meta" style={{ marginLeft: "auto" }}>
-          <LocalTime iso={review.createdAt} options={{ dateStyle: "medium" }} />
+          <LocalTime iso={review.createdAt} options={{ dateStyle: "medium", timeZone: "Asia/Seoul" }} />
           {review.editedByAdmin && " · Edited by admin"}
         </span>
       </div>
@@ -57,6 +57,7 @@ export function ReviewCard({ review, today }: { review: ReviewItem; today: strin
         Studied {day(review.startedOn)} – {day(review.finishedOn)}
       </p>
       <p className="review-body">{review.body}</p>
+      {review.addedByAdmin && <p lang="ko" className="review-meta" style={{ margin: "0.6rem 0 0" }}>수강생 동의 후 관리자가 등록</p>}
 
       {review.canManage && (
         <div style={{ display: "flex", gap: "0.4rem", alignItems: "center", marginTop: "0.75rem" }}>

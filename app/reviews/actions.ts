@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { REVIEW_MAX, REVIEW_MIN, parseDay, todayInKorea } from "@/lib/reviews";
+import { REVIEW_MAX, REVIEW_MIN, dayInKorea, parseDay, todayInKorea } from "@/lib/reviews";
 
 /**
  * Every action checks who is asking: a server action can be called directly,
@@ -33,6 +33,19 @@ function readFields(form: FormData): Fields | string {
   return { rating, body, startedOn, finishedOn };
 }
 
+/** The review date the form asks for, "YYYY-MM-DD", or null if it is not usable. */
+function readReviewDay(form: FormData): string | null {
+  const day = String(form.get("reviewedOn") ?? "");
+  return parseDay(day) && day <= todayInKorea() ? day : null;
+}
+
+const BAD_REVIEW_DAY = "Choose a review date that is not in the future.";
+
+/** Today keeps the exact time, so new reviews stay in order; another day is stored as noon in Korea. */
+function reviewMoment(day: string): Date {
+  return day === todayInKorea() ? new Date() : new Date(`${day}T12:00:00+09:00`);
+}
+
 /** Posts a student's review of one instructor. One review per instructor. */
 export async function createReview(instructorId: string, form: FormData): Promise<ReviewResult> {
   const user = await getCurrentUser();
@@ -42,6 +55,8 @@ export async function createReview(instructorId: string, form: FormData): Promis
 
   const fields = readFields(form);
   if (typeof fields === "string") return { error: fields };
+  const day = readReviewDay(form);
+  if (!day) return { error: BAD_REVIEW_DAY };
 
   const instructor = await prisma.user.findFirst({
     where: { id: String(instructorId), role: { in: ["instructor", "admin"] } },
@@ -51,9 +66,41 @@ export async function createReview(instructorId: string, form: FormData): Promis
 
   const key = { userId: user.id, instructorId: instructor.id };
   // skipDuplicates makes a double submit harmless.
-  const { count } = await prisma.review.createMany({ data: [{ ...key, ...fields }], skipDuplicates: true });
+  const { count } = await prisma.review.createMany({
+    data: [{ ...key, ...fields, createdAt: reviewMoment(day) }],
+    skipDuplicates: true,
+  });
   revalidatePath("/reviews");
   return count === 0 ? { error: "You have already reviewed this instructor. Edit that review instead." } : {};
+}
+
+/**
+ * Puts up a review a student sent to the administrator. It has no account
+ * behind it, and the page says the administrator added it.
+ */
+export async function addStudentReview(instructorId: string, form: FormData): Promise<ReviewResult> {
+  const user = await getCurrentUser();
+  if (user?.role !== "admin") return { error: "Only the administrator can do this." };
+
+  const authorName = String(form.get("authorName") ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+  const day = readReviewDay(form);
+  if (!authorName) return { error: "Enter the student's name." };
+  if (!day) return { error: BAD_REVIEW_DAY };
+  if (form.get("consent") !== "yes") return { error: "Confirm that the student wrote this and agreed to publish it." };
+  const fields = readFields(form);
+  if (typeof fields === "string") return { error: fields };
+
+  const instructor = await prisma.user.findFirst({
+    where: { id: String(instructorId), role: { in: ["instructor", "admin"] } },
+    select: { id: true },
+  });
+  if (!instructor) return { error: "That instructor was not found." };
+
+  await prisma.review.create({
+    data: { ...fields, authorName, instructorId: instructor.id, createdAt: reviewMoment(day) },
+  });
+  revalidatePath("/reviews");
+  return {};
 }
 
 /** Changes a review: its author or the administrator. */
@@ -63,11 +110,22 @@ export async function updateReview(id: string, form: FormData): Promise<ReviewRe
 
   const fields = readFields(form);
   if (typeof fields === "string") return { error: fields };
+  const day = readReviewDay(form);
+  if (!day) return { error: BAD_REVIEW_DAY };
 
   const isAdmin = user.role === "admin";
+  const where = { id: String(id), ...(isAdmin ? {} : { userId: user.id }) };
+  const current = await prisma.review.findFirst({ where, select: { createdAt: true } });
+  if (!current) return { error: "That review was not found." };
+
   const { count } = await prisma.review.updateMany({
-    where: { id: String(id), ...(isAdmin ? {} : { userId: user.id }) },
-    data: { ...fields, ...(isAdmin ? { editedByAdmin: true } : {}) },
+    where,
+    data: {
+      ...fields,
+      // An unchanged day keeps its original time, and so its place in the list.
+      ...(day === dayInKorea(current.createdAt) ? {} : { createdAt: reviewMoment(day) }),
+      ...(isAdmin ? { editedByAdmin: true } : {}),
+    },
   });
   revalidatePath("/reviews");
   return count === 0 ? { error: "That review was not found." } : {};
