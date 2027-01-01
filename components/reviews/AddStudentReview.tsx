@@ -33,7 +33,7 @@ export function AddStudentReview({ instructorId, instructorName, today }: { inst
         before={
           <div className="review-dates">
             <div>
-              <label htmlFor="student-name" style={label}>Student&apos;s name</label>
+              <label lang="ko" htmlFor="student-name" style={label}>수강생 이름</label>
               <input id="student-name" name="authorName" type="text" required maxLength={80} autoComplete="off" className="field-input" />
             </div>
           </div>

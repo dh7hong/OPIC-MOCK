@@ -54,7 +54,7 @@ export function ReviewForm({
     <form onSubmit={submit}>
       {before}
       <fieldset style={{ border: 0, padding: 0, margin: "0 0 1rem" }}>
-        <legend style={label}>Rating</legend>
+        <legend lang="ko" style={label}>별점</legend>
         <div className="review-rating">
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className={n <= rating ? "review-star-on" : undefined}>
@@ -76,11 +76,11 @@ export function ReviewForm({
 
       <div className="review-dates">
         <div>
-          <label htmlFor={`${uid}-start`} style={label}>Started learning</label>
+          <label lang="ko" htmlFor={`${uid}-start`} style={label}>수강 시작일</label>
           <DatePicker
             id={`${uid}-start`}
             name="startedOn"
-            label="Started learning"
+            label="수강 시작일"
             value={start}
             onChange={setStart}
             min="2000-01-01"
@@ -88,11 +88,11 @@ export function ReviewForm({
           />
         </div>
         <div>
-          <label htmlFor={`${uid}-finish`} style={label}>Finished learning</label>
+          <label lang="ko" htmlFor={`${uid}-finish`} style={label}>수강 종료일</label>
           <DatePicker
             id={`${uid}-finish`}
             name="finishedOn"
-            label="Finished learning"
+            label="수강 종료일"
             value={finish}
             onChange={setFinish}
             min={start || "2000-01-01"}
@@ -103,11 +103,11 @@ export function ReviewForm({
 
       <div className="review-dates">
         <div>
-          <label htmlFor={`${uid}-reviewed`} style={label}>Review date</label>
+          <label lang="ko" htmlFor={`${uid}-reviewed`} style={label}>후기 작성일</label>
           <DatePicker
             id={`${uid}-reviewed`}
             name="reviewedOn"
-            label="Review date"
+            label="후기 작성일"
             value={reviewed}
             onChange={setReviewed}
             min="2000-01-01"
@@ -117,7 +117,7 @@ export function ReviewForm({
       </div>
 
       <div style={{ marginBottom: "1rem" }}>
-        <label htmlFor={`${uid}-body`} style={label}>Review</label>
+        <label lang="ko" htmlFor={`${uid}-body`} style={label}>후기</label>
         <textarea
           id={`${uid}-body`}
           name="body"
