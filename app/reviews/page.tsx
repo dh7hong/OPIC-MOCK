@@ -82,12 +82,15 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
               <Link href="/signup" style={{ color: "var(--seq-550)" }}>Sign up</Link> or{" "}
               <Link href="/login" style={{ color: "var(--seq-550)" }}>sign in</Link> to write a review.
             </p>
-          ) : user.role === "user" && !rows.some((r) => r.userId === user.id) ? (
-            <section className="card review-card" style={{ marginBottom: "1.25rem" }}>
-              <h2 style={{ fontSize: "1.0625rem", fontWeight: 650, margin: "0 0 0.25rem" }}>Write a review of {chosen.name}</h2>
-              <p className="review-meta" style={{ margin: "0 0 1rem" }}>Your name appears as {maskName(user.name)}.</p>
-              <NewReview key={chosen.id} instructorId={chosen.id} today={today} />
-            </section>
+          ) : user.role === "user" ? (
+            <NewReview
+              key={chosen.id}
+              instructorId={chosen.id}
+              instructorName={chosen.name}
+              shownAs={maskName(user.name)}
+              hasReviewed={rows.some((r) => r.userId === user.id)}
+              today={today}
+            />
           ) : isAdmin ? (
             <AddStudentReview key={chosen.id} instructorId={chosen.id} instructorName={chosen.name} today={today} />
           ) : null}

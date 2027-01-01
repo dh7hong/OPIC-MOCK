@@ -46,7 +46,7 @@ function reviewMoment(day: string): Date {
   return day === todayInKorea() ? new Date() : new Date(`${day}T12:00:00+09:00`);
 }
 
-/** Posts a student's review of one instructor. One review per instructor. */
+/** Posts a student's review of one instructor. They can post more than one. */
 export async function createReview(instructorId: string, form: FormData): Promise<ReviewResult> {
   const user = await getCurrentUser();
   if (!user) return { error: "Sign in to write a review." };
@@ -65,13 +65,13 @@ export async function createReview(instructorId: string, form: FormData): Promis
   if (!instructor) return { error: "That instructor was not found." };
 
   const key = { userId: user.id, instructorId: instructor.id };
-  // skipDuplicates makes a double submit harmless.
-  const { count } = await prisma.review.createMany({
-    data: [{ ...key, ...fields, createdAt: reviewMoment(day) }],
-    skipDuplicates: true,
-  });
+  // The same text again is a repeated submit, not another review.
+  const repeat = await prisma.review.findFirst({ where: { ...key, body: fields.body }, select: { id: true } });
+  if (repeat) return { error: "You have already posted this review." };
+
+  await prisma.review.create({ data: { ...key, ...fields, createdAt: reviewMoment(day) } });
   revalidatePath("/reviews");
-  return count === 0 ? { error: "You have already reviewed this instructor. Edit that review instead." } : {};
+  return {};
 }
 
 /**

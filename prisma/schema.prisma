@@ -42,7 +42,7 @@ model User {
   @@index([instructorId])
 }
 
-/// A student's public review of an instructor, at most one per pair.
+/// A student's public review of an instructor. A student can write several.
 model Review {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -66,7 +66,7 @@ model Review {
   /// Set once the administrator changes the review; the page says so.
   editedByAdmin Boolean @default(false)
 
-  @@unique([userId, instructorId])
+  @@index([userId, instructorId])
   @@index([instructorId, createdAt])
 }
 
