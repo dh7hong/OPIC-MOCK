@@ -50,7 +50,6 @@ export function ReviewCard({ review, today }: { review: ReviewItem; today: strin
         <Stars rating={review.rating} />
         <span className="review-meta" style={{ marginLeft: "auto" }}>
           <LocalTime iso={review.createdAt} options={{ dateStyle: "medium", timeZone: "Asia/Seoul" }} />
-          {review.editedByAdmin && " · Edited by admin"}
         </span>
       </div>
       <p className="review-meta" style={{ margin: "0.3rem 0 0.75rem" }}>

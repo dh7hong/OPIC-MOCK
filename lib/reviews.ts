@@ -17,7 +17,6 @@ export type ReviewItem = {
   finishedOn: string;
   /** The review date: the moment of posting, or noon in Korea on a chosen day. */
   createdAt: string;
-  editedByAdmin: boolean;
   /** Sent in by the student and put up by the administrator. */
   addedByAdmin: boolean;
   canManage: boolean;

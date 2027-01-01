@@ -122,8 +122,8 @@ Attempts saved before accounts existed are visible to the administrator only.
 
 `/reviews` is public, with a tab for each instructor. A signed-in student can post
 reviews of any instructor (stars, study dates, review date, text) and edit or delete them; the
-administrator can edit or delete any review, and an edited one is marked "Edited by
-admin". The administrator can also add a review a student sent in, with their consent;
+administrator can edit or delete any review; an edit is recorded in the database but not
+shown. The administrator can also add a review a student sent in, with their consent;
 it is labelled as added by the administrator. Names are masked (강*훈) for everyone except the administrator.
 
 ## The courses

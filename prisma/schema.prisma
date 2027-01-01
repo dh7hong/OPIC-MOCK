@@ -63,7 +63,7 @@ model Review {
   startedOn  DateTime @db.Date
   finishedOn DateTime @db.Date
 
-  /// Set once the administrator changes the review; the page says so.
+  /// Set once the administrator changes the review. Kept as a record; not shown.
   editedByAdmin Boolean @default(false)
 
   @@index([userId, instructorId])

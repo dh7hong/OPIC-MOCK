@@ -37,7 +37,6 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
     startedOn: r.startedOn.toISOString().slice(0, 10),
     finishedOn: r.finishedOn.toISOString().slice(0, 10),
     createdAt: r.createdAt.toISOString(),
-    editedByAdmin: r.editedByAdmin,
     addedByAdmin: r.userId === null,
     canManage: isAdmin || r.userId === user?.id,
   }));
