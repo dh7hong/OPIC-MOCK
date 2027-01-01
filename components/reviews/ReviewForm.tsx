@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 
 import type { ReviewResult } from "@/app/reviews/actions";
+import { DatePicker } from "@/components/reviews/DatePicker";
 import { REVIEW_MAX, REVIEW_MIN, dayInKorea, type ReviewItem } from "@/lib/reviews";
 
 const label = { display: "block", fontWeight: 550, fontSize: "0.875rem", marginBottom: "0.35rem" } as const;
@@ -29,6 +30,8 @@ export function ReviewForm({
   const uid = useId();
   const [rating, setRating] = useState(initial?.rating ?? 0);
   const [start, setStart] = useState(initial?.startedOn ?? "");
+  const [finish, setFinish] = useState(initial?.finishedOn ?? "");
+  const [reviewed, setReviewed] = useState(initial ? dayInKorea(new Date(initial.createdAt)) : today);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -74,29 +77,26 @@ export function ReviewForm({
       <div className="review-dates">
         <div>
           <label htmlFor={`${uid}-start`} style={label}>Started learning</label>
-          <input
+          <DatePicker
             id={`${uid}-start`}
             name="startedOn"
-            type="date"
-            required
+            label="Started learning"
+            value={start}
+            onChange={setStart}
             min="2000-01-01"
             max={today}
-            value={start}
-            onChange={(e) => setStart(e.target.value)}
-            className="field-input"
           />
         </div>
         <div>
           <label htmlFor={`${uid}-finish`} style={label}>Finished learning</label>
-          <input
+          <DatePicker
             id={`${uid}-finish`}
             name="finishedOn"
-            type="date"
-            required
+            label="Finished learning"
+            value={finish}
+            onChange={setFinish}
             min={start || "2000-01-01"}
             max={today}
-            defaultValue={initial?.finishedOn}
-            className="field-input"
           />
         </div>
       </div>
@@ -104,15 +104,14 @@ export function ReviewForm({
       <div className="review-dates">
         <div>
           <label htmlFor={`${uid}-reviewed`} style={label}>Review date</label>
-          <input
+          <DatePicker
             id={`${uid}-reviewed`}
             name="reviewedOn"
-            type="date"
-            required
+            label="Review date"
+            value={reviewed}
+            onChange={setReviewed}
             min="2000-01-01"
             max={today}
-            defaultValue={initial ? dayInKorea(new Date(initial.createdAt)) : today}
-            className="field-input"
           />
         </div>
       </div>

@@ -1426,6 +1426,93 @@ a.learn-lesson:hover {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   margin-bottom: 1rem;
 }
+.date-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+  cursor: pointer;
+}
+.date-popup {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  width: 300px;
+  max-width: calc(100vw - 4.75rem);
+  padding: 0.75rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.date-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.date-head select {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 0.35rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.date-step,
+.date-day {
+  font: inherit;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.date-step {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font-size: 1.25rem;
+}
+/* Six rows are always kept, so the calendar does not change height between months. */
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: 1.5rem repeat(6, 36px);
+  touch-action: none;
+}
+.date-weekday {
+  font-size: 0.6875rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.date-day {
+  font-size: 0.875rem;
+}
+.date-step:not(:disabled):hover,
+.date-day:not(:disabled):hover {
+  background: var(--surface-2);
+}
+.date-step:disabled,
+.date-day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.date-day[aria-pressed="true"],
+.date-day[aria-pressed="true"]:not(:disabled):hover {
+  background: var(--seq-450);
+  color: #fff;
+}
+.date-trigger:focus-visible,
+.date-popup :focus-visible {
+  outline: 2px solid var(--seq-450);
+  outline-offset: 1px;
+}
 .score-results {
   list-style: none;
   margin: 0;
