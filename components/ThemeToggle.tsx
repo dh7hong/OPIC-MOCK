@@ -1,36 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-type Theme = "light" | "dark" | null;
+const DARK = "(prefers-color-scheme: dark)";
+
+/** Reports changes to the chosen theme and to the device's own setting. */
+function subscribe(onChange: () => void): () => void {
+  const media = window.matchMedia(DARK);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  media.addEventListener("change", onChange);
+  return () => {
+    observer.disconnect();
+    media.removeEventListener("change", onChange);
+  };
+}
+
+/** The theme on screen: the one chosen here, or the device's if none was. */
+function isDarkNow(): boolean {
+  const chosen = document.documentElement.getAttribute("data-theme");
+  return chosen ? chosen === "dark" : window.matchMedia(DARK).matches;
+}
 
 /**
  * Stamps `data-theme` on <html>, which both the media query and the explicit
- * theme scopes in globals.css are written to respect. Null means "follow the OS".
+ * theme scopes in globals.css are written to respect. Without it, the page
+ * follows the OS. The layout's inline script restores a stored choice.
  */
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(null);
+  // The server cannot know the theme, so the first render assumes light on both
+  // sides and React corrects it straight after hydration.
+  const isDark = useSyncExternalStore(subscribe, isDarkNow, () => false);
 
-  useEffect(() => {
-    const stored = localStorage.getItem("opic-theme");
-    if (stored === "dark" || stored === "light") setTheme(stored);
-  }, []);
-
-  const apply = (next: Theme) => {
-    setTheme(next);
-    if (next) {
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("opic-theme", next);
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-      localStorage.removeItem("opic-theme");
-    }
+  const apply = (next: "light" | "dark") => {
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("opic-theme", next);
   };
-
-  const prefersDark =
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-  const isDark = theme === "dark" || (theme === null && prefersDark);
 
   return (
     <button
