@@ -6,13 +6,11 @@ import { AddStudentReview } from "@/components/reviews/AddStudentReview";
 import { DannyIntro } from "@/components/reviews/DannyIntro";
 import { NewReview } from "@/components/reviews/NewReview";
 import { ReviewCard } from "@/components/reviews/ReviewCard";
-import { ScoreResults } from "@/components/reviews/ScoreResults";
 import { Stars } from "@/components/reviews/Stars";
 import { getCurrentUser } from "@/lib/auth";
 import { listInstructors } from "@/lib/instructors";
 import { prisma } from "@/lib/prisma";
 import { maskName, todayInKorea, type ReviewItem } from "@/lib/reviews";
-import { SCORE_RESULTS } from "@/lib/score-results";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Reviews — OPIc Mock" };
@@ -45,7 +43,6 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   }));
   const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
   const today = todayInKorea();
-  const scores = chosen ? SCORE_RESULTS[chosen.name] : undefined;
 
   return (
     <main style={{ maxWidth: 820, margin: "0 auto", padding: "2.5rem 1.25rem 5rem" }}>
@@ -69,9 +66,8 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
             ))}
           </nav>
 
-          {chosen.name === "Danny Hong" && <DannyIntro results={scores ?? []} />}
-          {scores && <ScoreResults results={scores} />}
-          {scores && <h2 style={{ fontSize: "1.0625rem", fontWeight: 650, margin: "0 0 0.75rem" }}>Student reviews</h2>}
+          {chosen.name === "Danny Hong" && <DannyIntro />}
+          {chosen.name === "Danny Hong" && <h2 style={{ fontSize: "1.0625rem", fontWeight: 650, margin: "0 0 0.75rem" }}>Student reviews</h2>}
 
           {reviews.length > 0 && (
             <p style={{ display: "flex", alignItems: "center", gap: "0.5rem", margin: "0 0 1.25rem" }}>

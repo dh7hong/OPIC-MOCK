@@ -1513,26 +1513,6 @@ a.learn-lesson:hover {
   outline: 2px solid var(--seq-450);
   outline-offset: 1px;
 }
-.score-results {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.625rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
-}
-.score-results li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  padding: 0.75rem 0.875rem;
-}
-.score-results small {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
 .review-intro {
   padding: 1.25rem;
   margin-bottom: 2rem;
@@ -1556,9 +1536,6 @@ a.learn-lesson:hover {
 }
 .review-intro li strong {
   margin-right: 0.35rem;
-}
-.review-intro .review-intro-result {
-  margin-bottom: 0.5rem;
 }
 .review-reminder {
   display: flex;
