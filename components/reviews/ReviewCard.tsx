@@ -54,7 +54,7 @@ export function ReviewCard({ review, today }: { review: ReviewItem; today: strin
         </span>
       </div>
       <p className="review-meta" style={{ margin: "0.3rem 0 0.75rem" }}>
-        Studied {day(review.startedOn)} – {day(review.finishedOn)}
+        <span lang="ko">수강기간</span> {day(review.startedOn)} – {day(review.finishedOn)}
       </p>
       <p className="review-body">{review.body}</p>
       {review.addedByAdmin && <p lang="ko" className="review-meta" style={{ margin: "0.6rem 0 0" }}>수강생 동의 후 관리자가 등록</p>}
